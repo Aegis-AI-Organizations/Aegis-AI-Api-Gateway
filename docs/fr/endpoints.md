@@ -1,102 +1,108 @@
-# Passerelle API Aegis AI
+# API Gateway Aegis AI
 
-L'API Gateway est le point d'entrée central pour les clients HTTP externes (Dashboard, CLI) vers l'écosystème Aegis AI. Depuis l'architecture MVP v2, il opère comme un **Proxy gRPC**, ce qui implique qu'il ne contient aucune logique métier, il n'est connecté à aucune base de données et il n'orchestre plus les flux Temporal.
+L'API Gateway est le point d'entrée HTTP du Dashboard et des agents. Elle traduit les requêtes REST en appels gRPC vers Brain, mais ce n'est **pas** un simple proxy : elle applique aussi l'authentification et les scopes de rôle, orchestre la facturation des scans, lit la topologie directement dans la base de graphe, génère des URL de stockage présignées et applique une limitation de débit adossée à Redis.
 
-## Routes mappées sur gRPC
+La [référence API](/fr/docs/Swagger-API/aegis-ai-gateway-api) générée liste chaque opération avec ses schémas. Cette page résume les **59 opérations** avec leurs règles d'accès effectives. Tous les chemins ci-dessous sont préfixés par `/api`, sauf `/health` et `/install.sh`.
 
-L'intégralité du trafic REST HTTP est converti et retransmis en toute sécurité via le protocole gRPC `aegis.v2` directement au **Brain** backend.
+Les scopes de la Gateway ne sont que le premier contrôle. Brain ajoute des restrictions de rôle et de tenant, et un refus à ce niveau remonte souvent en HTTP 500 plutôt qu'en 403. Les tableaux décrivent l'accès **effectif**.
 
-### `POST /scans`
-- **Description :** Initie un nouveau scan de sécurité ciblant une infrastructure.
-- **Payload :** `{"target_image": "nginx:latest"}`
-- **Routé vers :** `aegis.v2.ScanService.StartScan`
+## Plateforme
 
-### `GET /scans/{id}`
-- **Description :** Récupère le statut en direct d'un scan en cours ou terminé.
-- **Routé vers :** `aegis.v2.ScanService.GetScanStatus`
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| GET | `/health`, `/api/health` | Public | Renvoie `{"status":"ok"}` ; vérifie uniquement le processus Gateway |
+| GET | `/api/` | Public | Renvoie `{"service","version"}` |
+| GET | `/install.sh?token=ag_...` | Public | Génère un script d'installation Linux/systemd. Le token n'est vérifié que par son préfixe, pas authentifié, et est écrit dans le script : inspectez-le avant exécution |
+| GET | `/api/storage/upload-url` | Tout JWT valide | URL PUT présignée pour l'entreprise de l'appelant ; `prefix` facultatif |
 
-### `GET /scans`
-- **Description :** Liste tous les scans historiques et actifs.
-- **Routé vers :** `aegis.v2.ScanService.ListScans`
+## Authentification et profil
 
-### `GET /scans/{id}/vulnerabilities`
-- **Description :** Récupère la liste des vulnérabilités découvertes.
-- **Routé vers :** `aegis.v2.VulnerabilityService.GetVulnerabilities`
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/auth/login` | Public | Renvoie `access_token` ; définit le cookie de refresh |
+| POST | `/api/auth/refresh` | Cookie de refresh | Nouveau token d'accès ; le refresh token n'est **pas** renouvelé |
+| POST | `/api/auth/setup-password` | Token d'invitation | Active le compte ; les owners reçoivent aussi `agent_token` |
+| POST | `/api/auth/logout` | JWT | Renvoie 200 avec un message |
+| GET | `/api/auth/me` | JWT | Profil incluant `company_name` |
+| PUT | `/api/users/me/profile` | JWT | `name` obligatoire, `avatar_url` facultatif |
+| DELETE | `/api/users/me/profile/avatar` | JWT | Supprime l'avatar |
+| PUT | `/api/users/me/email` | JWT | Seul `email` est envoyé ; **aucune vérification du mot de passe** |
+| PUT | `/api/users/me/password` | JWT | `old_password` et `new_password` (règles de complexité) |
 
-### `GET /vulnerabilities/{id}/evidences`
-- **Description :** Récupère les preuves cryptographiques et historiques de frappe associés aux vulnérabilités exploitées.
-- **Routé vers :** `aegis.v2.VulnerabilityService.GetEvidences`
+## Collaborateurs (entreprise courante)
 
-### `GET /scans/{id}/report`
-- **Description :** Télécharge le rapport PDF complet résumant l'audit de sécurité effectué.
-- **Routé vers :** `aegis.v2.ScanService.GetScanReport`
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/users` | owner, admin, superadmin | L'entreprise vient du JWT ; `search` facultatif |
+| POST | `/api/users/invitations` | owner, admin, superadmin | Corps `name`, `email`, `role` ; un owner ne peut attribuer que owner, operateur ou viewer |
+| PATCH | `/api/users/{id}/role` | owner, admin, superadmin | On ne peut pas changer son propre rôle |
+| PATCH | `/api/users/{id}/status` | owner, admin, superadmin | Envoyez `is_active` explicitement : un corps vide signifie false |
+| DELETE | `/api/users/{id}` | owner, admin, superadmin | Désactivation logique, pas suppression |
 
-## Authentification & Session
+## Entreprises
 
-L'API utilise des JWT pour sécuriser l'accès et des cookies HTTP-only pour la persistance des sessions.
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/companies/me` | Tout rôle | Entreprise courante ; `org_size` et `org_type` sont des noms ; `deployment_mode` peut valoir `not_configured` même si un token existe |
+| PUT | `/api/companies/me` | owner, admin, superadmin | `name` obligatoire ; l'avatar n'est pas modifiable ici |
+| GET | `/api/companies` | Tout rôle | Entreprise courante ; admin et superadmin voient tout |
+| POST | `/api/companies` | superadmin (effectif) | Les autres rôles passent la Gateway et sont refusés par Brain en 500 |
+| POST | `/api/companies/onboard` | admin, superadmin (effectif) | Crée l'entreprise et l'owner en `pending_activation`, puis envoie l'invitation |
+| POST | `/api/companies/me/agent-token/rotate` | owner, admin, superadmin | Nouveau token de déploiement, affiché une fois |
+| POST | `/api/companies/me/agent-token/revoke` | owner, admin, superadmin | Renvoie 204 |
 
-### `POST /auth/login`
-- **Description :** Authentifie un utilisateur et retourne un jeton d'accès. Définit un cookie `refresh_token`.
-### `POST /auth/refresh`
-- **Description :** Régénère un jeton d'accès en utilisant le cookie de session.
-### `POST /auth/logout`
-- **Description :** Révoque la session et efface les cookies.
-### `GET /auth/me`
-- **Description :** Récupère le profil de l'utilisateur connecté (ID, email, rôle, entreprise).
+## Administration
 
-## Gestion du Profil
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/admin/companies` | Tout rôle | Admin et superadmin voient toutes les entreprises ; `deployment_token` est vide |
+| GET | `/api/admin/users` | Tout JWT | Les rôles non admin doivent passer leur propre `company_id` |
+| POST | `/api/admin/users` | owner, admin, superadmin | Crée une invitation ; n'envoyez pas le champ hérité `password` |
+| PATCH | `/api/admin/users/{id}/role`, `/status` | owner, admin, superadmin | Mêmes handlers que les routes collaborateurs ; `company_id` désigne la cible |
+| GET | `/api/admin/audit-logs` | admin, superadmin (effectif) | `details` est une chaîne JSON ; `timestamp` est un objet protobuf brut |
+| GET | `/api/admin/teams/stream` | owner, admin, superadmin | SSE avec heartbeat environ toutes les 20 secondes |
+| GET | `/api/admin/topology/latest` | admin en lecture | Hôtes, relations et résumé |
+| POST | `/api/admin/companies/{id}/agent-token/rotate` et `/revoke` | admin, superadmin | Token de déploiement de l'entreprise cible |
 
-### `PUT /users/me/profile`
-- **Description :** Met à jour les informations du profil (nom).
-### `DELETE /users/me/profile/avatar`
-- **Description :** Supprime la photo de profil actuelle.
-### `PUT /users/me/email`
-- **Description :** Modifie l'adresse email (nécessite le mot de passe).
-### `PUT /users/me/password`
-- **Description :** Modifie le mot de passe.
+Le préfixe `/admin` n'est pas en soi un contrôle de rôle : chaque route a sa propre politique.
 
-## Gestion des Entreprises (Roles Admin/Commercial)
+## Scans, vulnérabilités et topologie
 
-### `GET /companies/me`
-- **Description :** Retourne le profil de l'entreprise du tenant authentifié (nom, avatar, taille, type d'organisation, nombre de membres, email du owner, solde de tokens).
-- **Scope :** `ScopeCompanyRead`.
-### `PUT /companies/me`
-- **Description :** Met à jour les champs éditables de l'entreprise du tenant authentifié (nom, avatar, taille, type d'organisation) — alimente l'écran **Paramètres de l'entreprise** du Dashboard.
-- **Scope :** `ScopeCompanyWrite`.
-### `GET /companies`
-- **Description :** Liste toutes les entreprises de la plateforme.
-### `POST /companies/onboard`
-- **Description :** **Workflow d'onboarding post-paiement.** Crée l'entreprise et le compte owner en `pending_activation`, puis déclenche l'email de première connexion.
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/scans` | scan en écriture | Corps `target_image`, ou `scope: "topology"` avec `target_node_ids` facultatif ; renvoie `scan_id` et `status` ; 402 si le solde est insuffisant |
+| GET | `/api/scans`, `/api/scans/{id}` | scan en lecture | Champs dont `target_image`, `started_at`, `company_name` et rapports Crew facultatifs |
+| GET | `/api/scans/{id}/vulnerabilities` | vulnérabilités en lecture | Inclut `vuln_type`, `source`, `proof_level`, `remediation` |
+| GET | `/api/vulnerabilities/{id}/evidences` | vulnérabilités en lecture | `payload_used`, `loot_data`, `captured_at` |
+| GET | `/api/scans/{id}/report` | rapport en lecture | PDF ; 404 tant qu'aucun rapport n'existe |
+| GET | `/api/scans/stream`, `/api/scans/{id}/stream` | scan en lecture | Événements SSE `{scan_id, status}` |
+| GET | `/api/topology`, `/api/topology/latest`, `/api/infrastructure/topology` | topologie en lecture (pas viewer) | Trois alias, lus directement dans Neo4j ; seuls admin et superadmin peuvent remplacer `company_id` |
 
-### `POST /auth/setup-password`
-- **Description :** Active le compte owner invité, définit le mot de passe, ouvre la session et retourne le token agent clair une seule fois.
+Les clients de flux d'événements peuvent passer le JWT dans le paramètre `token`. Cela fonctionne sur toute route JWT, mais les URL se retrouvent dans les logs : préférez l'en-tête `Authorization` dès que le client le permet.
 
-## Gestion des Agents
+## Facturation
 
-### `GET /agents`
-- **Description :** Liste les agents persistants rattachés à l'entreprise authentifiée.
-- **Routé vers :** `aegis.v2.AgentService.ListAgents`
+| Méthode | Chemin | Accès | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/billing/balance`, `/ledger`, `/stats` | owner, superadmin | `limit`/`offset` pour le ledger, `days` pour les statistiques |
+| GET | `/api/admin/companies/{id}/billing/balance`, `/ledger`, `/stats` | superadmin | Mêmes formats pour une entreprise cible |
+| POST | `/api/admin/companies/{id}/tokens/adjust` | superadmin (effectif) | `amount` non nul et `reason` ; un admin ne peut que déduire sur sa propre entreprise |
 
-### `GET /agents/status`
-- **Description :** Retourne les compteurs agrégés pour le dashboard (`total_agents`, `active_agents`, `inactive_agents`, `last_seen`).
-- **Routé vers :** `aegis.v2.AgentService.GetAgentStatusSummary`
+Le rôle `billing_client` existe encore pour compatibilité, mais n'a aucun accès à l'API de facturation et ne peut pas être attribué.
 
-### `POST /agents/register`
-- **Description :** Enregistre un agent déployé avec le token de déploiement de l'entreprise.
-- **Auth :** Token de déploiement agent dans `Authorization: Bearer <ag_...>`.
-- **Routé vers :** `aegis.v2.AgentService.RegisterAgent`
+## Agents
 
-### `POST /agents/{id}/status`
-- **Description :** Reçoit le heartbeat/statut de l'agent.
-- **Auth :** Secret opérationnel agent dans `Authorization: Bearer <agent_secret>`.
-- **Routé vers :** `aegis.v2.AgentService.UpdateAgentStatus`
+| Méthode | Chemin | Authentification | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/agents/register` | Token de déploiement (en-tête et corps) | Réutilisable jusqu'à rotation ou révocation |
+| POST | `/api/agents/{id}/status` | Secret agent | Heartbeat, ou `UPLOAD_COMPLETE` avec `payload_key` pour démarrer l'ingestion |
+| GET | `/api/agents/{id}/upload-url` | Secret agent | Renvoie `url`, `method`, `object_name` |
+| GET | `/api/agents`, `/api/agents/status` | company en lecture | Seuls superadmin, admin, technicien et support peuvent passer un autre `company_id` |
 
-## Flux Temps-Réel (Streaming)
+Un secret agent invalide ou non concordant renvoie 403 ; un identifiant manquant renvoie 401.
 
-### `GET /scans/stream`
-- **Description :** Flux SSE global pour les mises à jour de tous les scans.
-### `GET /scans/:id/stream`
-- **Description :** Flux SSE spécifique à un scan.
+## Erreurs et limites
 
-## Configuration de Sécurité
-En tant que pilier de l'infrastructure Zero Trust, l'API Gateway est confinée par une stricte **Cilium Network Policy**, l'empêchant d'effectuer la moindre requête sortante hormis vers le **Brain Aegis** (Port 50051).
+- Lorsque Redis est disponible, chaque IP est limitée à 100 requêtes par minute et les routes agent sont aussi limitées par agent ; un dépassement renvoie 429. Le limiteur laisse passer le trafic si Redis est indisponible.
+- Les refus du backend remontent souvent en 500, 404 ou 503 plutôt qu'en 403 précis. Considérez la référence générée comme le contrat des codes de statut.
+- La politique d'egress réseau relève du déploiement. La Gateway joint plusieurs backends (Brain, PostgreSQL, Temporal, Redis, Neo4j, stockage objet) ; voir les pages [Infra](/fr/docs/Infra/cilium-network) pour ce qui est configuré, et non garanti.
