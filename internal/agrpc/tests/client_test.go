@@ -130,6 +130,7 @@ func (m *MockVulnerabilityServiceClient) GetEvidences(ctx context.Context, in *v
 }
 
 type MockAuthServiceClient struct {
+	v1.AuthServiceClient
 	mock.Mock
 }
 
@@ -250,6 +251,7 @@ func (m *MockBillingServiceClient) GetUsageStats(ctx context.Context, in *v1.Get
 }
 
 type MockCompanyServiceClient struct {
+	v1.CompanyServiceClient
 	mock.Mock
 }
 

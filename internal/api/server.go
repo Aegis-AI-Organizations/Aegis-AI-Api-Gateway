@@ -42,16 +42,18 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 		api.GET("/", h.RootHandler)
 
 		// Public Auth routes
+		api.POST("/auth/register", h.RegisterHandler)
 		api.POST("/auth/login", h.LoginHandler)
 		api.POST("/auth/refresh", h.RefreshHandler)
 		api.POST("/auth/setup-password", h.SetupPasswordHandler)
 
 		// Protected routes group
 		auth := api.Group("/")
-		auth.Use(middleware.AuthMiddleware())
+		auth.Use(middleware.AuthMiddleware(), middleware.ResolveWorkspaceRole(gc))
 		{
 			auth.POST("/auth/logout", middleware.RequirePermission(middleware.ScopeAuthRead), h.LogoutHandler)
 			auth.GET("/auth/me", middleware.RequirePermission(middleware.ScopeAuthRead), h.GetMeHandler)
+			auth.POST("/workspaces/:id/select", middleware.RequirePermission(middleware.ScopeAuthRead), h.SwitchWorkspaceHandler)
 
 			// User profile management
 			auth.PUT("/users/me/profile", middleware.RequirePermission(middleware.ScopeAuthRead), h.UpdateProfileHandler)
@@ -72,6 +74,16 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.POST("/companies/onboard", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.OnboardCompanyHandler)
 			auth.POST("/companies/me/agent-token/rotate", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.RotateAgentTokenHandler)
 			auth.POST("/companies/me/agent-token/revoke", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.RevokeAgentTokenHandler)
+
+			// Workspace management
+			auth.GET("/workspaces", middleware.RequirePermission(middleware.ScopeCompanyRead), h.ListWorkspacesHandler)
+			auth.POST("/workspaces", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.CreateWorkspaceHandler)
+			auth.PATCH("/workspaces/me/visibility", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.SetWorkspaceVisibilityHandler)
+			auth.POST("/workspaces/me/invitations", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.InviteWorkspaceMemberHandler)
+			auth.POST("/workspaces/invitations/accept", middleware.RequirePermission(middleware.ScopeAuthRead), h.AcceptWorkspaceInvitationHandler)
+			auth.GET("/workspaces/me/members", middleware.RequirePermission(middleware.ScopeCompanyRead), h.ListWorkspaceMembersHandler)
+			auth.PATCH("/workspaces/me/members/:id", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.UpdateWorkspaceMemberHandler)
+			auth.DELETE("/workspaces/me/members/:id", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.RemoveWorkspaceMemberHandler)
 
 			// Agent status routes for the dashboard
 			auth.GET("/agents", middleware.RequirePermission(middleware.ScopeCompanyRead), h.ListAgentsHandler)

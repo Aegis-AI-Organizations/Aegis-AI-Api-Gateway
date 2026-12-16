@@ -23,6 +23,7 @@ import (
 )
 
 type MockCompanyServiceClient struct {
+	v1.CompanyServiceClient
 	mock.Mock
 }
 

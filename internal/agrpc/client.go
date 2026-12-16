@@ -380,6 +380,20 @@ func (c *Client) Login(ctx context.Context, email, password string) (*v1.LoginRe
 	return c.AuthService.Login(WithMetadata(ctx), &v1.LoginRequest{Email: email, Password: password})
 }
 
+func (c *Client) Register(ctx context.Context, name, email, password string) (*v1.RegisterResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.Register(WithMetadata(ctx), &v1.RegisterRequest{Name: name, Email: email, Password: password})
+}
+
+func (c *Client) SwitchWorkspace(ctx context.Context, id string) (*v1.SwitchWorkspaceResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.SwitchWorkspace(WithMetadata(ctx), &v1.SwitchWorkspaceRequest{WorkspaceId: id})
+}
+
 func (c *Client) Refresh(ctx context.Context, refreshToken string) (*v1.RefreshResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
@@ -440,6 +454,62 @@ func (c *Client) RemoveAvatar(ctx context.Context) (*v1.RemoveAvatarResponse, er
 		return nil, fmt.Errorf("auth service not initialized")
 	}
 	return c.AuthService.RemoveAvatar(WithMetadata(ctx), &v1.RemoveAvatarRequest{})
+}
+
+func (c *Client) ListWorkspaces(ctx context.Context) (*v1.ListWorkspacesResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.ListWorkspaces(WithMetadata(ctx), &v1.ListWorkspacesRequest{})
+}
+
+func (c *Client) CreateWorkspace(ctx context.Context, name, visibility string) (*v1.CreateWorkspaceResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.CreateWorkspace(WithMetadata(ctx), &v1.CreateWorkspaceRequest{Name: name, Visibility: visibility})
+}
+
+func (c *Client) SetWorkspaceVisibility(ctx context.Context, visibility string) (*v1.SetWorkspaceVisibilityResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.SetWorkspaceVisibility(WithMetadata(ctx), &v1.SetWorkspaceVisibilityRequest{Visibility: visibility})
+}
+
+func (c *Client) InviteWorkspaceMember(ctx context.Context, email, role string) (*v1.InviteWorkspaceMemberResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.InviteWorkspaceMember(WithMetadata(ctx), &v1.InviteWorkspaceMemberRequest{Email: email, Role: role})
+}
+
+func (c *Client) AcceptWorkspaceInvitation(ctx context.Context, invitationToken string) (*v1.AcceptWorkspaceInvitationResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.AcceptWorkspaceInvitation(WithMetadata(ctx), &v1.AcceptWorkspaceInvitationRequest{InvitationToken: invitationToken})
+}
+
+func (c *Client) ListWorkspaceMembers(ctx context.Context) (*v1.ListWorkspaceMembersResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.ListWorkspaceMembers(WithMetadata(ctx), &v1.ListWorkspaceMembersRequest{})
+}
+
+func (c *Client) UpdateWorkspaceMember(ctx context.Context, userID, role string) (*v1.UpdateWorkspaceMemberResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.UpdateWorkspaceMember(WithMetadata(ctx), &v1.UpdateWorkspaceMemberRequest{UserId: userID, Role: role})
+}
+
+func (c *Client) RemoveWorkspaceMember(ctx context.Context, userID string) (*v1.RemoveWorkspaceMemberResponse, error) {
+	if c.CompanyService == nil {
+		return nil, fmt.Errorf("company service not initialized")
+	}
+	return c.CompanyService.RemoveWorkspaceMember(WithMetadata(ctx), &v1.RemoveWorkspaceMemberRequest{UserId: userID})
 }
 
 func (c *Client) CreateCompany(ctx context.Context, name, ownerEmail string) (*v1.CreateCompanyResponse, error) {
