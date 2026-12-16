@@ -197,6 +197,119 @@ func TestUpdateWorkspaceMemberHandler(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 }
 
+func TestUpdateWorkspaceMemberHandlerNotFound(t *testing.T) {
+	m := new(MockCompanyServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+
+	m.On("UpdateWorkspaceMember", mock.Anything, &v1.UpdateWorkspaceMemberRequest{UserId: "missing", Role: "viewer"}).
+		Return(nil, status.Error(codes.NotFound, "member not found"))
+
+	w, c := newWorkspaceTestContext(http.MethodPatch, "/api/workspaces/me/members/missing", []byte(`{"role":"viewer"}`), "ws-a")
+	c.Params = gin.Params{{Key: "id", Value: "missing"}}
+	api.UpdateWorkspaceMemberHandler(c)
+
+	require.Equal(t, http.StatusNotFound, w.Code)
+}
+
+func TestCreateWorkspaceHandlerInvalidArgument(t *testing.T) {
+	m := new(MockCompanyServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+
+	m.On("CreateWorkspace", mock.Anything, &v1.CreateWorkspaceRequest{Name: "Third", Visibility: "bogus"}).
+		Return(nil, status.Error(codes.InvalidArgument, "unknown visibility"))
+
+	w, c := newWorkspaceTestContext(http.MethodPost, "/api/workspaces", []byte(`{"name":"Third","visibility":"bogus"}`), "ws-a")
+	api.CreateWorkspaceHandler(c)
+
+	require.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestListWorkspacesHandlerError(t *testing.T) {
+	m := new(MockCompanyServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+
+	m.On("ListWorkspaces", mock.Anything, &v1.ListWorkspacesRequest{}).
+		Return(nil, status.Error(codes.Unknown, "boom"))
+
+	w, c := newWorkspaceTestContext(http.MethodGet, "/api/workspaces", nil, "ws-a")
+	api.ListWorkspacesHandler(c)
+
+	require.Equal(t, http.StatusInternalServerError, w.Code)
+}
+
+func TestCreateWorkspaceHandlerInvalidBody(t *testing.T) {
+	api := &handlers.API{GRPCClient: &agrpc.Client{}}
+
+	w, c := newWorkspaceTestContext(http.MethodPost, "/api/workspaces", []byte(`{"name":""}`), "ws-a")
+	api.CreateWorkspaceHandler(c)
+
+	require.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestSetWorkspaceVisibilityHandlerInvalidBody(t *testing.T) {
+	api := &handlers.API{GRPCClient: &agrpc.Client{}}
+
+	w, c := newWorkspaceTestContext(http.MethodPatch, "/api/workspaces/me/visibility", []byte(`{}`), "ws-a")
+	api.SetWorkspaceVisibilityHandler(c)
+
+	require.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestInviteWorkspaceMemberHandlerInvalidBody(t *testing.T) {
+	api := &handlers.API{GRPCClient: &agrpc.Client{}}
+
+	w, c := newWorkspaceTestContext(http.MethodPost, "/api/workspaces/me/invitations", []byte(`{"email":"not-an-email","role":"viewer"}`), "ws-a")
+	api.InviteWorkspaceMemberHandler(c)
+
+	require.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestAcceptWorkspaceInvitationHandlerInvalidBody(t *testing.T) {
+	api := &handlers.API{GRPCClient: &agrpc.Client{}}
+
+	w, c := newWorkspaceTestContext(http.MethodPost, "/api/workspaces/invitations/accept", []byte(`{}`), "ws-a")
+	api.AcceptWorkspaceInvitationHandler(c)
+
+	require.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestListWorkspaceMembersHandlerError(t *testing.T) {
+	m := new(MockCompanyServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+
+	m.On("ListWorkspaceMembers", mock.Anything, &v1.ListWorkspaceMembersRequest{}).
+		Return(nil, status.Error(codes.PermissionDenied, "not a member"))
+
+	w, c := newWorkspaceTestContext(http.MethodGet, "/api/workspaces/me/members", nil, "ws-a")
+	api.ListWorkspaceMembersHandler(c)
+
+	require.Equal(t, http.StatusForbidden, w.Code)
+}
+
+func TestUpdateWorkspaceMemberHandlerInvalidBody(t *testing.T) {
+	api := &handlers.API{GRPCClient: &agrpc.Client{}}
+
+	w, c := newWorkspaceTestContext(http.MethodPatch, "/api/workspaces/me/members/u2", []byte(`{}`), "ws-a")
+	c.Params = gin.Params{{Key: "id", Value: "u2"}}
+	api.UpdateWorkspaceMemberHandler(c)
+
+	require.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestUpdateWorkspaceMemberHandlerError(t *testing.T) {
+	m := new(MockCompanyServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+
+	m.On("UpdateWorkspaceMember", mock.Anything, &v1.UpdateWorkspaceMemberRequest{UserId: "owner-id", Role: "viewer"}).
+		Return(nil, status.Error(codes.FailedPrecondition, "cannot demote owner"))
+
+	w, c := newWorkspaceTestContext(http.MethodPatch, "/api/workspaces/me/members/owner-id", []byte(`{"role":"viewer"}`), "ws-a")
+	c.Params = gin.Params{{Key: "id", Value: "owner-id"}}
+	api.UpdateWorkspaceMemberHandler(c)
+
+	require.Equal(t, http.StatusConflict, w.Code)
+}
+
 func TestRemoveWorkspaceMemberHandlerRejectsRemovingOwner(t *testing.T) {
 	m := new(MockCompanyServiceClient)
 	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
