@@ -21,6 +21,7 @@ import (
 )
 
 type MockAuthServiceClient struct {
+	v1.AuthServiceClient
 	mock.Mock
 }
 

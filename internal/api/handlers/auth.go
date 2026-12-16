@@ -10,6 +10,66 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+func (a *API) RegisterHandler(c *gin.Context) {
+	var req struct {
+		Name     string `json:"name" binding:"required"`
+		Email    string `json:"email" binding:"required,email"`
+		Password string `json:"password" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+	if err := ValidatePasswordComplexity(req.Password); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	resp, err := a.GRPCClient.Register(ctx, req.Name, req.Email, req.Password)
+	if err != nil {
+		switch status.Code(err) {
+		case codes.AlreadyExists:
+			c.JSON(http.StatusConflict, gin.H{"error": "Email already registered"})
+		case codes.InvalidArgument:
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid registration"})
+		default:
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Registration service unavailable"})
+		}
+		return
+	}
+	setRefreshCookie(c, resp.RefreshToken)
+	c.JSON(http.StatusCreated, gin.H{"access_token": resp.AccessToken})
+}
+
+func (a *API) SwitchWorkspaceHandler(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	resp, err := a.GRPCClient.SwitchWorkspace(ctx, c.Param("id"))
+	if err != nil {
+		switch status.Code(err) {
+		case codes.Unauthenticated:
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		case codes.PermissionDenied, codes.NotFound:
+			c.JSON(http.StatusForbidden, gin.H{"error": "Workspace unavailable"})
+		default:
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Workspace service unavailable"})
+		}
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"access_token": resp.AccessToken})
+}
+
+func setRefreshCookie(c *gin.Context, token string) {
+	secure := gin.Mode() == gin.ReleaseMode
+	if secure {
+		c.SetSameSite(http.SameSiteNoneMode)
+	} else {
+		c.SetSameSite(http.SameSiteLaxMode)
+	}
+	c.SetCookie("refresh_token", token, 604800, "/", "", secure, true)
+}
+
 // LoginHandler handles user login and sets the refresh token cookie.
 func (a *API) LoginHandler(c *gin.Context) {
 	var req struct {
@@ -40,13 +100,7 @@ func (a *API) LoginHandler(c *gin.Context) {
 
 	// Set Refresh Token in HttpOnly cookie
 	// MaxAge: 7 days (604800 seconds)
-	secure := gin.Mode() == gin.ReleaseMode
-	if secure {
-		c.SetSameSite(http.SameSiteNoneMode)
-	} else {
-		c.SetSameSite(http.SameSiteLaxMode)
-	}
-	c.SetCookie("refresh_token", resp.RefreshToken, 604800, "/", "", secure, true)
+	setRefreshCookie(c, resp.RefreshToken)
 
 	c.JSON(http.StatusOK, gin.H{
 		"access_token": resp.AccessToken,
@@ -113,13 +167,7 @@ func (a *API) SetupPasswordHandler(c *gin.Context) {
 		return
 	}
 
-	secure := gin.Mode() == gin.ReleaseMode
-	if secure {
-		c.SetSameSite(http.SameSiteNoneMode)
-	} else {
-		c.SetSameSite(http.SameSiteLaxMode)
-	}
-	c.SetCookie("refresh_token", resp.RefreshToken, 604800, "/", "", secure, true)
+	setRefreshCookie(c, resp.RefreshToken)
 
 	c.JSON(http.StatusOK, gin.H{
 		"access_token": resp.AccessToken,
