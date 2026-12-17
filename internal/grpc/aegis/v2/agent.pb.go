@@ -457,7 +457,7 @@ func (x *VerifyAgentSecretResponse) GetTenantId() string {
 type AgentRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	CompanyId     string                 `protobuf:"bytes,2,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	Status        string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
 	LastSeen      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_seen,json=lastSeen,proto3" json:"last_seen,omitempty"`
@@ -503,9 +503,9 @@ func (x *AgentRecord) GetId() string {
 	return ""
 }
 
-func (x *AgentRecord) GetCompanyId() string {
+func (x *AgentRecord) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -541,7 +541,7 @@ func (x *AgentRecord) GetCreatedAt() *timestamppb.Timestamp {
 type ListAgentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional for tenant users; required for internal/admin cross-company reads.
-	CompanyId     string `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -576,9 +576,9 @@ func (*ListAgentsRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_agent_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *ListAgentsRequest) GetCompanyId() string {
+func (x *ListAgentsRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -630,7 +630,7 @@ func (x *ListAgentsResponse) GetAgents() []*AgentRecord {
 type GetAgentStatusSummaryRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional for tenant users; required for internal/admin cross-company reads.
-	CompanyId     string `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -665,9 +665,9 @@ func (*GetAgentStatusSummaryRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_agent_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *GetAgentStatusSummaryRequest) GetCompanyId() string {
+func (x *GetAgentStatusSummaryRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -772,24 +772,21 @@ const file_aegis_v2_agent_proto_rawDesc = "" +
 	"\x06secret\x18\x02 \x01(\tR\x06secret\"N\n" +
 	"\x19VerifyAgentSecretResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x1b\n" +
-	"\ttenant_id\x18\x02 \x01(\tR\btenantId\"\xdc\x01\n" +
+	"\ttenant_id\x18\x02 \x01(\tR\btenantId\"\xe0\x01\n" +
 	"\vAgentRecord\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x02 \x01(\tR\tcompanyId\x12\x12\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x16\n" +
 	"\x06status\x18\x04 \x01(\tR\x06status\x127\n" +
 	"\tlast_seen\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\x129\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"2\n" +
-	"\x11ListAgentsRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\"C\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"6\n" +
+	"\x11ListAgentsRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"C\n" +
 	"\x12ListAgentsResponse\x12-\n" +
-	"\x06agents\x18\x01 \x03(\v2\x15.aegis.v2.AgentRecordR\x06agents\"=\n" +
-	"\x1cGetAgentStatusSummaryRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\"\xc9\x01\n" +
+	"\x06agents\x18\x01 \x03(\v2\x15.aegis.v2.AgentRecordR\x06agents\"A\n" +
+	"\x1cGetAgentStatusSummaryRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"\xc9\x01\n" +
 	"\x1dGetAgentStatusSummaryResponse\x12!\n" +
 	"\ftotal_agents\x18\x01 \x01(\x05R\vtotalAgents\x12#\n" +
 	"\ractive_agents\x18\x02 \x01(\x05R\factiveAgents\x12'\n" +

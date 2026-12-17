@@ -1011,7 +1011,7 @@ type ListAuditLogsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
 	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
-	CompanyId     string                 `protobuf:"bytes,3,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"` // Optional filter
+	WorkspaceId   string                 `protobuf:"bytes,3,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"` // Optional filter
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1060,9 +1060,9 @@ func (x *ListAuditLogsRequest) GetOffset() int32 {
 	return 0
 }
 
-func (x *ListAuditLogsRequest) GetCompanyId() string {
+func (x *ListAuditLogsRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -1123,7 +1123,7 @@ type AuditLogEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	CompanyId     string                 `protobuf:"bytes,3,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,3,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Action        string                 `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
 	TargetType    string                 `protobuf:"bytes,5,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
 	TargetId      string                 `protobuf:"bytes,6,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
@@ -1178,9 +1178,9 @@ func (x *AuditLogEntry) GetUserId() string {
 	return ""
 }
 
-func (x *AuditLogEntry) GetCompanyId() string {
+func (x *AuditLogEntry) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -1529,7 +1529,7 @@ func (x *OnboardCompanyRequest) GetOrgType() OrganizationType {
 
 type OnboardCompanyResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId       string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId     string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	OwnerId         string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	DeploymentToken string                 `protobuf:"bytes,3,opt,name=deployment_token,json=deploymentToken,proto3" json:"deployment_token,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -1566,9 +1566,9 @@ func (*OnboardCompanyResponse) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_company_proto_rawDescGZIP(), []int{26}
 }
 
-func (x *OnboardCompanyResponse) GetCompanyId() string {
+func (x *OnboardCompanyResponse) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -1589,7 +1589,7 @@ func (x *OnboardCompanyResponse) GetDeploymentToken() string {
 
 type RotateAgentTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1624,9 +1624,9 @@ func (*RotateAgentTokenRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_company_proto_rawDescGZIP(), []int{27}
 }
 
-func (x *RotateAgentTokenRequest) GetCompanyId() string {
+func (x *RotateAgentTokenRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -1677,7 +1677,7 @@ func (x *RotateAgentTokenResponse) GetAgentToken() string {
 
 type RevokeAgentTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1712,9 +1712,9 @@ func (*RevokeAgentTokenRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_company_proto_rawDescGZIP(), []int{29}
 }
 
-func (x *RevokeAgentTokenRequest) GetCompanyId() string {
+func (x *RevokeAgentTokenRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -2014,20 +2014,18 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"\x1cRemoveWorkspaceMemberRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"9\n" +
 	"\x1dRemoveWorkspaceMemberResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"c\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"g\n" +
 	"\x14ListAuditLogsRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x03 \x01(\tR\tcompanyId\"Z\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12!\n" +
+	"\fworkspace_id\x18\x03 \x01(\tR\vworkspaceId\"Z\n" +
 	"\x15ListAuditLogsResponse\x12+\n" +
 	"\x04logs\x18\x01 \x03(\v2\x17.aegis.v2.AuditLogEntryR\x04logs\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xa0\x02\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xa4\x02\n" +
 	"\rAuditLogEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x03 \x01(\tR\tcompanyId\x12\x16\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12!\n" +
+	"\fworkspace_id\x18\x03 \x01(\tR\vworkspaceId\x12\x16\n" +
 	"\x06action\x18\x04 \x01(\tR\x06action\x12\x1f\n" +
 	"\vtarget_type\x18\x05 \x01(\tR\n" +
 	"targetType\x12\x1b\n" +
@@ -2060,21 +2058,18 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"ownerEmail\x12%\n" +
 	"\x0eowner_password\x18\x04 \x01(\tR\rownerPassword\x125\n" +
 	"\borg_size\x18\x05 \x01(\x0e2\x1a.aegis.v2.OrganizationSizeR\aorgSize\x125\n" +
-	"\borg_type\x18\x06 \x01(\x0e2\x1a.aegis.v2.OrganizationTypeR\aorgType\"}\n" +
-	"\x16OnboardCompanyResponse\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12\x19\n" +
+	"\borg_type\x18\x06 \x01(\x0e2\x1a.aegis.v2.OrganizationTypeR\aorgType\"\x81\x01\n" +
+	"\x16OnboardCompanyResponse\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\tR\aownerId\x12)\n" +
-	"\x10deployment_token\x18\x03 \x01(\tR\x0fdeploymentToken\"8\n" +
-	"\x17RotateAgentTokenRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\";\n" +
+	"\x10deployment_token\x18\x03 \x01(\tR\x0fdeploymentToken\"<\n" +
+	"\x17RotateAgentTokenRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\";\n" +
 	"\x18RotateAgentTokenResponse\x12\x1f\n" +
 	"\vagent_token\x18\x01 \x01(\tR\n" +
-	"agentToken\"8\n" +
-	"\x17RevokeAgentTokenRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\"4\n" +
+	"agentToken\"<\n" +
+	"\x17RevokeAgentTokenRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"4\n" +
 	"\x18RevokeAgentTokenResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x16\n" +
 	"\x14ListCompaniesRequest\"O\n" +
@@ -2114,8 +2109,8 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"\x18ORGANIZATION_TYPE_RETAIL\x10\x05\x12/\n" +
 	"+ORGANIZATION_TYPE_GOVERNMENT_ADMINISTRATION\x10\x06\x12#\n" +
 	"\x1fORGANIZATION_TYPE_MANUFACTURING\x10\a\x12\x1b\n" +
-	"\x17ORGANIZATION_TYPE_OTHER\x10\b2\xac\v\n" +
-	"\x0eCompanyService\x12S\n" +
+	"\x17ORGANIZATION_TYPE_OTHER\x10\b2\xae\v\n" +
+	"\x10WorkspaceService\x12S\n" +
 	"\x0eListWorkspaces\x12\x1f.aegis.v2.ListWorkspacesRequest\x1a .aegis.v2.ListWorkspacesResponse\x12V\n" +
 	"\x0fCreateWorkspace\x12 .aegis.v2.CreateWorkspaceRequest\x1a!.aegis.v2.CreateWorkspaceResponse\x12k\n" +
 	"\x16SetWorkspaceVisibility\x12'.aegis.v2.SetWorkspaceVisibilityRequest\x1a(.aegis.v2.SetWorkspaceVisibilityResponse\x12h\n" +
@@ -2201,36 +2196,36 @@ var file_aegis_v2_company_proto_depIdxs = []int32{
 	35, // 12: aegis.v2.ListCompaniesResponse.companies:type_name -> aegis.v2.CompanySummary
 	0,  // 13: aegis.v2.CompanySummary.org_size:type_name -> aegis.v2.OrganizationSize
 	1,  // 14: aegis.v2.CompanySummary.org_type:type_name -> aegis.v2.OrganizationType
-	3,  // 15: aegis.v2.CompanyService.ListWorkspaces:input_type -> aegis.v2.ListWorkspacesRequest
-	5,  // 16: aegis.v2.CompanyService.CreateWorkspace:input_type -> aegis.v2.CreateWorkspaceRequest
-	7,  // 17: aegis.v2.CompanyService.SetWorkspaceVisibility:input_type -> aegis.v2.SetWorkspaceVisibilityRequest
-	9,  // 18: aegis.v2.CompanyService.InviteWorkspaceMember:input_type -> aegis.v2.InviteWorkspaceMemberRequest
-	11, // 19: aegis.v2.CompanyService.AcceptWorkspaceInvitation:input_type -> aegis.v2.AcceptWorkspaceInvitationRequest
-	14, // 20: aegis.v2.CompanyService.ListWorkspaceMembers:input_type -> aegis.v2.ListWorkspaceMembersRequest
-	16, // 21: aegis.v2.CompanyService.UpdateWorkspaceMember:input_type -> aegis.v2.UpdateWorkspaceMemberRequest
-	18, // 22: aegis.v2.CompanyService.RemoveWorkspaceMember:input_type -> aegis.v2.RemoveWorkspaceMemberRequest
-	25, // 23: aegis.v2.CompanyService.CreateCompany:input_type -> aegis.v2.CreateCompanyRequest
-	33, // 24: aegis.v2.CompanyService.ListCompanies:input_type -> aegis.v2.ListCompaniesRequest
-	27, // 25: aegis.v2.CompanyService.OnboardCompany:input_type -> aegis.v2.OnboardCompanyRequest
-	29, // 26: aegis.v2.CompanyService.RotateAgentToken:input_type -> aegis.v2.RotateAgentTokenRequest
-	31, // 27: aegis.v2.CompanyService.RevokeAgentToken:input_type -> aegis.v2.RevokeAgentTokenRequest
-	23, // 28: aegis.v2.CompanyService.WatchCompanyUpdates:input_type -> aegis.v2.WatchCompanyUpdatesRequest
-	20, // 29: aegis.v2.CompanyService.ListAuditLogs:input_type -> aegis.v2.ListAuditLogsRequest
-	4,  // 30: aegis.v2.CompanyService.ListWorkspaces:output_type -> aegis.v2.ListWorkspacesResponse
-	6,  // 31: aegis.v2.CompanyService.CreateWorkspace:output_type -> aegis.v2.CreateWorkspaceResponse
-	8,  // 32: aegis.v2.CompanyService.SetWorkspaceVisibility:output_type -> aegis.v2.SetWorkspaceVisibilityResponse
-	10, // 33: aegis.v2.CompanyService.InviteWorkspaceMember:output_type -> aegis.v2.InviteWorkspaceMemberResponse
-	12, // 34: aegis.v2.CompanyService.AcceptWorkspaceInvitation:output_type -> aegis.v2.AcceptWorkspaceInvitationResponse
-	15, // 35: aegis.v2.CompanyService.ListWorkspaceMembers:output_type -> aegis.v2.ListWorkspaceMembersResponse
-	17, // 36: aegis.v2.CompanyService.UpdateWorkspaceMember:output_type -> aegis.v2.UpdateWorkspaceMemberResponse
-	19, // 37: aegis.v2.CompanyService.RemoveWorkspaceMember:output_type -> aegis.v2.RemoveWorkspaceMemberResponse
-	26, // 38: aegis.v2.CompanyService.CreateCompany:output_type -> aegis.v2.CreateCompanyResponse
-	34, // 39: aegis.v2.CompanyService.ListCompanies:output_type -> aegis.v2.ListCompaniesResponse
-	28, // 40: aegis.v2.CompanyService.OnboardCompany:output_type -> aegis.v2.OnboardCompanyResponse
-	30, // 41: aegis.v2.CompanyService.RotateAgentToken:output_type -> aegis.v2.RotateAgentTokenResponse
-	32, // 42: aegis.v2.CompanyService.RevokeAgentToken:output_type -> aegis.v2.RevokeAgentTokenResponse
-	24, // 43: aegis.v2.CompanyService.WatchCompanyUpdates:output_type -> aegis.v2.WatchCompanyUpdatesResponse
-	21, // 44: aegis.v2.CompanyService.ListAuditLogs:output_type -> aegis.v2.ListAuditLogsResponse
+	3,  // 15: aegis.v2.WorkspaceService.ListWorkspaces:input_type -> aegis.v2.ListWorkspacesRequest
+	5,  // 16: aegis.v2.WorkspaceService.CreateWorkspace:input_type -> aegis.v2.CreateWorkspaceRequest
+	7,  // 17: aegis.v2.WorkspaceService.SetWorkspaceVisibility:input_type -> aegis.v2.SetWorkspaceVisibilityRequest
+	9,  // 18: aegis.v2.WorkspaceService.InviteWorkspaceMember:input_type -> aegis.v2.InviteWorkspaceMemberRequest
+	11, // 19: aegis.v2.WorkspaceService.AcceptWorkspaceInvitation:input_type -> aegis.v2.AcceptWorkspaceInvitationRequest
+	14, // 20: aegis.v2.WorkspaceService.ListWorkspaceMembers:input_type -> aegis.v2.ListWorkspaceMembersRequest
+	16, // 21: aegis.v2.WorkspaceService.UpdateWorkspaceMember:input_type -> aegis.v2.UpdateWorkspaceMemberRequest
+	18, // 22: aegis.v2.WorkspaceService.RemoveWorkspaceMember:input_type -> aegis.v2.RemoveWorkspaceMemberRequest
+	25, // 23: aegis.v2.WorkspaceService.CreateCompany:input_type -> aegis.v2.CreateCompanyRequest
+	33, // 24: aegis.v2.WorkspaceService.ListCompanies:input_type -> aegis.v2.ListCompaniesRequest
+	27, // 25: aegis.v2.WorkspaceService.OnboardCompany:input_type -> aegis.v2.OnboardCompanyRequest
+	29, // 26: aegis.v2.WorkspaceService.RotateAgentToken:input_type -> aegis.v2.RotateAgentTokenRequest
+	31, // 27: aegis.v2.WorkspaceService.RevokeAgentToken:input_type -> aegis.v2.RevokeAgentTokenRequest
+	23, // 28: aegis.v2.WorkspaceService.WatchCompanyUpdates:input_type -> aegis.v2.WatchCompanyUpdatesRequest
+	20, // 29: aegis.v2.WorkspaceService.ListAuditLogs:input_type -> aegis.v2.ListAuditLogsRequest
+	4,  // 30: aegis.v2.WorkspaceService.ListWorkspaces:output_type -> aegis.v2.ListWorkspacesResponse
+	6,  // 31: aegis.v2.WorkspaceService.CreateWorkspace:output_type -> aegis.v2.CreateWorkspaceResponse
+	8,  // 32: aegis.v2.WorkspaceService.SetWorkspaceVisibility:output_type -> aegis.v2.SetWorkspaceVisibilityResponse
+	10, // 33: aegis.v2.WorkspaceService.InviteWorkspaceMember:output_type -> aegis.v2.InviteWorkspaceMemberResponse
+	12, // 34: aegis.v2.WorkspaceService.AcceptWorkspaceInvitation:output_type -> aegis.v2.AcceptWorkspaceInvitationResponse
+	15, // 35: aegis.v2.WorkspaceService.ListWorkspaceMembers:output_type -> aegis.v2.ListWorkspaceMembersResponse
+	17, // 36: aegis.v2.WorkspaceService.UpdateWorkspaceMember:output_type -> aegis.v2.UpdateWorkspaceMemberResponse
+	19, // 37: aegis.v2.WorkspaceService.RemoveWorkspaceMember:output_type -> aegis.v2.RemoveWorkspaceMemberResponse
+	26, // 38: aegis.v2.WorkspaceService.CreateCompany:output_type -> aegis.v2.CreateCompanyResponse
+	34, // 39: aegis.v2.WorkspaceService.ListCompanies:output_type -> aegis.v2.ListCompaniesResponse
+	28, // 40: aegis.v2.WorkspaceService.OnboardCompany:output_type -> aegis.v2.OnboardCompanyResponse
+	30, // 41: aegis.v2.WorkspaceService.RotateAgentToken:output_type -> aegis.v2.RotateAgentTokenResponse
+	32, // 42: aegis.v2.WorkspaceService.RevokeAgentToken:output_type -> aegis.v2.RevokeAgentTokenResponse
+	24, // 43: aegis.v2.WorkspaceService.WatchCompanyUpdates:output_type -> aegis.v2.WatchCompanyUpdatesResponse
+	21, // 44: aegis.v2.WorkspaceService.ListAuditLogs:output_type -> aegis.v2.ListAuditLogsResponse
 	30, // [30:45] is the sub-list for method output_type
 	15, // [15:30] is the sub-list for method input_type
 	15, // [15:15] is the sub-list for extension type_name

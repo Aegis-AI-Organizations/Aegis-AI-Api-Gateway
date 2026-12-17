@@ -24,7 +24,7 @@ const (
 
 type GetUsageStatsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Days          int32                  `protobuf:"varint,2,opt,name=days,proto3" json:"days,omitempty"` // Default 30 if not set
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -60,9 +60,9 @@ func (*GetUsageStatsRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *GetUsageStatsRequest) GetCompanyId() string {
+func (x *GetUsageStatsRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -180,7 +180,7 @@ func (x *GetUsageStatsResponse) GetTotalPeriod() int64 {
 
 type GetBalanceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -215,16 +215,16 @@ func (*GetBalanceRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetBalanceRequest) GetCompanyId() string {
+func (x *GetBalanceRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
 
 type GetBalanceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Balance       int64                  `protobuf:"varint,2,opt,name=balance,proto3" json:"balance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -260,9 +260,9 @@ func (*GetBalanceResponse) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *GetBalanceResponse) GetCompanyId() string {
+func (x *GetBalanceResponse) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -276,7 +276,7 @@ func (x *GetBalanceResponse) GetBalance() int64 {
 
 type GetLedgerRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
 	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -313,9 +313,9 @@ func (*GetLedgerRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *GetLedgerRequest) GetCompanyId() string {
+func (x *GetLedgerRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -389,7 +389,7 @@ func (x *GetLedgerResponse) GetTotal() int32 {
 type LedgerEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	CompanyId     string                 `protobuf:"bytes,2,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Amount        int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
 	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	ScanId        string                 `protobuf:"bytes,5,opt,name=scan_id,json=scanId,proto3" json:"scan_id,omitempty"` // Optional
@@ -435,9 +435,9 @@ func (x *LedgerEntry) GetId() string {
 	return ""
 }
 
-func (x *LedgerEntry) GetCompanyId() string {
+func (x *LedgerEntry) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -472,7 +472,7 @@ func (x *LedgerEntry) GetCreatedAt() *timestamppb.Timestamp {
 
 type AdjustTokensRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Amount        int64                  `protobuf:"varint,2,opt,name=amount,proto3" json:"amount,omitempty"`
 	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -509,9 +509,9 @@ func (*AdjustTokensRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *AdjustTokensRequest) GetCompanyId() string {
+func (x *AdjustTokensRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -532,7 +532,7 @@ func (x *AdjustTokensRequest) GetReason() string {
 
 type AdjustTokensResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	Balance       int64                  `protobuf:"varint,2,opt,name=balance,proto3" json:"balance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -568,9 +568,9 @@ func (*AdjustTokensResponse) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *AdjustTokensResponse) GetCompanyId() string {
+func (x *AdjustTokensResponse) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -584,7 +584,7 @@ func (x *AdjustTokensResponse) GetBalance() int64 {
 
 type PreFlightCheckRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     string                 `protobuf:"bytes,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	TargetConfig  *TargetConfig          `protobuf:"bytes,2,opt,name=target_config,json=targetConfig,proto3" json:"target_config,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -620,9 +620,9 @@ func (*PreFlightCheckRequest) Descriptor() ([]byte, []int) {
 	return file_aegis_v2_billing_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *PreFlightCheckRequest) GetCompanyId() string {
+func (x *PreFlightCheckRequest) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -758,53 +758,45 @@ var File_aegis_v2_billing_proto protoreflect.FileDescriptor
 
 const file_aegis_v2_billing_proto_rawDesc = "" +
 	"\n" +
-	"\x16aegis/v2/billing.proto\x12\baegis.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"I\n" +
-	"\x14GetUsageStatsRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12\x12\n" +
+	"\x16aegis/v2/billing.proto\x12\baegis.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"M\n" +
+	"\x14GetUsageStatsRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x12\n" +
 	"\x04days\x18\x02 \x01(\x05R\x04days\"E\n" +
 	"\bUsageDay\x12\x12\n" +
 	"\x04date\x18\x01 \x01(\tR\x04date\x12%\n" +
 	"\x0etotal_consumed\x18\x02 \x01(\x03R\rtotalConsumed\"b\n" +
 	"\x15GetUsageStatsResponse\x12&\n" +
 	"\x04days\x18\x01 \x03(\v2\x12.aegis.v2.UsageDayR\x04days\x12!\n" +
-	"\ftotal_period\x18\x02 \x01(\x03R\vtotalPeriod\"2\n" +
-	"\x11GetBalanceRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\"M\n" +
-	"\x12GetBalanceResponse\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12\x18\n" +
-	"\abalance\x18\x02 \x01(\x03R\abalance\"_\n" +
-	"\x10GetLedgerRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12\x14\n" +
+	"\ftotal_period\x18\x02 \x01(\x03R\vtotalPeriod\"6\n" +
+	"\x11GetBalanceRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"Q\n" +
+	"\x12GetBalanceResponse\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x18\n" +
+	"\abalance\x18\x02 \x01(\x03R\abalance\"c\n" +
+	"\x10GetLedgerRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\"Z\n" +
 	"\x11GetLedgerResponse\x12/\n" +
 	"\aentries\x18\x01 \x03(\v2\x15.aegis.v2.LedgerEntryR\aentries\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xc0\x01\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xc4\x01\n" +
 	"\vLedgerEntry\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x02 \x01(\tR\tcompanyId\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x16\n" +
 	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12\x16\n" +
 	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x17\n" +
 	"\ascan_id\x18\x05 \x01(\tR\x06scanId\x129\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"d\n" +
-	"\x13AdjustTokensRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12\x16\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"h\n" +
+	"\x13AdjustTokensRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\x03R\x06amount\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"O\n" +
-	"\x14AdjustTokensResponse\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12\x18\n" +
-	"\abalance\x18\x02 \x01(\x03R\abalance\"s\n" +
-	"\x15PreFlightCheckRequest\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x01 \x01(\tR\tcompanyId\x12;\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"S\n" +
+	"\x14AdjustTokensResponse\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x18\n" +
+	"\abalance\x18\x02 \x01(\x03R\abalance\"w\n" +
+	"\x15PreFlightCheckRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12;\n" +
 	"\rtarget_config\x18\x02 \x01(\v2\x16.aegis.v2.TargetConfigR\ftargetConfig\"i\n" +
 	"\fTargetConfig\x12\x19\n" +
 	"\bip_count\x18\x01 \x01(\x05R\aipCount\x12\x1b\n" +
