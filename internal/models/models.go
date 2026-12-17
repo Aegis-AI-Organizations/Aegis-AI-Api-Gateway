@@ -64,7 +64,7 @@ type License struct {
 	CreatedAt     time.Time           `json:"created_at"`
 }
 
-type Company struct {
+type Workspace struct {
 	ID        string    `json:"id"`
 	Name      string    `json:"name"`
 	LogoURL   string    `json:"logo_url,omitempty"`
@@ -74,12 +74,12 @@ type Company struct {
 }
 
 type User struct {
-	ID        string         `json:"id"`
-	CompanyID *string        `json:"company_id,omitempty"`
-	Email     string         `json:"email"`
-	Role      types.UserRole `json:"role"`
-	IsActive  bool           `json:"is_active"`
-	CreatedAt time.Time      `json:"created_at"`
+	ID          string         `json:"id"`
+	WorkspaceID *string        `json:"workspace_id,omitempty"`
+	Email       string         `json:"email"`
+	Role        types.UserRole `json:"role"`
+	IsActive    bool           `json:"is_active"`
+	CreatedAt   time.Time      `json:"created_at"`
 }
 
 type RefreshToken struct {

@@ -25,7 +25,7 @@ type ContextKey string
 
 const (
 	UserIDKey        ContextKey = "user_id"
-	CompanyIDKey     ContextKey = "company_id"
+	WorkspaceIDKey   ContextKey = "workspace_id"
 	RoleKey          ContextKey = "role"
 	TokenKey         ContextKey = "token"
 	AgentIDKey       ContextKey = "agent_id"
