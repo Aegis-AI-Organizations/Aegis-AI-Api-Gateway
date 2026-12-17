@@ -22,12 +22,12 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type MockCompanyServiceClient struct {
-	v1.CompanyServiceClient
+type MockWorkspaceServiceClient struct {
+	v1.WorkspaceServiceClient
 	mock.Mock
 }
 
-func (m *MockCompanyServiceClient) CreateCompany(ctx context.Context, in *v1.CreateCompanyRequest, opts ...grpc.CallOption) (*v1.CreateCompanyResponse, error) {
+func (m *MockWorkspaceServiceClient) CreateCompany(ctx context.Context, in *v1.CreateCompanyRequest, opts ...grpc.CallOption) (*v1.CreateCompanyResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -35,7 +35,7 @@ func (m *MockCompanyServiceClient) CreateCompany(ctx context.Context, in *v1.Cre
 	return args.Get(0).(*v1.CreateCompanyResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) ListCompanies(ctx context.Context, in *v1.ListCompaniesRequest, opts ...grpc.CallOption) (*v1.ListCompaniesResponse, error) {
+func (m *MockWorkspaceServiceClient) ListCompanies(ctx context.Context, in *v1.ListCompaniesRequest, opts ...grpc.CallOption) (*v1.ListCompaniesResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -43,7 +43,7 @@ func (m *MockCompanyServiceClient) ListCompanies(ctx context.Context, in *v1.Lis
 	return args.Get(0).(*v1.ListCompaniesResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) OnboardCompany(ctx context.Context, in *v1.OnboardCompanyRequest, opts ...grpc.CallOption) (*v1.OnboardCompanyResponse, error) {
+func (m *MockWorkspaceServiceClient) OnboardCompany(ctx context.Context, in *v1.OnboardCompanyRequest, opts ...grpc.CallOption) (*v1.OnboardCompanyResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -51,7 +51,7 @@ func (m *MockCompanyServiceClient) OnboardCompany(ctx context.Context, in *v1.On
 	return args.Get(0).(*v1.OnboardCompanyResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) RotateAgentToken(ctx context.Context, in *v1.RotateAgentTokenRequest, opts ...grpc.CallOption) (*v1.RotateAgentTokenResponse, error) {
+func (m *MockWorkspaceServiceClient) RotateAgentToken(ctx context.Context, in *v1.RotateAgentTokenRequest, opts ...grpc.CallOption) (*v1.RotateAgentTokenResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -59,7 +59,7 @@ func (m *MockCompanyServiceClient) RotateAgentToken(ctx context.Context, in *v1.
 	return args.Get(0).(*v1.RotateAgentTokenResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) RevokeAgentToken(ctx context.Context, in *v1.RevokeAgentTokenRequest, opts ...grpc.CallOption) (*v1.RevokeAgentTokenResponse, error) {
+func (m *MockWorkspaceServiceClient) RevokeAgentToken(ctx context.Context, in *v1.RevokeAgentTokenRequest, opts ...grpc.CallOption) (*v1.RevokeAgentTokenResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -67,15 +67,15 @@ func (m *MockCompanyServiceClient) RevokeAgentToken(ctx context.Context, in *v1.
 	return args.Get(0).(*v1.RevokeAgentTokenResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) WatchCompanyUpdates(ctx context.Context, in *v1.WatchCompanyUpdatesRequest, opts ...grpc.CallOption) (v1.CompanyService_WatchCompanyUpdatesClient, error) {
+func (m *MockWorkspaceServiceClient) WatchCompanyUpdates(ctx context.Context, in *v1.WatchCompanyUpdatesRequest, opts ...grpc.CallOption) (v1.WorkspaceService_WatchCompanyUpdatesClient, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(v1.CompanyService_WatchCompanyUpdatesClient), args.Error(1)
+	return args.Get(0).(v1.WorkspaceService_WatchCompanyUpdatesClient), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) ListAuditLogs(ctx context.Context, in *v1.ListAuditLogsRequest, opts ...grpc.CallOption) (*v1.ListAuditLogsResponse, error) {
+func (m *MockWorkspaceServiceClient) ListAuditLogs(ctx context.Context, in *v1.ListAuditLogsRequest, opts ...grpc.CallOption) (*v1.ListAuditLogsResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -104,10 +104,10 @@ func (m *MockCompanyUpdateStream) RecvMsg(m_ interface{}) error { return nil }
 
 func TestListCompaniesHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -129,10 +129,10 @@ func TestListCompaniesHandler_Success(t *testing.T) {
 
 func TestListCompaniesHandler_Error(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -150,17 +150,17 @@ func TestListCompaniesHandler_Error(t *testing.T) {
 
 func TestGetCurrentCompanyHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
 	c.Request, _ = http.NewRequest("GET", "/companies/me", nil)
-	c.Set("company_id", "company-1")
+	c.Set("workspace_id", "company-1")
 
 	mockCompany.On("ListCompanies", mock.Anything, &v1.ListCompaniesRequest{}).
 		Return(&v1.ListCompaniesResponse{
@@ -205,10 +205,10 @@ func TestGetCurrentCompanyHandler_MissingCompanyScope(t *testing.T) {
 
 func TestUpdateCurrentCompanyHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -220,8 +220,8 @@ func TestUpdateCurrentCompanyHandler_Success(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
 	c.Request, _ = http.NewRequest("PUT", "/companies/me", bytes.NewBuffer(body))
-	c.Set("company_id", "company-1")
-	c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), types.CompanyIDKey, "company-1"))
+	c.Set("workspace_id", "company-1")
+	c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), types.WorkspaceIDKey, "company-1"))
 
 	mockCompany.On(
 		"CreateCompany",
@@ -229,7 +229,7 @@ func TestUpdateCurrentCompanyHandler_Success(t *testing.T) {
 			md, ok := metadata.FromOutgoingContext(ctx)
 			return ok &&
 				assert.ObjectsAreEqual([]string{"update-current-company"}, md.Get("x-action")) &&
-				assert.ObjectsAreEqual([]string{"company-1"}, md.Get("company-id"))
+				assert.ObjectsAreEqual([]string{"company-1"}, md.Get("workspace-id"))
 		}),
 		&v1.CreateCompanyRequest{
 			Name:    "Tenant Updated",
@@ -267,7 +267,7 @@ func TestUpdateCurrentCompanyHandler_InvalidOrgSize(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
 	c.Request, _ = http.NewRequest("PUT", "/companies/me", bytes.NewBuffer(body))
-	c.Set("company_id", "company-1")
+	c.Set("workspace_id", "company-1")
 
 	api.UpdateCurrentCompanyHandler(c)
 
@@ -277,10 +277,10 @@ func TestUpdateCurrentCompanyHandler_InvalidOrgSize(t *testing.T) {
 
 func TestCreateCompanyHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -305,10 +305,10 @@ func TestCreateCompanyHandler_Success(t *testing.T) {
 
 func TestCreateCompanyHandler_Error(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -331,10 +331,10 @@ func TestCreateCompanyHandler_Error(t *testing.T) {
 
 func TestCreateCompanyHandler_GRPCError(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -356,10 +356,10 @@ func TestCreateCompanyHandler_GRPCError(t *testing.T) {
 }
 func TestOnboardCompanyHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -378,7 +378,7 @@ func TestOnboardCompanyHandler_Success(t *testing.T) {
 		OwnerName:   "John Doe",
 		OwnerEmail:  "john@example.com",
 	}).Return(&v1.OnboardCompanyResponse{
-		CompanyId:       "c3",
+		WorkspaceId:       "c3",
 		OwnerId:         "u1",
 		DeploymentToken: "ag_0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg",
 	}, nil)
@@ -406,10 +406,10 @@ func TestOnboardCompanyHandler_InvalidRequest(t *testing.T) {
 }
 func TestOnboardCompanyHandler_Error(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -433,10 +433,10 @@ func TestOnboardCompanyHandler_Error(t *testing.T) {
 
 func TestRotateAgentTokenHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -455,10 +455,10 @@ func TestRotateAgentTokenHandler_Success(t *testing.T) {
 
 func TestRotateAgentTokenHandler_Forbidden(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -476,10 +476,10 @@ func TestRotateAgentTokenHandler_Forbidden(t *testing.T) {
 
 func TestAdminRotateAgentTokenHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -488,7 +488,7 @@ func TestAdminRotateAgentTokenHandler_Success(t *testing.T) {
 	c.Params = gin.Params{{Key: "id", Value: "company-123"}}
 	c.Request, _ = http.NewRequest("POST", "/admin/companies/company-123/agent-token/rotate", nil)
 
-	mockCompany.On("RotateAgentToken", mock.Anything, &v1.RotateAgentTokenRequest{CompanyId: "company-123"}).
+	mockCompany.On("RotateAgentToken", mock.Anything, &v1.RotateAgentTokenRequest{WorkspaceId: "company-123"}).
 		Return(&v1.RotateAgentTokenResponse{AgentToken: "ag_admin-rotated-token"}, nil)
 
 	api.AdminRotateAgentTokenHandler(c)
@@ -508,15 +508,15 @@ func TestAdminRotateAgentTokenHandler_MissingCompanyID(t *testing.T) {
 	api.AdminRotateAgentTokenHandler(c)
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
-	assert.Contains(t, w.Body.String(), "company id is required")
+	assert.Contains(t, w.Body.String(), "workspace id is required")
 }
 
 func TestAdminRevokeAgentTokenHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -525,7 +525,7 @@ func TestAdminRevokeAgentTokenHandler_Success(t *testing.T) {
 	c.Params = gin.Params{{Key: "id", Value: "company-123"}}
 	c.Request, _ = http.NewRequest("POST", "/admin/companies/company-123/agent-token/revoke", nil)
 
-	mockCompany.On("RevokeAgentToken", mock.Anything, &v1.RevokeAgentTokenRequest{CompanyId: "company-123"}).
+	mockCompany.On("RevokeAgentToken", mock.Anything, &v1.RevokeAgentTokenRequest{WorkspaceId: "company-123"}).
 		Return(&v1.RevokeAgentTokenResponse{Success: true}, nil)
 
 	api.AdminRevokeAgentTokenHandler(c)
@@ -544,15 +544,15 @@ func TestAdminRevokeAgentTokenHandler_MissingCompanyID(t *testing.T) {
 	api.AdminRevokeAgentTokenHandler(c)
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
-	assert.Contains(t, w.Body.String(), "company id is required")
+	assert.Contains(t, w.Body.String(), "workspace id is required")
 }
 
 func TestRevokeAgentTokenHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -570,10 +570,10 @@ func TestRevokeAgentTokenHandler_Success(t *testing.T) {
 
 func TestRevokeAgentTokenHandler_NotFound(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 

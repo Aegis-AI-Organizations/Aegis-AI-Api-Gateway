@@ -240,7 +240,7 @@ func TestListAgentsHandler(t *testing.T) {
 			Agents: []*v1.AgentRecord{
 				{
 					Id:        "a1",
-					CompanyId: "c1",
+					WorkspaceId: "c1",
 					Name:      "Agent 1",
 					Status:    "IDLE",
 					LastSeen:  timestamppb.Now(),
