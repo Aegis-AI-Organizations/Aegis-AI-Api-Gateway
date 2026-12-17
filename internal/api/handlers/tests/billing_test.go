@@ -26,11 +26,11 @@ func TestGetBalanceHandler(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("GET", "/billing/balance", nil)
 
-	mockBilling.On("GetBalance", mock.Anything, &v1.GetBalanceRequest{CompanyId: "test-company"}).
-		Return(&v1.GetBalanceResponse{CompanyId: "test-company", Balance: 100}, nil)
+	mockBilling.On("GetBalance", mock.Anything, &v1.GetBalanceRequest{WorkspaceId: "test-company"}).
+		Return(&v1.GetBalanceResponse{WorkspaceId: "test-company", Balance: 100}, nil)
 
 	api.GetBalanceHandler(c)
 
@@ -58,10 +58,10 @@ func TestAdjustTokensHandler(t *testing.T) {
 	c.Request, _ = http.NewRequest("POST", "/admin/companies/test-company/tokens/adjust", bytes.NewBuffer(body))
 
 	mockBilling.On("AdjustTokens", mock.Anything, &v1.AdjustTokensRequest{
-		CompanyId: "test-company",
+		WorkspaceId: "test-company",
 		Amount:    50,
 		Reason:    "bonus",
-	}).Return(&v1.AdjustTokensResponse{CompanyId: "test-company", Balance: 150}, nil)
+	}).Return(&v1.AdjustTokensResponse{WorkspaceId: "test-company", Balance: 150}, nil)
 
 	api.AdjustTokensHandler(c)
 
@@ -80,11 +80,11 @@ func TestGetLedgerHandler(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("GET", "/billing/ledger", nil)
 
 	mockBilling.On("GetLedger", mock.Anything, &v1.GetLedgerRequest{
-		CompanyId: "test-company",
+		WorkspaceId: "test-company",
 		Limit:     50,
 		Offset:    0,
 	}).Return(&v1.GetLedgerResponse{Entries: []*v1.LedgerEntry{}}, nil)
@@ -106,11 +106,11 @@ func TestGetUsageStatsHandler(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("GET", "/billing/stats", nil)
 
 	mockBilling.On("GetUsageStats", mock.Anything, &v1.GetUsageStatsRequest{
-		CompanyId: "test-company",
+		WorkspaceId: "test-company",
 		Days:      30,
 	}).Return(&v1.GetUsageStatsResponse{Days: []*v1.UsageDay{}}, nil)
 

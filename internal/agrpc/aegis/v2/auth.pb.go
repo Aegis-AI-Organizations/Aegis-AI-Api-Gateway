@@ -655,7 +655,7 @@ type GetMeResponse struct {
 	Name                string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Email               string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	Role                string                 `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
-	CompanyId           string                 `protobuf:"bytes,5,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	WorkspaceId         string                 `protobuf:"bytes,5,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
 	CompanyName         string                 `protobuf:"bytes,6,opt,name=company_name,json=companyName,proto3" json:"company_name,omitempty"`
 	AvatarUrl           string                 `protobuf:"bytes,7,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
 	WorkspaceVisibility string                 `protobuf:"bytes,8,opt,name=workspace_visibility,json=workspaceVisibility,proto3" json:"workspace_visibility,omitempty"`
@@ -721,9 +721,9 @@ func (x *GetMeResponse) GetRole() string {
 	return ""
 }
 
-func (x *GetMeResponse) GetCompanyId() string {
+func (x *GetMeResponse) GetWorkspaceId() string {
 	if x != nil {
-		return x.CompanyId
+		return x.WorkspaceId
 	}
 	return ""
 }
@@ -1147,14 +1147,13 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x1f\n" +
 	"\vagent_token\x18\x03 \x01(\tR\n" +
 	"agentToken\"\x0e\n" +
-	"\fGetMeRequest\"\xf1\x01\n" +
+	"\fGetMeRequest\"\xf5\x01\n" +
 	"\rGetMeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12\x12\n" +
-	"\x04role\x18\x04 \x01(\tR\x04role\x12\x1d\n" +
-	"\n" +
-	"company_id\x18\x05 \x01(\tR\tcompanyId\x12!\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role\x12!\n" +
+	"\fworkspace_id\x18\x05 \x01(\tR\vworkspaceId\x12!\n" +
 	"\fcompany_name\x18\x06 \x01(\tR\vcompanyName\x12\x1d\n" +
 	"\n" +
 	"avatar_url\x18\a \x01(\tR\tavatarUrl\x121\n" +

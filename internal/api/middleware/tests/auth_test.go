@@ -38,7 +38,7 @@ func TestAuthMiddleware_Success(t *testing.T) {
 	// Create a valid token
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub":        "u1",
-		"company_id": "c1",
+		"workspace_id": "c1",
 		"role":       "admin",
 		"exp":        time.Now().Add(time.Hour).Unix(),
 	})
@@ -93,7 +93,7 @@ func TestAuthMiddleware_Errors(t *testing.T) {
 	// Missing claims
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub": "u1",
-		// missing company_id and role
+		// missing workspace_id and role
 	})
 	tokenString, _ := token.SignedString([]byte(secret))
 	w = httptest.NewRecorder()

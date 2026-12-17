@@ -30,11 +30,11 @@ type TopologyResponse struct {
 }
 
 type TopologyDebugResponse struct {
-	CompanyID string                  `json:"company_id"`
-	Summary   TopologyDebugSummary    `json:"summary"`
-	Agents    []string                `json:"agents,omitempty"`
-	Hosts     []TopologyHost          `json:"hosts"`
-	Relations []TopologyDebugRelation `json:"relations,omitempty"`
+	WorkspaceID string                  `json:"workspace_id"`
+	Summary     TopologyDebugSummary    `json:"summary"`
+	Agents      []string                `json:"agents,omitempty"`
+	Hosts       []TopologyHost          `json:"hosts"`
+	Relations   []TopologyDebugRelation `json:"relations,omitempty"`
 }
 
 type TopologyDebugSummary struct {
@@ -160,13 +160,13 @@ func (a *API) GetTopologyHandler(c *gin.Context) {
 		return
 	}
 
-	companyID, err := resolveTopologyCompanyID(c)
+	workspaceID, err := resolveTopologyWorkspaceID(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	resp, err := a.Topology.GetTopology(c.Request.Context(), companyID)
+	resp, err := a.Topology.GetTopology(c.Request.Context(), workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load topology"})
 		return
@@ -181,13 +181,13 @@ func (a *API) GetTopologyDebugHandler(c *gin.Context) {
 		return
 	}
 
-	companyID, err := resolveTopologyCompanyID(c)
+	workspaceID, err := resolveTopologyWorkspaceID(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	resp, err := a.Topology.GetTopologyDebug(c.Request.Context(), companyID)
+	resp, err := a.Topology.GetTopologyDebug(c.Request.Context(), workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load topology debug"})
 		return
@@ -196,82 +196,82 @@ func (a *API) GetTopologyDebugHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-func resolveTopologyCompanyID(c *gin.Context) (string, error) {
-	currentCompanyID := strings.TrimSpace(fmt.Sprint(c.GetString(string(types.CompanyIDKey))))
-	requestedCompanyID := strings.TrimSpace(c.Query("company_id"))
+func resolveTopologyWorkspaceID(c *gin.Context) (string, error) {
+	currentWorkspaceID := strings.TrimSpace(fmt.Sprint(c.GetString(string(types.WorkspaceIDKey))))
+	requestedWorkspaceID := strings.TrimSpace(c.Query("workspace_id"))
 
-	if requestedCompanyID == "" {
-		if currentCompanyID == "" {
-			return "", fmt.Errorf("company_id is required")
+	if requestedWorkspaceID == "" {
+		if currentWorkspaceID == "" {
+			return "", fmt.Errorf("workspace_id is required")
 		}
-		return currentCompanyID, nil
+		return currentWorkspaceID, nil
 	}
 
 	roleValue, exists := c.Get(string(types.RoleKey))
 	if !exists {
-		if currentCompanyID == "" {
-			return "", fmt.Errorf("company_id is required")
+		if currentWorkspaceID == "" {
+			return "", fmt.Errorf("workspace_id is required")
 		}
-		return currentCompanyID, nil
+		return currentWorkspaceID, nil
 	}
 
 	role, ok := roleValue.(string)
 	if !ok || role == "" {
-		if currentCompanyID == "" {
-			return "", fmt.Errorf("company_id is required")
+		if currentWorkspaceID == "" {
+			return "", fmt.Errorf("workspace_id is required")
 		}
-		return currentCompanyID, nil
+		return currentWorkspaceID, nil
 	}
 
 	if !middleware.HasScope(types.UserRole(role), middleware.ScopeAll) {
-		if currentCompanyID == "" {
-			return "", fmt.Errorf("company_id is required")
+		if currentWorkspaceID == "" {
+			return "", fmt.Errorf("workspace_id is required")
 		}
-		return currentCompanyID, nil
+		return currentWorkspaceID, nil
 	}
 
-	if strings.EqualFold(requestedCompanyID, "all") {
+	if strings.EqualFold(requestedWorkspaceID, "all") {
 		return "all", nil
 	}
 
-	return requestedCompanyID, nil
+	return requestedWorkspaceID, nil
 }
 
-func (s *Neo4jTopologyService) GetTopology(ctx context.Context, companyID string) (TopologyResponse, error) {
-	companyID = strings.TrimSpace(companyID)
-	if companyID == "" {
-		return TopologyResponse{}, fmt.Errorf("company_id is required")
+func (s *Neo4jTopologyService) GetTopology(ctx context.Context, workspaceID string) (TopologyResponse, error) {
+	workspaceID = strings.TrimSpace(workspaceID)
+	if workspaceID == "" {
+		return TopologyResponse{}, fmt.Errorf("workspace_id is required")
 	}
 
 	hosts := map[string]*topologyHostBuilder{}
 
-	if err := s.loadHosts(ctx, companyID, hosts); err != nil {
+	if err := s.loadHosts(ctx, workspaceID, hosts); err != nil {
 		return TopologyResponse{}, err
 	}
-	if err := s.loadContainers(ctx, companyID, hosts); err != nil {
+	if err := s.loadContainers(ctx, workspaceID, hosts); err != nil {
 		return TopologyResponse{}, err
 	}
-	if err := s.loadHostProcesses(ctx, companyID, hosts); err != nil {
+	if err := s.loadHostProcesses(ctx, workspaceID, hosts); err != nil {
 		return TopologyResponse{}, err
 	}
-	if err := s.loadContainerProcesses(ctx, companyID, hosts); err != nil {
+	if err := s.loadContainerProcesses(ctx, workspaceID, hosts); err != nil {
 		return TopologyResponse{}, err
 	}
 
 	return TopologyResponse{Hosts: renderHosts(hosts)}, nil
 }
 
-func (s *Neo4jTopologyService) GetTopologyDebug(ctx context.Context, companyID string) (TopologyDebugResponse, error) {
-	topology, err := s.GetTopology(ctx, companyID)
+func (s *Neo4jTopologyService) GetTopologyDebug(ctx context.Context, workspaceID string) (TopologyDebugResponse, error) {
+	topology, err := s.GetTopology(ctx, workspaceID)
 	if err != nil {
 		return TopologyDebugResponse{}, err
 	}
 
-	agents, err := s.loadTopologyAgents(ctx, companyID)
+	agents, err := s.loadTopologyAgents(ctx, workspaceID)
 	if err != nil {
 		return TopologyDebugResponse{}, err
 	}
-	relations, err := s.loadTopologyRelations(ctx, companyID)
+	relations, err := s.loadTopologyRelations(ctx, workspaceID)
 	if err != nil {
 		return TopologyDebugResponse{}, err
 	}
@@ -286,24 +286,24 @@ func (s *Neo4jTopologyService) GetTopologyDebug(ctx context.Context, companyID s
 	}
 
 	return TopologyDebugResponse{
-		CompanyID: companyID,
-		Summary:   summary,
-		Agents:    agents,
-		Hosts:     topology.Hosts,
-		Relations: relations,
+		WorkspaceID: workspaceID,
+		Summary:     summary,
+		Agents:      agents,
+		Hosts:       topology.Hosts,
+		Relations:   relations,
 	}, nil
 }
 
 func (s *Neo4jTopologyService) loadHosts(
 	ctx context.Context,
-	companyID string,
+	workspaceID string,
 	hosts map[string]*topologyHostBuilder,
 ) error {
 	filterClause := ""
 	params := map[string]any{}
-	if companyID != "all" {
-		filterClause = "WHERE h.companyId = $company_id"
-		params["company_id"] = companyID
+	if workspaceID != "all" {
+		filterClause = "WHERE h.workspaceId = $workspace_id"
+		params["workspace_id"] = workspaceID
 	}
 
 	query := fmt.Sprintf(`
@@ -340,14 +340,14 @@ func (s *Neo4jTopologyService) loadHosts(
 
 func (s *Neo4jTopologyService) loadContainers(
 	ctx context.Context,
-	companyID string,
+	workspaceID string,
 	hosts map[string]*topologyHostBuilder,
 ) error {
 	filterClause := ""
 	params := map[string]any{}
-	if companyID != "all" {
-		filterClause = "WHERE h.companyId = $company_id"
-		params["company_id"] = companyID
+	if workspaceID != "all" {
+		filterClause = "WHERE h.workspaceId = $workspace_id"
+		params["workspace_id"] = workspaceID
 	}
 
 	query := fmt.Sprintf(`
@@ -426,12 +426,12 @@ func (s *Neo4jTopologyService) loadContainers(
 	return nil
 }
 
-func (s *Neo4jTopologyService) loadTopologyAgents(ctx context.Context, companyID string) ([]string, error) {
+func (s *Neo4jTopologyService) loadTopologyAgents(ctx context.Context, workspaceID string) ([]string, error) {
 	filterClause := ""
 	params := map[string]any{}
-	if companyID != "all" {
-		filterClause = "WHERE n.companyId = $company_id"
-		params["company_id"] = companyID
+	if workspaceID != "all" {
+		filterClause = "WHERE n.workspaceId = $workspace_id"
+		params["workspace_id"] = workspaceID
 	}
 
 	query := fmt.Sprintf(`
@@ -459,12 +459,12 @@ func (s *Neo4jTopologyService) loadTopologyAgents(ctx context.Context, companyID
 	return uniqueStrings(agents), nil
 }
 
-func (s *Neo4jTopologyService) loadTopologyRelations(ctx context.Context, companyID string) ([]TopologyDebugRelation, error) {
+func (s *Neo4jTopologyService) loadTopologyRelations(ctx context.Context, workspaceID string) ([]TopologyDebugRelation, error) {
 	filterClause := ""
 	params := map[string]any{}
-	if companyID != "all" {
-		filterClause = "WHERE source.companyId = $company_id"
-		params["company_id"] = companyID
+	if workspaceID != "all" {
+		filterClause = "WHERE source.workspaceId = $workspace_id"
+		params["workspace_id"] = workspaceID
 	}
 
 	query := fmt.Sprintf(`
@@ -498,14 +498,14 @@ func (s *Neo4jTopologyService) loadTopologyRelations(ctx context.Context, compan
 
 func (s *Neo4jTopologyService) loadHostProcesses(
 	ctx context.Context,
-	companyID string,
+	workspaceID string,
 	hosts map[string]*topologyHostBuilder,
 ) error {
 	filterClause := ""
 	params := map[string]any{}
-	if companyID != "all" {
-		filterClause = "WHERE h.companyId = $company_id"
-		params["company_id"] = companyID
+	if workspaceID != "all" {
+		filterClause = "WHERE h.workspaceId = $workspace_id"
+		params["workspace_id"] = workspaceID
 	}
 
 	query := fmt.Sprintf(`
@@ -548,14 +548,14 @@ func (s *Neo4jTopologyService) loadHostProcesses(
 
 func (s *Neo4jTopologyService) loadContainerProcesses(
 	ctx context.Context,
-	companyID string,
+	workspaceID string,
 	hosts map[string]*topologyHostBuilder,
 ) error {
 	filterClause := ""
 	params := map[string]any{}
-	if companyID != "all" {
-		filterClause = "WHERE h.companyId = $company_id"
-		params["company_id"] = companyID
+	if workspaceID != "all" {
+		filterClause = "WHERE h.workspaceId = $workspace_id"
+		params["workspace_id"] = workspaceID
 	}
 
 	query := fmt.Sprintf(`

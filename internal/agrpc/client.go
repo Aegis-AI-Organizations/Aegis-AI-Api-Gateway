@@ -25,7 +25,7 @@ type Client struct {
 	ScanService          v1.ScanServiceClient
 	VulnerabilityService v1.VulnerabilityServiceClient
 	AuthService          v1.AuthServiceClient
-	CompanyService       v1.CompanyServiceClient
+	WorkspaceService       v1.WorkspaceServiceClient
 	BillingService       v1.BillingServiceClient
 	InternalAuthService  v1.InternalAuthServiceClient
 	AgentService         v1.AgentServiceClient
@@ -55,8 +55,8 @@ func WithMetadata(ctx context.Context) context.Context {
 	if userID, ok := ctx.Value(types.UserIDKey).(string); ok {
 		md.Set("user-id", userID)
 	}
-	if companyID, ok := ctx.Value(types.CompanyIDKey).(string); ok {
-		md.Set("company-id", companyID)
+	if workspaceID, ok := ctx.Value(types.WorkspaceIDKey).(string); ok {
+		md.Set("workspace-id", workspaceID)
 	}
 	if role, ok := ctx.Value(types.RoleKey).(string); ok {
 		md.Set("role", role)
@@ -144,7 +144,7 @@ func NewClient(addr string, conf TLSConfig) (*Client, error) {
 		ScanService:          v1.NewScanServiceClient(conn),
 		VulnerabilityService: v1.NewVulnerabilityServiceClient(conn),
 		AuthService:          v1.NewAuthServiceClient(conn),
-		CompanyService:       v1.NewCompanyServiceClient(conn),
+		WorkspaceService:       v1.NewWorkspaceServiceClient(conn),
 		BillingService:       v1.NewBillingServiceClient(conn),
 		InternalAuthService:  v1.NewInternalAuthServiceClient(conn),
 		AgentService:         v1.NewAgentServiceClient(conn),
@@ -183,93 +183,93 @@ func loadTLSCredentials(conf TLSConfig) (credentials.TransportCredentials, error
 }
 
 func (c *Client) SearchCompanies(ctx context.Context, query string) ([]*v1.CompanySummary, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	authCtx := WithMetadata(ctx)
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "list-companies",
 		"x-query", query,
 	)
-	resp, err := c.CompanyService.ListCompanies(newCtx, &v1.ListCompaniesRequest{})
+	resp, err := c.WorkspaceService.ListCompanies(newCtx, &v1.ListCompaniesRequest{})
 	if err != nil {
 		return nil, err
 	}
 	return resp.Companies, nil
 }
 
-func (c *Client) SearchUsers(ctx context.Context, query, companyID string) ([]*v1.CompanySummary, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) SearchUsers(ctx context.Context, query, workspaceID string) ([]*v1.CompanySummary, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	authCtx := WithMetadata(ctx)
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "list-users",
 		"x-query", query,
-		"x-company-id", companyID,
+		"x-workspace-id", workspaceID,
 	)
-	resp, err := c.CompanyService.ListCompanies(newCtx, &v1.ListCompaniesRequest{})
+	resp, err := c.WorkspaceService.ListCompanies(newCtx, &v1.ListCompaniesRequest{})
 	if err != nil {
 		return nil, err
 	}
 	return resp.Companies, nil
 }
 
-func (c *Client) AdminCreateUser(ctx context.Context, name, email, password, role, companyID string) (*v1.CreateCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) AdminCreateUser(ctx context.Context, name, email, password, role, workspaceID string) (*v1.CreateCompanyResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	authCtx := WithMetadata(ctx)
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "create-user",
 		"x-user-password", password,
 		"x-user-role", role,
-		"x-company-id", companyID,
+		"x-workspace-id", workspaceID,
 	)
-	return c.CompanyService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
+	return c.WorkspaceService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
 		Name:       name,
 		OwnerEmail: email,
 	})
 }
 
-func (c *Client) InviteTenantUser(ctx context.Context, name, email, role, companyID string) (*v1.CreateCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) InviteTenantUser(ctx context.Context, name, email, role, workspaceID string) (*v1.CreateCompanyResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	authCtx := WithMetadata(ctx)
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "create-user",
 		"x-user-role", role,
-		"x-company-id", companyID,
+		"x-workspace-id", workspaceID,
 	)
-	return c.CompanyService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
+	return c.WorkspaceService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
 		Name:       name,
 		OwnerEmail: email,
 	})
 }
 
-func (c *Client) UpdateTenantUserRole(ctx context.Context, userID, role, companyID string) (*v1.CreateCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) UpdateTenantUserRole(ctx context.Context, userID, role, workspaceID string) (*v1.CreateCompanyResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	authCtx := WithMetadata(ctx)
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "update-user-role",
 		"x-user-role", role,
-		"x-company-id", companyID,
+		"x-workspace-id", workspaceID,
 	)
-	return c.CompanyService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
+	return c.WorkspaceService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
 		Name: userID,
 	})
 }
 
-func (c *Client) DeactivateTenantUser(ctx context.Context, userID, companyID string) (*v1.CreateCompanyResponse, error) {
-	return c.SetTenantUserActive(ctx, userID, companyID, false)
+func (c *Client) DeactivateTenantUser(ctx context.Context, userID, workspaceID string) (*v1.CreateCompanyResponse, error) {
+	return c.SetTenantUserActive(ctx, userID, workspaceID, false)
 }
 
-func (c *Client) SetTenantUserActive(ctx context.Context, userID, companyID string, isActive bool) (*v1.CreateCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) SetTenantUserActive(ctx context.Context, userID, workspaceID string, isActive bool) (*v1.CreateCompanyResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	activeValue := "false"
 	if isActive {
@@ -279,9 +279,9 @@ func (c *Client) SetTenantUserActive(ctx context.Context, userID, companyID stri
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "set-user-active",
 		"x-user-active", activeValue,
-		"x-company-id", companyID,
+		"x-workspace-id", workspaceID,
 	)
-	return c.CompanyService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
+	return c.WorkspaceService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
 		Name: userID,
 	})
 }
@@ -457,73 +457,73 @@ func (c *Client) RemoveAvatar(ctx context.Context) (*v1.RemoveAvatarResponse, er
 }
 
 func (c *Client) ListWorkspaces(ctx context.Context) (*v1.ListWorkspacesResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.ListWorkspaces(WithMetadata(ctx), &v1.ListWorkspacesRequest{})
+	return c.WorkspaceService.ListWorkspaces(WithMetadata(ctx), &v1.ListWorkspacesRequest{})
 }
 
 func (c *Client) CreateWorkspace(ctx context.Context, name, visibility string) (*v1.CreateWorkspaceResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.CreateWorkspace(WithMetadata(ctx), &v1.CreateWorkspaceRequest{Name: name, Visibility: visibility})
+	return c.WorkspaceService.CreateWorkspace(WithMetadata(ctx), &v1.CreateWorkspaceRequest{Name: name, Visibility: visibility})
 }
 
 func (c *Client) SetWorkspaceVisibility(ctx context.Context, visibility string) (*v1.SetWorkspaceVisibilityResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.SetWorkspaceVisibility(WithMetadata(ctx), &v1.SetWorkspaceVisibilityRequest{Visibility: visibility})
+	return c.WorkspaceService.SetWorkspaceVisibility(WithMetadata(ctx), &v1.SetWorkspaceVisibilityRequest{Visibility: visibility})
 }
 
 func (c *Client) InviteWorkspaceMember(ctx context.Context, email, role string) (*v1.InviteWorkspaceMemberResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.InviteWorkspaceMember(WithMetadata(ctx), &v1.InviteWorkspaceMemberRequest{Email: email, Role: role})
+	return c.WorkspaceService.InviteWorkspaceMember(WithMetadata(ctx), &v1.InviteWorkspaceMemberRequest{Email: email, Role: role})
 }
 
 func (c *Client) AcceptWorkspaceInvitation(ctx context.Context, invitationToken string) (*v1.AcceptWorkspaceInvitationResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.AcceptWorkspaceInvitation(WithMetadata(ctx), &v1.AcceptWorkspaceInvitationRequest{InvitationToken: invitationToken})
+	return c.WorkspaceService.AcceptWorkspaceInvitation(WithMetadata(ctx), &v1.AcceptWorkspaceInvitationRequest{InvitationToken: invitationToken})
 }
 
 func (c *Client) ListWorkspaceMembers(ctx context.Context) (*v1.ListWorkspaceMembersResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.ListWorkspaceMembers(WithMetadata(ctx), &v1.ListWorkspaceMembersRequest{})
+	return c.WorkspaceService.ListWorkspaceMembers(WithMetadata(ctx), &v1.ListWorkspaceMembersRequest{})
 }
 
 func (c *Client) UpdateWorkspaceMember(ctx context.Context, userID, role string) (*v1.UpdateWorkspaceMemberResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.UpdateWorkspaceMember(WithMetadata(ctx), &v1.UpdateWorkspaceMemberRequest{UserId: userID, Role: role})
+	return c.WorkspaceService.UpdateWorkspaceMember(WithMetadata(ctx), &v1.UpdateWorkspaceMemberRequest{UserId: userID, Role: role})
 }
 
 func (c *Client) RemoveWorkspaceMember(ctx context.Context, userID string) (*v1.RemoveWorkspaceMemberResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.RemoveWorkspaceMember(WithMetadata(ctx), &v1.RemoveWorkspaceMemberRequest{UserId: userID})
+	return c.WorkspaceService.RemoveWorkspaceMember(WithMetadata(ctx), &v1.RemoveWorkspaceMemberRequest{UserId: userID})
 }
 
 func (c *Client) CreateCompany(ctx context.Context, name, ownerEmail string) (*v1.CreateCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.CreateCompany(WithMetadata(ctx), &v1.CreateCompanyRequest{Name: name, OwnerEmail: ownerEmail})
+	return c.WorkspaceService.CreateCompany(WithMetadata(ctx), &v1.CreateCompanyRequest{Name: name, OwnerEmail: ownerEmail})
 }
 
 func (c *Client) ListCompanies(ctx context.Context) ([]*v1.CompanySummary, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	resp, err := c.CompanyService.ListCompanies(WithMetadata(ctx), &v1.ListCompaniesRequest{})
+	resp, err := c.WorkspaceService.ListCompanies(WithMetadata(ctx), &v1.ListCompaniesRequest{})
 	if err != nil {
 		return nil, err
 	}
@@ -531,14 +531,14 @@ func (c *Client) ListCompanies(ctx context.Context) ([]*v1.CompanySummary, error
 }
 
 func (c *Client) UpdateCurrentCompany(ctx context.Context, name string, orgSize v1.OrganizationSize, orgType v1.OrganizationType) (*v1.CreateCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	authCtx := WithMetadata(ctx)
 	newCtx := metadata.AppendToOutgoingContext(authCtx,
 		"x-action", "update-current-company",
 	)
-	return c.CompanyService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
+	return c.WorkspaceService.CreateCompany(newCtx, &v1.CreateCompanyRequest{
 		Name:    name,
 		OrgSize: orgSize,
 		OrgType: orgType,
@@ -546,83 +546,83 @@ func (c *Client) UpdateCurrentCompany(ctx context.Context, name string, orgSize 
 }
 
 func (c *Client) OnboardCompany(ctx context.Context, companyName, ownerName, ownerEmail string) (*v1.OnboardCompanyResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.OnboardCompany(WithMetadata(ctx), &v1.OnboardCompanyRequest{
+	return c.WorkspaceService.OnboardCompany(WithMetadata(ctx), &v1.OnboardCompanyRequest{
 		CompanyName: companyName,
 		OwnerName:   ownerName,
 		OwnerEmail:  ownerEmail,
 	})
 }
 
-func (c *Client) RotateAgentToken(ctx context.Context, companyID string) (*v1.RotateAgentTokenResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) RotateAgentToken(ctx context.Context, workspaceID string) (*v1.RotateAgentTokenResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.RotateAgentToken(WithMetadata(ctx), &v1.RotateAgentTokenRequest{CompanyId: companyID})
+	return c.WorkspaceService.RotateAgentToken(WithMetadata(ctx), &v1.RotateAgentTokenRequest{WorkspaceId: workspaceID})
 }
 
-func (c *Client) RevokeAgentToken(ctx context.Context, companyID string) (*v1.RevokeAgentTokenResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) RevokeAgentToken(ctx context.Context, workspaceID string) (*v1.RevokeAgentTokenResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.RevokeAgentToken(WithMetadata(ctx), &v1.RevokeAgentTokenRequest{CompanyId: companyID})
+	return c.WorkspaceService.RevokeAgentToken(WithMetadata(ctx), &v1.RevokeAgentTokenRequest{WorkspaceId: workspaceID})
 }
 
-func (c *Client) WatchCompanyUpdates(ctx context.Context) (v1.CompanyService_WatchCompanyUpdatesClient, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) WatchCompanyUpdates(ctx context.Context) (v1.WorkspaceService_WatchCompanyUpdatesClient, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.WatchCompanyUpdates(WithMetadata(ctx), &v1.WatchCompanyUpdatesRequest{})
+	return c.WorkspaceService.WatchCompanyUpdates(WithMetadata(ctx), &v1.WatchCompanyUpdatesRequest{})
 }
 
-func (c *Client) ListAuditLogs(ctx context.Context, limit, offset int32, companyID string) (*v1.ListAuditLogsResponse, error) {
-	if c.CompanyService == nil {
-		return nil, fmt.Errorf("company service not initialized")
+func (c *Client) ListAuditLogs(ctx context.Context, limit, offset int32, workspaceID string) (*v1.ListAuditLogsResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
 	}
-	return c.CompanyService.ListAuditLogs(WithMetadata(ctx), &v1.ListAuditLogsRequest{
+	return c.WorkspaceService.ListAuditLogs(WithMetadata(ctx), &v1.ListAuditLogsRequest{
 		Limit:     limit,
 		Offset:    offset,
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 	})
 }
 
-func (c *Client) GetBalance(ctx context.Context, companyID string) (*v1.GetBalanceResponse, error) {
+func (c *Client) GetBalance(ctx context.Context, workspaceID string) (*v1.GetBalanceResponse, error) {
 	if c.BillingService == nil {
 		return nil, fmt.Errorf("billing service not initialized")
 	}
-	return c.BillingService.GetBalance(WithMetadata(ctx), &v1.GetBalanceRequest{CompanyId: companyID})
+	return c.BillingService.GetBalance(WithMetadata(ctx), &v1.GetBalanceRequest{WorkspaceId: workspaceID})
 }
 
-func (c *Client) GetLedger(ctx context.Context, companyID string, limit, offset int32) (*v1.GetLedgerResponse, error) {
+func (c *Client) GetLedger(ctx context.Context, workspaceID string, limit, offset int32) (*v1.GetLedgerResponse, error) {
 	if c.BillingService == nil {
 		return nil, fmt.Errorf("billing service not initialized")
 	}
 	return c.BillingService.GetLedger(WithMetadata(ctx), &v1.GetLedgerRequest{
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 		Limit:     limit,
 		Offset:    offset,
 	})
 }
 
-func (c *Client) AdjustTokens(ctx context.Context, companyID string, amount int64, reason string) (*v1.AdjustTokensResponse, error) {
+func (c *Client) AdjustTokens(ctx context.Context, workspaceID string, amount int64, reason string) (*v1.AdjustTokensResponse, error) {
 	if c.BillingService == nil {
 		return nil, fmt.Errorf("billing service not initialized")
 	}
 	return c.BillingService.AdjustTokens(WithMetadata(ctx), &v1.AdjustTokensRequest{
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 		Amount:    amount,
 		Reason:    reason,
 	})
 }
 
-func (c *Client) PreFlightCheck(ctx context.Context, companyID string, ipCount, apiCount, webappCount int32) (*v1.PreFlightCheckResponse, error) {
+func (c *Client) PreFlightCheck(ctx context.Context, workspaceID string, ipCount, apiCount, webappCount int32) (*v1.PreFlightCheckResponse, error) {
 	if c.BillingService == nil {
 		return nil, fmt.Errorf("billing service not initialized")
 	}
 	return c.BillingService.PreFlightCheck(WithMetadata(ctx), &v1.PreFlightCheckRequest{
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 		TargetConfig: &v1.TargetConfig{
 			IpCount:     ipCount,
 			ApiCount:    apiCount,
@@ -631,12 +631,12 @@ func (c *Client) PreFlightCheck(ctx context.Context, companyID string, ipCount, 
 	})
 }
 
-func (c *Client) GetUsageStats(ctx context.Context, companyID string, days int32) (*v1.GetUsageStatsResponse, error) {
+func (c *Client) GetUsageStats(ctx context.Context, workspaceID string, days int32) (*v1.GetUsageStatsResponse, error) {
 	if c.BillingService == nil {
 		return nil, fmt.Errorf("billing service not initialized")
 	}
 	return c.BillingService.GetUsageStats(WithMetadata(ctx), &v1.GetUsageStatsRequest{
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 		Days:      days,
 	})
 }
@@ -678,21 +678,21 @@ func (c *Client) GetUploadLink(ctx context.Context, agentID, filename string) (*
 	})
 }
 
-func (c *Client) ListAgents(ctx context.Context, companyID string) (*v1.ListAgentsResponse, error) {
+func (c *Client) ListAgents(ctx context.Context, workspaceID string) (*v1.ListAgentsResponse, error) {
 	if c.AgentService == nil {
 		return nil, fmt.Errorf("agent service not initialized")
 	}
 	return c.AgentService.ListAgents(WithMetadata(ctx), &v1.ListAgentsRequest{
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 	})
 }
 
-func (c *Client) GetAgentStatusSummary(ctx context.Context, companyID string) (*v1.GetAgentStatusSummaryResponse, error) {
+func (c *Client) GetAgentStatusSummary(ctx context.Context, workspaceID string) (*v1.GetAgentStatusSummaryResponse, error) {
 	if c.AgentService == nil {
 		return nil, fmt.Errorf("agent service not initialized")
 	}
 	return c.AgentService.GetAgentStatusSummary(WithMetadata(ctx), &v1.GetAgentStatusSummaryRequest{
-		CompanyId: companyID,
+		WorkspaceId: workspaceID,
 	})
 }
 

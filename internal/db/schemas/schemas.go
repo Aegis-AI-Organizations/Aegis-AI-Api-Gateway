@@ -23,7 +23,7 @@ func (s *License) ToDTO() (*models.License, error) {
 	return dto, nil
 }
 
-type Company struct {
+type Workspace struct {
 	ID        string    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" db:"id"`
 	Name      string    `gorm:"type:varchar(255);unique;not null" db:"name"`
 	LogoURL   string    `gorm:"type:varchar(255)" db:"logo_url"`
@@ -32,8 +32,8 @@ type Company struct {
 	CreatedAt time.Time `gorm:"autoCreateTime" db:"created_at"`
 }
 
-func (s *Company) ToDTO() (*models.Company, error) {
-	dto := &models.Company{}
+func (s *Workspace) ToDTO() (*models.Workspace, error) {
+	dto := &models.Workspace{}
 	if err := copier.Copy(dto, s); err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func (s *Company) ToDTO() (*models.Company, error) {
 
 type User struct {
 	ID           string         `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" db:"id"`
-	CompanyID    *string        `gorm:"type:uuid" db:"company_id"`
+	WorkspaceID  *string        `gorm:"type:uuid" db:"workspace_id"`
 	Email        string         `gorm:"type:varchar(255);unique;not null" db:"email"`
 	PasswordHash string         `gorm:"type:varchar(255);not null" db:"password_hash"`
 	Role         types.UserRole `gorm:"type:user_role;default:'viewer';not null" db:"role"`

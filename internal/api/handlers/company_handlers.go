@@ -88,7 +88,7 @@ func (a *API) ListCompaniesHandler(c *gin.Context) {
 
 // GetCurrentCompanyHandler returns the authenticated tenant company.
 func (a *API) GetCurrentCompanyHandler(c *gin.Context) {
-	if tenantCompanyID(c) == "" {
+	if tenantWorkspaceID(c) == "" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Missing company scope"})
 		return
 	}
@@ -111,7 +111,7 @@ func (a *API) GetCurrentCompanyHandler(c *gin.Context) {
 
 // UpdateCurrentCompanyHandler updates editable fields on the authenticated tenant company.
 func (a *API) UpdateCurrentCompanyHandler(c *gin.Context) {
-	if tenantCompanyID(c) == "" {
+	if tenantWorkspaceID(c) == "" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Missing company scope"})
 		return
 	}
@@ -220,31 +220,31 @@ func (a *API) RotateAgentTokenHandler(c *gin.Context) {
 
 // AdminRotateAgentTokenHandler generates a fresh agent deployment token for a target company.
 func (a *API) AdminRotateAgentTokenHandler(c *gin.Context) {
-	companyID := c.Param("id")
-	if companyID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "company id is required"})
+	workspaceID := c.Param("id")
+	if workspaceID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "workspace id is required"})
 		return
 	}
 
-	a.rotateAgentToken(c, companyID)
+	a.rotateAgentToken(c, workspaceID)
 }
 
 // AdminRevokeAgentTokenHandler invalidates the deployment token for a target company.
 func (a *API) AdminRevokeAgentTokenHandler(c *gin.Context) {
-	companyID := c.Param("id")
-	if companyID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "company id is required"})
+	workspaceID := c.Param("id")
+	if workspaceID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "workspace id is required"})
 		return
 	}
 
-	a.revokeAgentToken(c, companyID)
+	a.revokeAgentToken(c, workspaceID)
 }
 
-func (a *API) rotateAgentToken(c *gin.Context, companyID string) {
+func (a *API) rotateAgentToken(c *gin.Context, workspaceID string) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	resp, err := a.GRPCClient.RotateAgentToken(ctx, companyID)
+	resp, err := a.GRPCClient.RotateAgentToken(ctx, workspaceID)
 	if err != nil {
 		writeAgentTokenGRPCError(c, err)
 		return
@@ -258,11 +258,11 @@ func (a *API) RevokeAgentTokenHandler(c *gin.Context) {
 	a.revokeAgentToken(c, "")
 }
 
-func (a *API) revokeAgentToken(c *gin.Context, companyID string) {
+func (a *API) revokeAgentToken(c *gin.Context, workspaceID string) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	if _, err := a.GRPCClient.RevokeAgentToken(ctx, companyID); err != nil {
+	if _, err := a.GRPCClient.RevokeAgentToken(ctx, workspaceID); err != nil {
 		writeAgentTokenGRPCError(c, err)
 		return
 	}

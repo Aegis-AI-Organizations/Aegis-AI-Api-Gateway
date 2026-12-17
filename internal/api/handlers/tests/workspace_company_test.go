@@ -20,7 +20,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func (m *MockCompanyServiceClient) ListWorkspaces(ctx context.Context, in *v1.ListWorkspacesRequest, opts ...grpc.CallOption) (*v1.ListWorkspacesResponse, error) {
+func (m *MockWorkspaceServiceClient) ListWorkspaces(ctx context.Context, in *v1.ListWorkspacesRequest, opts ...grpc.CallOption) (*v1.ListWorkspacesResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -28,7 +28,7 @@ func (m *MockCompanyServiceClient) ListWorkspaces(ctx context.Context, in *v1.Li
 	return args.Get(0).(*v1.ListWorkspacesResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) CreateWorkspace(ctx context.Context, in *v1.CreateWorkspaceRequest, opts ...grpc.CallOption) (*v1.CreateWorkspaceResponse, error) {
+func (m *MockWorkspaceServiceClient) CreateWorkspace(ctx context.Context, in *v1.CreateWorkspaceRequest, opts ...grpc.CallOption) (*v1.CreateWorkspaceResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -36,7 +36,7 @@ func (m *MockCompanyServiceClient) CreateWorkspace(ctx context.Context, in *v1.C
 	return args.Get(0).(*v1.CreateWorkspaceResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) SetWorkspaceVisibility(ctx context.Context, in *v1.SetWorkspaceVisibilityRequest, opts ...grpc.CallOption) (*v1.SetWorkspaceVisibilityResponse, error) {
+func (m *MockWorkspaceServiceClient) SetWorkspaceVisibility(ctx context.Context, in *v1.SetWorkspaceVisibilityRequest, opts ...grpc.CallOption) (*v1.SetWorkspaceVisibilityResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -44,7 +44,7 @@ func (m *MockCompanyServiceClient) SetWorkspaceVisibility(ctx context.Context, i
 	return args.Get(0).(*v1.SetWorkspaceVisibilityResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) InviteWorkspaceMember(ctx context.Context, in *v1.InviteWorkspaceMemberRequest, opts ...grpc.CallOption) (*v1.InviteWorkspaceMemberResponse, error) {
+func (m *MockWorkspaceServiceClient) InviteWorkspaceMember(ctx context.Context, in *v1.InviteWorkspaceMemberRequest, opts ...grpc.CallOption) (*v1.InviteWorkspaceMemberResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -52,7 +52,7 @@ func (m *MockCompanyServiceClient) InviteWorkspaceMember(ctx context.Context, in
 	return args.Get(0).(*v1.InviteWorkspaceMemberResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) AcceptWorkspaceInvitation(ctx context.Context, in *v1.AcceptWorkspaceInvitationRequest, opts ...grpc.CallOption) (*v1.AcceptWorkspaceInvitationResponse, error) {
+func (m *MockWorkspaceServiceClient) AcceptWorkspaceInvitation(ctx context.Context, in *v1.AcceptWorkspaceInvitationRequest, opts ...grpc.CallOption) (*v1.AcceptWorkspaceInvitationResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -60,7 +60,7 @@ func (m *MockCompanyServiceClient) AcceptWorkspaceInvitation(ctx context.Context
 	return args.Get(0).(*v1.AcceptWorkspaceInvitationResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) ListWorkspaceMembers(ctx context.Context, in *v1.ListWorkspaceMembersRequest, opts ...grpc.CallOption) (*v1.ListWorkspaceMembersResponse, error) {
+func (m *MockWorkspaceServiceClient) ListWorkspaceMembers(ctx context.Context, in *v1.ListWorkspaceMembersRequest, opts ...grpc.CallOption) (*v1.ListWorkspaceMembersResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -68,7 +68,7 @@ func (m *MockCompanyServiceClient) ListWorkspaceMembers(ctx context.Context, in 
 	return args.Get(0).(*v1.ListWorkspaceMembersResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) UpdateWorkspaceMember(ctx context.Context, in *v1.UpdateWorkspaceMemberRequest, opts ...grpc.CallOption) (*v1.UpdateWorkspaceMemberResponse, error) {
+func (m *MockWorkspaceServiceClient) UpdateWorkspaceMember(ctx context.Context, in *v1.UpdateWorkspaceMemberRequest, opts ...grpc.CallOption) (*v1.UpdateWorkspaceMemberResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -76,7 +76,7 @@ func (m *MockCompanyServiceClient) UpdateWorkspaceMember(ctx context.Context, in
 	return args.Get(0).(*v1.UpdateWorkspaceMemberResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) RemoveWorkspaceMember(ctx context.Context, in *v1.RemoveWorkspaceMemberRequest, opts ...grpc.CallOption) (*v1.RemoveWorkspaceMemberResponse, error) {
+func (m *MockWorkspaceServiceClient) RemoveWorkspaceMember(ctx context.Context, in *v1.RemoveWorkspaceMemberRequest, opts ...grpc.CallOption) (*v1.RemoveWorkspaceMemberResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -94,13 +94,13 @@ func newWorkspaceTestContext(method, path string, body []byte, companyID string)
 	} else {
 		c.Request = httptest.NewRequest(method, path, nil)
 	}
-	c.Set(string(types.CompanyIDKey), companyID)
+	c.Set(string(types.WorkspaceIDKey), companyID)
 	return w, c
 }
 
 func TestListWorkspacesHandler(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("ListWorkspaces", mock.Anything, &v1.ListWorkspacesRequest{}).Return(&v1.ListWorkspacesResponse{
 		Workspaces: []*v1.WorkspaceSummary{{Id: "ws-a", Name: "A", Visibility: "private", Role: "owner", Active: true}},
@@ -117,8 +117,8 @@ func TestListWorkspacesHandler(t *testing.T) {
 }
 
 func TestCreateWorkspaceHandler(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("CreateWorkspace", mock.Anything, &v1.CreateWorkspaceRequest{Name: "Second", Visibility: "private"}).
 		Return(&v1.CreateWorkspaceResponse{Workspace: &v1.WorkspaceSummary{Id: "ws-b", Name: "Second", Visibility: "private", Role: "owner"}}, nil)
@@ -131,8 +131,8 @@ func TestCreateWorkspaceHandler(t *testing.T) {
 }
 
 func TestSetWorkspaceVisibilityHandlerRejectsConversionWithMembers(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("SetWorkspaceVisibility", mock.Anything, &v1.SetWorkspaceVisibilityRequest{Visibility: "private"}).
 		Return(nil, status.Error(codes.FailedPrecondition, "members remain"))
@@ -144,8 +144,8 @@ func TestSetWorkspaceVisibilityHandlerRejectsConversionWithMembers(t *testing.T)
 }
 
 func TestInviteWorkspaceMemberHandlerRejectsOnPrivateWorkspace(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("InviteWorkspaceMember", mock.Anything, &v1.InviteWorkspaceMemberRequest{Email: "bob@example.com", Role: "viewer"}).
 		Return(nil, status.Error(codes.FailedPrecondition, "workspace is private"))
@@ -157,8 +157,8 @@ func TestInviteWorkspaceMemberHandlerRejectsOnPrivateWorkspace(t *testing.T) {
 }
 
 func TestAcceptWorkspaceInvitationHandlerRejectsWrongEmail(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("AcceptWorkspaceInvitation", mock.Anything, &v1.AcceptWorkspaceInvitationRequest{InvitationToken: "tok"}).
 		Return(nil, status.Error(codes.PermissionDenied, "wrong email"))
@@ -170,8 +170,8 @@ func TestAcceptWorkspaceInvitationHandlerRejectsWrongEmail(t *testing.T) {
 }
 
 func TestListWorkspaceMembersHandler(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("ListWorkspaceMembers", mock.Anything, &v1.ListWorkspaceMembersRequest{}).
 		Return(&v1.ListWorkspaceMembersResponse{Members: []*v1.WorkspaceMember{{UserId: "u1", Email: "a@example.com", Role: "owner"}}}, nil)
@@ -184,8 +184,8 @@ func TestListWorkspaceMembersHandler(t *testing.T) {
 }
 
 func TestUpdateWorkspaceMemberHandler(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("UpdateWorkspaceMember", mock.Anything, &v1.UpdateWorkspaceMemberRequest{UserId: "u2", Role: "operateur"}).
 		Return(&v1.UpdateWorkspaceMemberResponse{Member: &v1.WorkspaceMember{UserId: "u2", Role: "operateur"}}, nil)
@@ -198,8 +198,8 @@ func TestUpdateWorkspaceMemberHandler(t *testing.T) {
 }
 
 func TestUpdateWorkspaceMemberHandlerNotFound(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("UpdateWorkspaceMember", mock.Anything, &v1.UpdateWorkspaceMemberRequest{UserId: "missing", Role: "viewer"}).
 		Return(nil, status.Error(codes.NotFound, "member not found"))
@@ -212,8 +212,8 @@ func TestUpdateWorkspaceMemberHandlerNotFound(t *testing.T) {
 }
 
 func TestCreateWorkspaceHandlerInvalidArgument(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("CreateWorkspace", mock.Anything, &v1.CreateWorkspaceRequest{Name: "Third", Visibility: "bogus"}).
 		Return(nil, status.Error(codes.InvalidArgument, "unknown visibility"))
@@ -225,8 +225,8 @@ func TestCreateWorkspaceHandlerInvalidArgument(t *testing.T) {
 }
 
 func TestListWorkspacesHandlerError(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("ListWorkspaces", mock.Anything, &v1.ListWorkspacesRequest{}).
 		Return(nil, status.Error(codes.Unknown, "boom"))
@@ -274,8 +274,8 @@ func TestAcceptWorkspaceInvitationHandlerInvalidBody(t *testing.T) {
 }
 
 func TestListWorkspaceMembersHandlerError(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("ListWorkspaceMembers", mock.Anything, &v1.ListWorkspaceMembersRequest{}).
 		Return(nil, status.Error(codes.PermissionDenied, "not a member"))
@@ -297,8 +297,8 @@ func TestUpdateWorkspaceMemberHandlerInvalidBody(t *testing.T) {
 }
 
 func TestUpdateWorkspaceMemberHandlerError(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("UpdateWorkspaceMember", mock.Anything, &v1.UpdateWorkspaceMemberRequest{UserId: "owner-id", Role: "viewer"}).
 		Return(nil, status.Error(codes.FailedPrecondition, "cannot demote owner"))
@@ -311,8 +311,8 @@ func TestUpdateWorkspaceMemberHandlerError(t *testing.T) {
 }
 
 func TestRemoveWorkspaceMemberHandlerRejectsRemovingOwner(t *testing.T) {
-	m := new(MockCompanyServiceClient)
-	api := &handlers.API{GRPCClient: &agrpc.Client{CompanyService: m}}
+	m := new(MockWorkspaceServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: m}}
 
 	m.On("RemoveWorkspaceMember", mock.Anything, &v1.RemoveWorkspaceMemberRequest{UserId: "owner-id"}).
 		Return(nil, status.Error(codes.FailedPrecondition, "cannot remove owner"))
