@@ -336,7 +336,7 @@ func TestClient_ScanServices(t *testing.T) {
 	mockScan.On("GetScanStatus", mock.Anything, mock.Anything).Return(&v1.GetScanStatusResponse{Status: "RUNNING"}, nil)
 	mockVuln.On("GetVulnerabilities", mock.Anything, mock.Anything).Return(&v1.GetVulnerabilitiesResponse{Vulnerabilities: []*v1.Vulnerability{}}, nil)
 
-	resp, err := client.StartScan(context.Background(), "img")
+	resp, err := client.StartScan(context.Background(), "img", nil)
 	assert.NoError(t, err)
 	assert.Equal(t, "s1", resp.ScanId)
 
@@ -387,7 +387,7 @@ func TestClient_Failures(t *testing.T) {
 	mockAuth.On("Refresh", mock.Anything, mock.Anything).Return((*v1.RefreshResponse)(nil), fmt.Errorf("rpc error"))
 	mockAuth.On("Logout", mock.Anything, mock.Anything).Return((*v1.LogoutResponse)(nil), fmt.Errorf("rpc error"))
 
-	_, err := client.StartScan(context.Background(), "img")
+	_, err := client.StartScan(context.Background(), "img", nil)
 	assert.Error(t, err)
 
 	_, err = client.GetScanStatus(context.Background(), "s1")
@@ -459,7 +459,7 @@ func TestClient_NilServices(t *testing.T) {
 	_, err := client.Ping(context.Background())
 	assert.Error(t, err)
 
-	_, err = client.StartScan(context.Background(), "img")
+	_, err = client.StartScan(context.Background(), "img", nil)
 	assert.Error(t, err)
 
 	_, err = client.GetScanStatus(context.Background(), "s1")

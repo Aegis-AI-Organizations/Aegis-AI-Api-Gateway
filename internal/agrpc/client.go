@@ -304,11 +304,11 @@ func (c *Client) Ping(ctx context.Context) (string, error) {
 	return resp.Message, nil
 }
 
-func (c *Client) StartScan(ctx context.Context, image string) (*v1.StartScanResponse, error) {
+func (c *Client) StartScan(ctx context.Context, image string, registry *v1.RegistryAuth) (*v1.StartScanResponse, error) {
 	if c.ScanService == nil {
 		return nil, fmt.Errorf("scan service not initialized")
 	}
-	resp, err := c.ScanService.StartScan(WithMetadata(ctx), &v1.StartScanRequest{TargetImage: image})
+	resp, err := c.ScanService.StartScan(WithMetadata(ctx), &v1.StartScanRequest{TargetImage: image, Registry: registry})
 	if err != nil {
 		return nil, err
 	}
