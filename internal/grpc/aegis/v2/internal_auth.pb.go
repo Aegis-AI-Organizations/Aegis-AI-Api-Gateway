@@ -117,6 +117,118 @@ func (x *VerifyTokenResponse) GetTenantId() string {
 	return ""
 }
 
+type RedeemRegistryCredentialRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ref           string                 `protobuf:"bytes,1,opt,name=ref,proto3" json:"ref,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedeemRegistryCredentialRequest) Reset() {
+	*x = RedeemRegistryCredentialRequest{}
+	mi := &file_aegis_v2_internal_auth_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedeemRegistryCredentialRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedeemRegistryCredentialRequest) ProtoMessage() {}
+
+func (x *RedeemRegistryCredentialRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_internal_auth_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedeemRegistryCredentialRequest.ProtoReflect.Descriptor instead.
+func (*RedeemRegistryCredentialRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_internal_auth_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *RedeemRegistryCredentialRequest) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+type RedeemRegistryCredentialResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Found         bool                   `protobuf:"varint,1,opt,name=found,proto3" json:"found,omitempty"`
+	Host          string                 `protobuf:"bytes,2,opt,name=host,proto3" json:"host,omitempty"`
+	Username      string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
+	Password      string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedeemRegistryCredentialResponse) Reset() {
+	*x = RedeemRegistryCredentialResponse{}
+	mi := &file_aegis_v2_internal_auth_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedeemRegistryCredentialResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedeemRegistryCredentialResponse) ProtoMessage() {}
+
+func (x *RedeemRegistryCredentialResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_internal_auth_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedeemRegistryCredentialResponse.ProtoReflect.Descriptor instead.
+func (*RedeemRegistryCredentialResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_internal_auth_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *RedeemRegistryCredentialResponse) GetFound() bool {
+	if x != nil {
+		return x.Found
+	}
+	return false
+}
+
+func (x *RedeemRegistryCredentialResponse) GetHost() string {
+	if x != nil {
+		return x.Host
+	}
+	return ""
+}
+
+func (x *RedeemRegistryCredentialResponse) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *RedeemRegistryCredentialResponse) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
 var File_aegis_v2_internal_auth_proto protoreflect.FileDescriptor
 
 const file_aegis_v2_internal_auth_proto_rawDesc = "" +
@@ -126,9 +238,17 @@ const file_aegis_v2_internal_auth_proto_rawDesc = "" +
 	"\x05token\x18\x01 \x01(\tR\x05token\"H\n" +
 	"\x13VerifyTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x1b\n" +
-	"\ttenant_id\x18\x02 \x01(\tR\btenantId2a\n" +
+	"\ttenant_id\x18\x02 \x01(\tR\btenantId\"3\n" +
+	"\x1fRedeemRegistryCredentialRequest\x12\x10\n" +
+	"\x03ref\x18\x01 \x01(\tR\x03ref\"\x84\x01\n" +
+	" RedeemRegistryCredentialResponse\x12\x14\n" +
+	"\x05found\x18\x01 \x01(\bR\x05found\x12\x12\n" +
+	"\x04host\x18\x02 \x01(\tR\x04host\x12\x1a\n" +
+	"\busername\x18\x03 \x01(\tR\busername\x12\x1a\n" +
+	"\bpassword\x18\x04 \x01(\tR\bpassword2\xd4\x01\n" +
 	"\x13InternalAuthService\x12J\n" +
-	"\vVerifyToken\x12\x1c.aegis.v2.VerifyTokenRequest\x1a\x1d.aegis.v2.VerifyTokenResponseBPZNgithub.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2b\x06proto3"
+	"\vVerifyToken\x12\x1c.aegis.v2.VerifyTokenRequest\x1a\x1d.aegis.v2.VerifyTokenResponse\x12q\n" +
+	"\x18RedeemRegistryCredential\x12).aegis.v2.RedeemRegistryCredentialRequest\x1a*.aegis.v2.RedeemRegistryCredentialResponseBPZNgithub.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2b\x06proto3"
 
 var (
 	file_aegis_v2_internal_auth_proto_rawDescOnce sync.Once
@@ -142,16 +262,20 @@ func file_aegis_v2_internal_auth_proto_rawDescGZIP() []byte {
 	return file_aegis_v2_internal_auth_proto_rawDescData
 }
 
-var file_aegis_v2_internal_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_aegis_v2_internal_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_aegis_v2_internal_auth_proto_goTypes = []any{
-	(*VerifyTokenRequest)(nil),  // 0: aegis.v2.VerifyTokenRequest
-	(*VerifyTokenResponse)(nil), // 1: aegis.v2.VerifyTokenResponse
+	(*VerifyTokenRequest)(nil),               // 0: aegis.v2.VerifyTokenRequest
+	(*VerifyTokenResponse)(nil),              // 1: aegis.v2.VerifyTokenResponse
+	(*RedeemRegistryCredentialRequest)(nil),  // 2: aegis.v2.RedeemRegistryCredentialRequest
+	(*RedeemRegistryCredentialResponse)(nil), // 3: aegis.v2.RedeemRegistryCredentialResponse
 }
 var file_aegis_v2_internal_auth_proto_depIdxs = []int32{
 	0, // 0: aegis.v2.InternalAuthService.VerifyToken:input_type -> aegis.v2.VerifyTokenRequest
-	1, // 1: aegis.v2.InternalAuthService.VerifyToken:output_type -> aegis.v2.VerifyTokenResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	2, // 1: aegis.v2.InternalAuthService.RedeemRegistryCredential:input_type -> aegis.v2.RedeemRegistryCredentialRequest
+	1, // 2: aegis.v2.InternalAuthService.VerifyToken:output_type -> aegis.v2.VerifyTokenResponse
+	3, // 3: aegis.v2.InternalAuthService.RedeemRegistryCredential:output_type -> aegis.v2.RedeemRegistryCredentialResponse
+	2, // [2:4] is the sub-list for method output_type
+	0, // [0:2] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -168,7 +292,7 @@ func file_aegis_v2_internal_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aegis_v2_internal_auth_proto_rawDesc), len(file_aegis_v2_internal_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

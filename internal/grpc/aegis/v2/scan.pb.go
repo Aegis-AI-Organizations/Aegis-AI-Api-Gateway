@@ -22,16 +22,77 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type RegistryAuth struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
+	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegistryAuth) Reset() {
+	*x = RegistryAuth{}
+	mi := &file_aegis_v2_scan_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegistryAuth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegistryAuth) ProtoMessage() {}
+
+func (x *RegistryAuth) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_scan_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegistryAuth.ProtoReflect.Descriptor instead.
+func (*RegistryAuth) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *RegistryAuth) GetHost() string {
+	if x != nil {
+		return x.Host
+	}
+	return ""
+}
+
+func (x *RegistryAuth) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *RegistryAuth) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
 type StartScanRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TargetImage   string                 `protobuf:"bytes,1,opt,name=target_image,json=targetImage,proto3" json:"target_image,omitempty"`
+	Registry      *RegistryAuth          `protobuf:"bytes,2,opt,name=registry,proto3" json:"registry,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartScanRequest) Reset() {
 	*x = StartScanRequest{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[0]
+	mi := &file_aegis_v2_scan_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +104,7 @@ func (x *StartScanRequest) String() string {
 func (*StartScanRequest) ProtoMessage() {}
 
 func (x *StartScanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[0]
+	mi := &file_aegis_v2_scan_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +117,7 @@ func (x *StartScanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartScanRequest.ProtoReflect.Descriptor instead.
 func (*StartScanRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{0}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *StartScanRequest) GetTargetImage() string {
@@ -64,6 +125,13 @@ func (x *StartScanRequest) GetTargetImage() string {
 		return x.TargetImage
 	}
 	return ""
+}
+
+func (x *StartScanRequest) GetRegistry() *RegistryAuth {
+	if x != nil {
+		return x.Registry
+	}
+	return nil
 }
 
 type StartScanResponse struct {
@@ -77,7 +145,7 @@ type StartScanResponse struct {
 
 func (x *StartScanResponse) Reset() {
 	*x = StartScanResponse{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[1]
+	mi := &file_aegis_v2_scan_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -89,7 +157,7 @@ func (x *StartScanResponse) String() string {
 func (*StartScanResponse) ProtoMessage() {}
 
 func (x *StartScanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[1]
+	mi := &file_aegis_v2_scan_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -102,7 +170,7 @@ func (x *StartScanResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartScanResponse.ProtoReflect.Descriptor instead.
 func (*StartScanResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{1}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *StartScanResponse) GetScanId() string {
@@ -135,7 +203,7 @@ type GetScanStatusRequest struct {
 
 func (x *GetScanStatusRequest) Reset() {
 	*x = GetScanStatusRequest{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[2]
+	mi := &file_aegis_v2_scan_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -147,7 +215,7 @@ func (x *GetScanStatusRequest) String() string {
 func (*GetScanStatusRequest) ProtoMessage() {}
 
 func (x *GetScanStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[2]
+	mi := &file_aegis_v2_scan_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -160,7 +228,7 @@ func (x *GetScanStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScanStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetScanStatusRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{2}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetScanStatusRequest) GetScanId() string {
@@ -187,7 +255,7 @@ type GetScanStatusResponse struct {
 
 func (x *GetScanStatusResponse) Reset() {
 	*x = GetScanStatusResponse{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[3]
+	mi := &file_aegis_v2_scan_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -199,7 +267,7 @@ func (x *GetScanStatusResponse) String() string {
 func (*GetScanStatusResponse) ProtoMessage() {}
 
 func (x *GetScanStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[3]
+	mi := &file_aegis_v2_scan_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -212,7 +280,7 @@ func (x *GetScanStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScanStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetScanStatusResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{3}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetScanStatusResponse) GetScanId() string {
@@ -286,7 +354,7 @@ type ListScansRequest struct {
 
 func (x *ListScansRequest) Reset() {
 	*x = ListScansRequest{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[4]
+	mi := &file_aegis_v2_scan_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -298,7 +366,7 @@ func (x *ListScansRequest) String() string {
 func (*ListScansRequest) ProtoMessage() {}
 
 func (x *ListScansRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[4]
+	mi := &file_aegis_v2_scan_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -311,7 +379,7 @@ func (x *ListScansRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListScansRequest.ProtoReflect.Descriptor instead.
 func (*ListScansRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{4}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{5}
 }
 
 type ScanDetails struct {
@@ -330,7 +398,7 @@ type ScanDetails struct {
 
 func (x *ScanDetails) Reset() {
 	*x = ScanDetails{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[5]
+	mi := &file_aegis_v2_scan_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -342,7 +410,7 @@ func (x *ScanDetails) String() string {
 func (*ScanDetails) ProtoMessage() {}
 
 func (x *ScanDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[5]
+	mi := &file_aegis_v2_scan_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -355,7 +423,7 @@ func (x *ScanDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScanDetails.ProtoReflect.Descriptor instead.
 func (*ScanDetails) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{5}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ScanDetails) GetScanId() string {
@@ -423,7 +491,7 @@ type ListScansResponse struct {
 
 func (x *ListScansResponse) Reset() {
 	*x = ListScansResponse{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[6]
+	mi := &file_aegis_v2_scan_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -435,7 +503,7 @@ func (x *ListScansResponse) String() string {
 func (*ListScansResponse) ProtoMessage() {}
 
 func (x *ListScansResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[6]
+	mi := &file_aegis_v2_scan_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -448,7 +516,7 @@ func (x *ListScansResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListScansResponse.ProtoReflect.Descriptor instead.
 func (*ListScansResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{6}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListScansResponse) GetScans() []*ScanDetails {
@@ -467,7 +535,7 @@ type GetScanReportRequest struct {
 
 func (x *GetScanReportRequest) Reset() {
 	*x = GetScanReportRequest{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[7]
+	mi := &file_aegis_v2_scan_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -479,7 +547,7 @@ func (x *GetScanReportRequest) String() string {
 func (*GetScanReportRequest) ProtoMessage() {}
 
 func (x *GetScanReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[7]
+	mi := &file_aegis_v2_scan_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -492,7 +560,7 @@ func (x *GetScanReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScanReportRequest.ProtoReflect.Descriptor instead.
 func (*GetScanReportRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{7}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetScanReportRequest) GetScanId() string {
@@ -511,7 +579,7 @@ type GetScanReportResponse struct {
 
 func (x *GetScanReportResponse) Reset() {
 	*x = GetScanReportResponse{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[8]
+	mi := &file_aegis_v2_scan_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +591,7 @@ func (x *GetScanReportResponse) String() string {
 func (*GetScanReportResponse) ProtoMessage() {}
 
 func (x *GetScanReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[8]
+	mi := &file_aegis_v2_scan_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +604,7 @@ func (x *GetScanReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScanReportResponse.ProtoReflect.Descriptor instead.
 func (*GetScanReportResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{8}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetScanReportResponse) GetPdfData() []byte {
@@ -555,7 +623,7 @@ type WatchScanStatusRequest struct {
 
 func (x *WatchScanStatusRequest) Reset() {
 	*x = WatchScanStatusRequest{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[9]
+	mi := &file_aegis_v2_scan_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -567,7 +635,7 @@ func (x *WatchScanStatusRequest) String() string {
 func (*WatchScanStatusRequest) ProtoMessage() {}
 
 func (x *WatchScanStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[9]
+	mi := &file_aegis_v2_scan_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -580,7 +648,7 @@ func (x *WatchScanStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchScanStatusRequest.ProtoReflect.Descriptor instead.
 func (*WatchScanStatusRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{9}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *WatchScanStatusRequest) GetScanId() string {
@@ -600,7 +668,7 @@ type WatchScanStatusResponse struct {
 
 func (x *WatchScanStatusResponse) Reset() {
 	*x = WatchScanStatusResponse{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[10]
+	mi := &file_aegis_v2_scan_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -612,7 +680,7 @@ func (x *WatchScanStatusResponse) String() string {
 func (*WatchScanStatusResponse) ProtoMessage() {}
 
 func (x *WatchScanStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[10]
+	mi := &file_aegis_v2_scan_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -625,7 +693,7 @@ func (x *WatchScanStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchScanStatusResponse.ProtoReflect.Descriptor instead.
 func (*WatchScanStatusResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{10}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *WatchScanStatusResponse) GetScanId() string {
@@ -652,7 +720,7 @@ type UpdateScanStatusRequest struct {
 
 func (x *UpdateScanStatusRequest) Reset() {
 	*x = UpdateScanStatusRequest{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[11]
+	mi := &file_aegis_v2_scan_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -664,7 +732,7 @@ func (x *UpdateScanStatusRequest) String() string {
 func (*UpdateScanStatusRequest) ProtoMessage() {}
 
 func (x *UpdateScanStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[11]
+	mi := &file_aegis_v2_scan_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -677,7 +745,7 @@ func (x *UpdateScanStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateScanStatusRequest.ProtoReflect.Descriptor instead.
 func (*UpdateScanStatusRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{11}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateScanStatusRequest) GetScanId() string {
@@ -703,7 +771,7 @@ type UpdateScanStatusResponse struct {
 
 func (x *UpdateScanStatusResponse) Reset() {
 	*x = UpdateScanStatusResponse{}
-	mi := &file_aegis_v2_scan_proto_msgTypes[12]
+	mi := &file_aegis_v2_scan_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -715,7 +783,7 @@ func (x *UpdateScanStatusResponse) String() string {
 func (*UpdateScanStatusResponse) ProtoMessage() {}
 
 func (x *UpdateScanStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_scan_proto_msgTypes[12]
+	mi := &file_aegis_v2_scan_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -728,7 +796,7 @@ func (x *UpdateScanStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateScanStatusResponse.ProtoReflect.Descriptor instead.
 func (*UpdateScanStatusResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{12}
+	return file_aegis_v2_scan_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UpdateScanStatusResponse) GetSuccess() bool {
@@ -742,9 +810,14 @@ var File_aegis_v2_scan_proto protoreflect.FileDescriptor
 
 const file_aegis_v2_scan_proto_rawDesc = "" +
 	"\n" +
-	"\x13aegis/v2/scan.proto\x12\baegis.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"5\n" +
+	"\x13aegis/v2/scan.proto\x12\baegis.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"Z\n" +
+	"\fRegistryAuth\x12\x12\n" +
+	"\x04host\x18\x01 \x01(\tR\x04host\x12\x1a\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12\x1a\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"i\n" +
 	"\x10StartScanRequest\x12!\n" +
-	"\ftarget_image\x18\x01 \x01(\tR\vtargetImage\"\x7f\n" +
+	"\ftarget_image\x18\x01 \x01(\tR\vtargetImage\x122\n" +
+	"\bregistry\x18\x02 \x01(\v2\x16.aegis.v2.RegistryAuthR\bregistry\"\x7f\n" +
 	"\x11StartScanResponse\x12\x17\n" +
 	"\ascan_id\x18\x01 \x01(\tR\x06scanId\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x129\n" +
@@ -810,47 +883,49 @@ func file_aegis_v2_scan_proto_rawDescGZIP() []byte {
 	return file_aegis_v2_scan_proto_rawDescData
 }
 
-var file_aegis_v2_scan_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_aegis_v2_scan_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_aegis_v2_scan_proto_goTypes = []any{
-	(*StartScanRequest)(nil),         // 0: aegis.v2.StartScanRequest
-	(*StartScanResponse)(nil),        // 1: aegis.v2.StartScanResponse
-	(*GetScanStatusRequest)(nil),     // 2: aegis.v2.GetScanStatusRequest
-	(*GetScanStatusResponse)(nil),    // 3: aegis.v2.GetScanStatusResponse
-	(*ListScansRequest)(nil),         // 4: aegis.v2.ListScansRequest
-	(*ScanDetails)(nil),              // 5: aegis.v2.ScanDetails
-	(*ListScansResponse)(nil),        // 6: aegis.v2.ListScansResponse
-	(*GetScanReportRequest)(nil),     // 7: aegis.v2.GetScanReportRequest
-	(*GetScanReportResponse)(nil),    // 8: aegis.v2.GetScanReportResponse
-	(*WatchScanStatusRequest)(nil),   // 9: aegis.v2.WatchScanStatusRequest
-	(*WatchScanStatusResponse)(nil),  // 10: aegis.v2.WatchScanStatusResponse
-	(*UpdateScanStatusRequest)(nil),  // 11: aegis.v2.UpdateScanStatusRequest
-	(*UpdateScanStatusResponse)(nil), // 12: aegis.v2.UpdateScanStatusResponse
-	(*timestamppb.Timestamp)(nil),    // 13: google.protobuf.Timestamp
+	(*RegistryAuth)(nil),             // 0: aegis.v2.RegistryAuth
+	(*StartScanRequest)(nil),         // 1: aegis.v2.StartScanRequest
+	(*StartScanResponse)(nil),        // 2: aegis.v2.StartScanResponse
+	(*GetScanStatusRequest)(nil),     // 3: aegis.v2.GetScanStatusRequest
+	(*GetScanStatusResponse)(nil),    // 4: aegis.v2.GetScanStatusResponse
+	(*ListScansRequest)(nil),         // 5: aegis.v2.ListScansRequest
+	(*ScanDetails)(nil),              // 6: aegis.v2.ScanDetails
+	(*ListScansResponse)(nil),        // 7: aegis.v2.ListScansResponse
+	(*GetScanReportRequest)(nil),     // 8: aegis.v2.GetScanReportRequest
+	(*GetScanReportResponse)(nil),    // 9: aegis.v2.GetScanReportResponse
+	(*WatchScanStatusRequest)(nil),   // 10: aegis.v2.WatchScanStatusRequest
+	(*WatchScanStatusResponse)(nil),  // 11: aegis.v2.WatchScanStatusResponse
+	(*UpdateScanStatusRequest)(nil),  // 12: aegis.v2.UpdateScanStatusRequest
+	(*UpdateScanStatusResponse)(nil), // 13: aegis.v2.UpdateScanStatusResponse
+	(*timestamppb.Timestamp)(nil),    // 14: google.protobuf.Timestamp
 }
 var file_aegis_v2_scan_proto_depIdxs = []int32{
-	13, // 0: aegis.v2.StartScanResponse.started_at:type_name -> google.protobuf.Timestamp
-	13, // 1: aegis.v2.GetScanStatusResponse.started_at:type_name -> google.protobuf.Timestamp
-	13, // 2: aegis.v2.GetScanStatusResponse.completed_at:type_name -> google.protobuf.Timestamp
-	13, // 3: aegis.v2.ScanDetails.started_at:type_name -> google.protobuf.Timestamp
-	13, // 4: aegis.v2.ScanDetails.completed_at:type_name -> google.protobuf.Timestamp
-	5,  // 5: aegis.v2.ListScansResponse.scans:type_name -> aegis.v2.ScanDetails
-	0,  // 6: aegis.v2.ScanService.StartScan:input_type -> aegis.v2.StartScanRequest
-	2,  // 7: aegis.v2.ScanService.GetScanStatus:input_type -> aegis.v2.GetScanStatusRequest
-	4,  // 8: aegis.v2.ScanService.ListScans:input_type -> aegis.v2.ListScansRequest
-	7,  // 9: aegis.v2.ScanService.GetScanReport:input_type -> aegis.v2.GetScanReportRequest
-	9,  // 10: aegis.v2.ScanService.WatchScanStatus:input_type -> aegis.v2.WatchScanStatusRequest
-	11, // 11: aegis.v2.ScanService.UpdateScanStatus:input_type -> aegis.v2.UpdateScanStatusRequest
-	1,  // 12: aegis.v2.ScanService.StartScan:output_type -> aegis.v2.StartScanResponse
-	3,  // 13: aegis.v2.ScanService.GetScanStatus:output_type -> aegis.v2.GetScanStatusResponse
-	6,  // 14: aegis.v2.ScanService.ListScans:output_type -> aegis.v2.ListScansResponse
-	8,  // 15: aegis.v2.ScanService.GetScanReport:output_type -> aegis.v2.GetScanReportResponse
-	10, // 16: aegis.v2.ScanService.WatchScanStatus:output_type -> aegis.v2.WatchScanStatusResponse
-	12, // 17: aegis.v2.ScanService.UpdateScanStatus:output_type -> aegis.v2.UpdateScanStatusResponse
-	12, // [12:18] is the sub-list for method output_type
-	6,  // [6:12] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	0,  // 0: aegis.v2.StartScanRequest.registry:type_name -> aegis.v2.RegistryAuth
+	14, // 1: aegis.v2.StartScanResponse.started_at:type_name -> google.protobuf.Timestamp
+	14, // 2: aegis.v2.GetScanStatusResponse.started_at:type_name -> google.protobuf.Timestamp
+	14, // 3: aegis.v2.GetScanStatusResponse.completed_at:type_name -> google.protobuf.Timestamp
+	14, // 4: aegis.v2.ScanDetails.started_at:type_name -> google.protobuf.Timestamp
+	14, // 5: aegis.v2.ScanDetails.completed_at:type_name -> google.protobuf.Timestamp
+	6,  // 6: aegis.v2.ListScansResponse.scans:type_name -> aegis.v2.ScanDetails
+	1,  // 7: aegis.v2.ScanService.StartScan:input_type -> aegis.v2.StartScanRequest
+	3,  // 8: aegis.v2.ScanService.GetScanStatus:input_type -> aegis.v2.GetScanStatusRequest
+	5,  // 9: aegis.v2.ScanService.ListScans:input_type -> aegis.v2.ListScansRequest
+	8,  // 10: aegis.v2.ScanService.GetScanReport:input_type -> aegis.v2.GetScanReportRequest
+	10, // 11: aegis.v2.ScanService.WatchScanStatus:input_type -> aegis.v2.WatchScanStatusRequest
+	12, // 12: aegis.v2.ScanService.UpdateScanStatus:input_type -> aegis.v2.UpdateScanStatusRequest
+	2,  // 13: aegis.v2.ScanService.StartScan:output_type -> aegis.v2.StartScanResponse
+	4,  // 14: aegis.v2.ScanService.GetScanStatus:output_type -> aegis.v2.GetScanStatusResponse
+	7,  // 15: aegis.v2.ScanService.ListScans:output_type -> aegis.v2.ListScansResponse
+	9,  // 16: aegis.v2.ScanService.GetScanReport:output_type -> aegis.v2.GetScanReportResponse
+	11, // 17: aegis.v2.ScanService.WatchScanStatus:output_type -> aegis.v2.WatchScanStatusResponse
+	13, // 18: aegis.v2.ScanService.UpdateScanStatus:output_type -> aegis.v2.UpdateScanStatusResponse
+	13, // [13:19] is the sub-list for method output_type
+	7,  // [7:13] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_aegis_v2_scan_proto_init() }
@@ -864,7 +939,7 @@ func file_aegis_v2_scan_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aegis_v2_scan_proto_rawDesc), len(file_aegis_v2_scan_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
