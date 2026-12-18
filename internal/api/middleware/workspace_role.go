@@ -32,7 +32,7 @@ func ResolveWorkspaceRole(lookup profileLookup) gin.HandlerFunc {
 			return
 		}
 		if me == nil || me.GetId() != c.GetString(string(types.UserIDKey)) ||
-			me.GetCompanyId() != c.GetString(string(types.CompanyIDKey)) || me.GetRole() == "" {
+			me.GetWorkspaceId() != c.GetString(string(types.WorkspaceIDKey)) || me.GetRole() == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid workspace membership"})
 			c.Abort()
 			return

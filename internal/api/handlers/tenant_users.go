@@ -9,9 +9,9 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func tenantCompanyID(c *gin.Context) string {
-	if companyID, ok := c.Get(string(types.CompanyIDKey)); ok {
-		if value, ok := companyID.(string); ok {
+func tenantWorkspaceID(c *gin.Context) string {
+	if workspaceID, ok := c.Get(string(types.WorkspaceIDKey)); ok {
+		if value, ok := workspaceID.(string); ok {
 			return value
 		}
 	}
@@ -34,9 +34,9 @@ func tenantUserErrorStatus(err error) int {
 // ListTenantUsersHandler lists collaborators for the authenticated tenant.
 func (a *API) ListTenantUsersHandler(c *gin.Context) {
 	query := c.Query("search")
-	companyID := tenantCompanyID(c)
+	workspaceID := tenantWorkspaceID(c)
 
-	users, err := a.GRPCClient.SearchUsers(c.Request.Context(), query, companyID)
+	users, err := a.GRPCClient.SearchUsers(c.Request.Context(), query, workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list collaborators"})
 		return
@@ -45,13 +45,13 @@ func (a *API) ListTenantUsersHandler(c *gin.Context) {
 	results := make([]UserSearchResult, 0, len(users))
 	for _, u := range users {
 		results = append(results, UserSearchResult{
-			ID:        u.Id,
-			Name:      u.Name,
-			Email:     u.OwnerEmail,
-			Role:      u.DeploymentToken,
-			CompanyID: u.OwnerId,
-			AvatarURL: u.AvatarUrl,
-			IsActive:  userSummaryIsActive(u),
+			ID:          u.Id,
+			Name:        u.Name,
+			Email:       u.OwnerEmail,
+			Role:        u.DeploymentToken,
+			WorkspaceID: u.OwnerId,
+			AvatarURL:   u.AvatarUrl,
+			IsActive:    userSummaryIsActive(u),
 		})
 	}
 
@@ -71,7 +71,7 @@ func (a *API) InviteTenantUserHandler(c *gin.Context) {
 		return
 	}
 
-	resp, err := a.GRPCClient.InviteTenantUser(c.Request.Context(), req.Name, req.Email, req.Role, tenantCompanyID(c))
+	resp, err := a.GRPCClient.InviteTenantUser(c.Request.Context(), req.Name, req.Email, req.Role, tenantWorkspaceID(c))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -86,8 +86,8 @@ func (a *API) InviteTenantUserHandler(c *gin.Context) {
 // UpdateTenantUserRoleHandler updates a collaborator role inside the authenticated tenant.
 func (a *API) UpdateTenantUserRoleHandler(c *gin.Context) {
 	var req struct {
-		Role      string `json:"role" binding:"required"`
-		CompanyID string `json:"company_id"`
+		Role        string `json:"role" binding:"required"`
+		WorkspaceID string `json:"workspace_id"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -96,11 +96,11 @@ func (a *API) UpdateTenantUserRoleHandler(c *gin.Context) {
 	}
 
 	userID := c.Param("id")
-	companyID := req.CompanyID
-	if companyID == "" {
-		companyID = tenantCompanyID(c)
+	workspaceID := req.WorkspaceID
+	if workspaceID == "" {
+		workspaceID = tenantWorkspaceID(c)
 	}
-	resp, err := a.GRPCClient.UpdateTenantUserRole(c.Request.Context(), userID, req.Role, companyID)
+	resp, err := a.GRPCClient.UpdateTenantUserRole(c.Request.Context(), userID, req.Role, workspaceID)
 	if err != nil {
 		c.JSON(tenantUserErrorStatus(err), gin.H{"error": err.Error()})
 		return
@@ -116,8 +116,8 @@ func (a *API) UpdateTenantUserRoleHandler(c *gin.Context) {
 // UpdateTenantUserStatusHandler enables or disables a collaborator inside the authenticated tenant.
 func (a *API) UpdateTenantUserStatusHandler(c *gin.Context) {
 	var req struct {
-		IsActive  bool   `json:"is_active"`
-		CompanyID string `json:"company_id"`
+		IsActive    bool   `json:"is_active"`
+		WorkspaceID string `json:"workspace_id"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -126,11 +126,11 @@ func (a *API) UpdateTenantUserStatusHandler(c *gin.Context) {
 	}
 
 	userID := c.Param("id")
-	companyID := req.CompanyID
-	if companyID == "" {
-		companyID = tenantCompanyID(c)
+	workspaceID := req.WorkspaceID
+	if workspaceID == "" {
+		workspaceID = tenantWorkspaceID(c)
 	}
-	resp, err := a.GRPCClient.SetTenantUserActive(c.Request.Context(), userID, companyID, req.IsActive)
+	resp, err := a.GRPCClient.SetTenantUserActive(c.Request.Context(), userID, workspaceID, req.IsActive)
 	if err != nil {
 		c.JSON(tenantUserErrorStatus(err), gin.H{"error": err.Error()})
 		return
@@ -151,7 +151,7 @@ func (a *API) UpdateTenantUserStatusHandler(c *gin.Context) {
 // DeactivateTenantUserHandler disables a collaborator inside the authenticated tenant.
 func (a *API) DeactivateTenantUserHandler(c *gin.Context) {
 	userID := c.Param("id")
-	resp, err := a.GRPCClient.DeactivateTenantUser(c.Request.Context(), userID, tenantCompanyID(c))
+	resp, err := a.GRPCClient.DeactivateTenantUser(c.Request.Context(), userID, tenantWorkspaceID(c))
 	if err != nil {
 		c.JSON(tenantUserErrorStatus(err), gin.H{"error": err.Error()})
 		return

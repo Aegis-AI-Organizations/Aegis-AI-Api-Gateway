@@ -26,8 +26,8 @@ func (a *API) CreateScanHandler(c *gin.Context) {
 		return
 	}
 
-	companyID, _ := c.Get(string(types.CompanyIDKey))
-	idStr := companyID.(string)
+	workspaceID, _ := c.Get(string(types.WorkspaceIDKey))
+	idStr := workspaceID.(string)
 
 	ipCount, apiCount, webappCount := scanBillingCounts(req)
 

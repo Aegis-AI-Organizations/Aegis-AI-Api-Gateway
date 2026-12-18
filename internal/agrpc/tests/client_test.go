@@ -250,12 +250,12 @@ func (m *MockBillingServiceClient) GetUsageStats(ctx context.Context, in *v1.Get
 	return args.Get(0).(*v1.GetUsageStatsResponse), args.Error(1)
 }
 
-type MockCompanyServiceClient struct {
-	v1.CompanyServiceClient
+type MockWorkspaceServiceClient struct {
+	v1.WorkspaceServiceClient
 	mock.Mock
 }
 
-func (m *MockCompanyServiceClient) CreateCompany(ctx context.Context, in *v1.CreateCompanyRequest, opts ...grpc.CallOption) (*v1.CreateCompanyResponse, error) {
+func (m *MockWorkspaceServiceClient) CreateCompany(ctx context.Context, in *v1.CreateCompanyRequest, opts ...grpc.CallOption) (*v1.CreateCompanyResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -263,7 +263,7 @@ func (m *MockCompanyServiceClient) CreateCompany(ctx context.Context, in *v1.Cre
 	return args.Get(0).(*v1.CreateCompanyResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) ListCompanies(ctx context.Context, in *v1.ListCompaniesRequest, opts ...grpc.CallOption) (*v1.ListCompaniesResponse, error) {
+func (m *MockWorkspaceServiceClient) ListCompanies(ctx context.Context, in *v1.ListCompaniesRequest, opts ...grpc.CallOption) (*v1.ListCompaniesResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -271,7 +271,7 @@ func (m *MockCompanyServiceClient) ListCompanies(ctx context.Context, in *v1.Lis
 	return args.Get(0).(*v1.ListCompaniesResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) OnboardCompany(ctx context.Context, in *v1.OnboardCompanyRequest, opts ...grpc.CallOption) (*v1.OnboardCompanyResponse, error) {
+func (m *MockWorkspaceServiceClient) OnboardCompany(ctx context.Context, in *v1.OnboardCompanyRequest, opts ...grpc.CallOption) (*v1.OnboardCompanyResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -279,7 +279,7 @@ func (m *MockCompanyServiceClient) OnboardCompany(ctx context.Context, in *v1.On
 	return args.Get(0).(*v1.OnboardCompanyResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) RotateAgentToken(ctx context.Context, in *v1.RotateAgentTokenRequest, opts ...grpc.CallOption) (*v1.RotateAgentTokenResponse, error) {
+func (m *MockWorkspaceServiceClient) RotateAgentToken(ctx context.Context, in *v1.RotateAgentTokenRequest, opts ...grpc.CallOption) (*v1.RotateAgentTokenResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -287,7 +287,7 @@ func (m *MockCompanyServiceClient) RotateAgentToken(ctx context.Context, in *v1.
 	return args.Get(0).(*v1.RotateAgentTokenResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) RevokeAgentToken(ctx context.Context, in *v1.RevokeAgentTokenRequest, opts ...grpc.CallOption) (*v1.RevokeAgentTokenResponse, error) {
+func (m *MockWorkspaceServiceClient) RevokeAgentToken(ctx context.Context, in *v1.RevokeAgentTokenRequest, opts ...grpc.CallOption) (*v1.RevokeAgentTokenResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -295,15 +295,15 @@ func (m *MockCompanyServiceClient) RevokeAgentToken(ctx context.Context, in *v1.
 	return args.Get(0).(*v1.RevokeAgentTokenResponse), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) WatchCompanyUpdates(ctx context.Context, in *v1.WatchCompanyUpdatesRequest, opts ...grpc.CallOption) (v1.CompanyService_WatchCompanyUpdatesClient, error) {
+func (m *MockWorkspaceServiceClient) WatchCompanyUpdates(ctx context.Context, in *v1.WatchCompanyUpdatesRequest, opts ...grpc.CallOption) (v1.WorkspaceService_WatchCompanyUpdatesClient, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(v1.CompanyService_WatchCompanyUpdatesClient), args.Error(1)
+	return args.Get(0).(v1.WorkspaceService_WatchCompanyUpdatesClient), args.Error(1)
 }
 
-func (m *MockCompanyServiceClient) ListAuditLogs(ctx context.Context, in *v1.ListAuditLogsRequest, opts ...grpc.CallOption) (*v1.ListAuditLogsResponse, error) {
+func (m *MockWorkspaceServiceClient) ListAuditLogs(ctx context.Context, in *v1.ListAuditLogsRequest, opts ...grpc.CallOption) (*v1.ListAuditLogsResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
@@ -524,9 +524,9 @@ func TestClient_UpdateMethods(t *testing.T) {
 }
 
 func TestClient_CompanyMethods(t *testing.T) {
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	client := &agrpc.Client{
-		CompanyService: mockCompany,
+		WorkspaceService: mockCompany,
 	}
 
 	ctx := context.Background()
@@ -546,14 +546,14 @@ func TestClient_CompanyMethods(t *testing.T) {
 	assert.Len(t, respL, 0)
 
 	// RotateAgentToken
-	mockCompany.On("RotateAgentToken", ctx, &v1.RotateAgentTokenRequest{CompanyId: "c1"}).
+	mockCompany.On("RotateAgentToken", ctx, &v1.RotateAgentTokenRequest{WorkspaceId: "c1"}).
 		Return(&v1.RotateAgentTokenResponse{AgentToken: "ag_rotated-token"}, nil)
 	respR, err := client.RotateAgentToken(ctx, "c1")
 	assert.NoError(t, err)
 	assert.Equal(t, "ag_rotated-token", respR.AgentToken)
 
 	// RevokeAgentToken
-	mockCompany.On("RevokeAgentToken", ctx, &v1.RevokeAgentTokenRequest{CompanyId: "c1"}).
+	mockCompany.On("RevokeAgentToken", ctx, &v1.RevokeAgentTokenRequest{WorkspaceId: "c1"}).
 		Return(&v1.RevokeAgentTokenResponse{Success: true}, nil)
 	respV, err := client.RevokeAgentToken(ctx, "c1")
 	assert.NoError(t, err)
@@ -595,9 +595,9 @@ func TestClient_TLSLoading_Error(t *testing.T) {
 	assert.Contains(t, err.Error(), "failed to load TLS credentials")
 }
 func TestClient_AdminMethods(t *testing.T) {
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	client := &agrpc.Client{
-		CompanyService: mockCompany,
+		WorkspaceService: mockCompany,
 	}
 
 	ctx := context.Background()
@@ -675,26 +675,26 @@ func TestClient_RemoveAvatar(t *testing.T) {
 }
 
 func TestClient_OnboardCompany(t *testing.T) {
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	client := &agrpc.Client{
-		CompanyService: mockCompany,
+		WorkspaceService: mockCompany,
 	}
 
 	mockCompany.On("OnboardCompany", mock.Anything, &v1.OnboardCompanyRequest{
 		CompanyName: "Co",
 		OwnerName:   "Owner",
 		OwnerEmail:  "e",
-	}).Return(&v1.OnboardCompanyResponse{CompanyId: "c1"}, nil)
+	}).Return(&v1.OnboardCompanyResponse{WorkspaceId: "c1"}, nil)
 
 	resp, err := client.OnboardCompany(context.Background(), "Co", "Owner", "e")
 	assert.NoError(t, err)
-	assert.Equal(t, "c1", resp.CompanyId)
+	assert.Equal(t, "c1", resp.WorkspaceId)
 }
 
 func TestClient_AdminMethods_Errors(t *testing.T) {
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	client := &agrpc.Client{
-		CompanyService: mockCompany,
+		WorkspaceService: mockCompany,
 	}
 	ctx := context.Background()
 
@@ -732,7 +732,7 @@ func TestClient_AdminMethods_Errors(t *testing.T) {
 	assert.Error(t, err)
 
 	// Nil service error cases
-	client.CompanyService = nil
+	client.WorkspaceService = nil
 	_, err = client.SearchCompanies(ctx, "q")
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "not initialized")
@@ -796,21 +796,21 @@ func TestClient_BillingMethods(t *testing.T) {
 	ctx := context.Background()
 
 	// GetBalance
-	mockBilling.On("GetBalance", mock.Anything, &v1.GetBalanceRequest{CompanyId: "c1"}).
+	mockBilling.On("GetBalance", mock.Anything, &v1.GetBalanceRequest{WorkspaceId: "c1"}).
 		Return(&v1.GetBalanceResponse{Balance: 100}, nil)
 	balance, err := client.GetBalance(ctx, "c1")
 	assert.NoError(t, err)
 	assert.Equal(t, int64(100), balance.Balance)
 
 	// GetLedger
-	mockBilling.On("GetLedger", mock.Anything, &v1.GetLedgerRequest{CompanyId: "c1", Limit: 10, Offset: 0}).
+	mockBilling.On("GetLedger", mock.Anything, &v1.GetLedgerRequest{WorkspaceId: "c1", Limit: 10, Offset: 0}).
 		Return(&v1.GetLedgerResponse{Entries: []*v1.LedgerEntry{}}, nil)
 	ledger, err := client.GetLedger(ctx, "c1", 10, 0)
 	assert.NoError(t, err)
 	assert.Len(t, ledger.Entries, 0)
 
 	// GetUsageStats
-	mockBilling.On("GetUsageStats", mock.Anything, &v1.GetUsageStatsRequest{CompanyId: "c1", Days: 30}).
+	mockBilling.On("GetUsageStats", mock.Anything, &v1.GetUsageStatsRequest{WorkspaceId: "c1", Days: 30}).
 		Return(&v1.GetUsageStatsResponse{Days: []*v1.UsageDay{}}, nil)
 	stats, err := client.GetUsageStats(ctx, "c1", 30)
 	assert.NoError(t, err)
@@ -832,7 +832,7 @@ func TestWithMetadata(t *testing.T) {
 
 	// Test full context
 	ctx = context.WithValue(ctx, types.UserIDKey, "u1")
-	ctx = context.WithValue(ctx, types.CompanyIDKey, "c1")
+	ctx = context.WithValue(ctx, types.WorkspaceIDKey, "c1")
 	ctx = context.WithValue(ctx, types.RoleKey, "admin")
 	ctx = context.WithValue(ctx, types.TokenKey, "secret_token")
 
@@ -842,7 +842,7 @@ func TestWithMetadata(t *testing.T) {
 	md, ok := metadata.FromOutgoingContext(newCtx)
 	assert.True(t, ok)
 	assert.Equal(t, []string{"u1"}, md.Get("user-id"))
-	assert.Equal(t, []string{"c1"}, md.Get("company-id"))
+	assert.Equal(t, []string{"c1"}, md.Get("workspace-id"))
 	assert.Equal(t, []string{"admin"}, md.Get("role"))
 	assert.Equal(t, []string{"Bearer secret_token"}, md.Get("authorization"))
 }
@@ -909,14 +909,14 @@ func TestClient_AgentMethods(t *testing.T) {
 	assert.Equal(t, "http://minio/f1", respG.Url)
 
 	// ListAgents
-	mockAgent.On("ListAgents", mock.Anything, &v1.ListAgentsRequest{CompanyId: "c1"}).
+	mockAgent.On("ListAgents", mock.Anything, &v1.ListAgentsRequest{WorkspaceId: "c1"}).
 		Return(&v1.ListAgentsResponse{Agents: []*v1.AgentRecord{{Id: "a1"}}}, nil)
 	respL, err := client.ListAgents(ctx, "c1")
 	assert.NoError(t, err)
 	assert.Len(t, respL.Agents, 1)
 
 	// GetAgentStatusSummary
-	mockAgent.On("GetAgentStatusSummary", mock.Anything, &v1.GetAgentStatusSummaryRequest{CompanyId: "c1"}).
+	mockAgent.On("GetAgentStatusSummary", mock.Anything, &v1.GetAgentStatusSummaryRequest{WorkspaceId: "c1"}).
 		Return(&v1.GetAgentStatusSummaryResponse{TotalAgents: 1, ActiveAgents: 1}, nil)
 	respS, err := client.GetAgentStatusSummary(ctx, "c1")
 	assert.NoError(t, err)
@@ -936,8 +936,8 @@ func (m *MockInternalAuthServiceClient) VerifyToken(ctx context.Context, in *v1.
 }
 
 func TestClient_SearchMethods(t *testing.T) {
-	mockCompany := new(MockCompanyServiceClient)
-	client := &agrpc.Client{CompanyService: mockCompany}
+	mockCompany := new(MockWorkspaceServiceClient)
+	client := &agrpc.Client{WorkspaceService: mockCompany}
 	ctx := context.Background()
 
 	mockCompany.On("ListCompanies", mock.Anything, mock.Anything).Return(&v1.ListCompaniesResponse{}, nil)

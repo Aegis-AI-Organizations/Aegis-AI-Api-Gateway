@@ -28,7 +28,7 @@ func TestLicense_ToDTO(t *testing.T) {
 
 func TestCompany_ToDTO(t *testing.T) {
 	now := time.Now()
-	s := &schemas.Company{
+	s := &schemas.Workspace{
 		ID:        "test-id",
 		Name:      "test-name",
 		LogoURL:   "test-url",
@@ -49,10 +49,10 @@ func TestCompany_ToDTO(t *testing.T) {
 
 func TestUser_ToDTO(t *testing.T) {
 	now := time.Now()
-	companyID := "test-company"
+	workspaceID := "test-company"
 	s := &schemas.User{
 		ID:           "test-id",
-		CompanyID:    &companyID,
+		WorkspaceID:    &workspaceID,
 		Email:        "test@example.com",
 		PasswordHash: "hashed",
 		Role:         types.RoleViewer,
@@ -63,7 +63,7 @@ func TestUser_ToDTO(t *testing.T) {
 	dto, err := s.ToDTO()
 	assert.NoError(t, err)
 	assert.Equal(t, s.ID, dto.ID)
-	assert.Equal(t, s.CompanyID, dto.CompanyID)
+	assert.Equal(t, s.WorkspaceID, dto.WorkspaceID)
 	assert.Equal(t, s.Email, dto.Email)
 	assert.Equal(t, string(s.Role), string(dto.Role))
 	assert.Equal(t, s.IsActive, dto.IsActive)

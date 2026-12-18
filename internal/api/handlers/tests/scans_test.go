@@ -130,7 +130,7 @@ func TestCreateScanHandler(t *testing.T) {
 	body, _ := json.Marshal(payload)
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company") // Inject identity
+	c.Set("workspace_id", "test-company") // Inject identity
 	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
 
 	// Mock Billing Pre-flight (Sufficient balance)
@@ -166,11 +166,11 @@ func TestCreateScanHandler_TopologySelection(t *testing.T) {
 	body, _ := json.Marshal(payload)
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
 
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.MatchedBy(func(req *v1.PreFlightCheckRequest) bool {
-		return req.CompanyId == "test-company" &&
+		return req.WorkspaceId == "test-company" &&
 			req.TargetConfig != nil &&
 			req.TargetConfig.IpCount == 0 &&
 			req.TargetConfig.ApiCount == 0 &&
@@ -202,7 +202,7 @@ func TestCreateScanHandler_GRPCFailure(t *testing.T) {
 	body, _ := json.Marshal(payload)
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
 
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
@@ -465,7 +465,7 @@ func TestCreateScanHandlerDoesNotCallAdjustTokens(t *testing.T) {
 	body, _ := json.Marshal(map[string]string{"target_image": "nginx:latest"})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
 
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
@@ -488,7 +488,7 @@ func TestCreateScanHandlerReturns402WhenPreFlightCheckFails(t *testing.T) {
 	body, _ := json.Marshal(map[string]string{"target_image": "nginx:latest"})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
 
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
@@ -517,7 +517,7 @@ func TestCreateScanHandlerForwardsRegistryCredentials(t *testing.T) {
 	})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
+	c.Set("workspace_id", "test-company")
 	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
 
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).

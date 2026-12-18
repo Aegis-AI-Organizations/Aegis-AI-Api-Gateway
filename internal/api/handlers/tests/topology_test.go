@@ -65,7 +65,7 @@ func TestGetTopologyHandler(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "company-123")
+	c.Set("workspace_id", "company-123")
 	c.Request, _ = http.NewRequest("GET", "/api/topology", nil)
 
 	api.GetTopologyHandler(c)
@@ -92,9 +92,9 @@ func TestGetTopologyHandler_AllowsAdminCompanyOverride(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set(string(types.CompanyIDKey), "company-123")
+	c.Set(string(types.WorkspaceIDKey), "company-123")
 	c.Set(string(types.RoleKey), string(types.RoleAdmin))
-	c.Request, _ = http.NewRequest("GET", "/api/topology?company_id=company-456", nil)
+	c.Request, _ = http.NewRequest("GET", "/api/topology?workspace_id=company-456", nil)
 
 	api.GetTopologyHandler(c)
 
@@ -120,9 +120,9 @@ func TestGetTopologyHandler_AllowsAdminGlobalScope(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set(string(types.CompanyIDKey), "company-123")
+	c.Set(string(types.WorkspaceIDKey), "company-123")
 	c.Set(string(types.RoleKey), string(types.RoleAdmin))
-	c.Request, _ = http.NewRequest("GET", "/api/topology?company_id=all", nil)
+	c.Request, _ = http.NewRequest("GET", "/api/topology?workspace_id=all", nil)
 
 	api.GetTopologyHandler(c)
 
@@ -141,7 +141,7 @@ func TestGetTopologyDebugHandler(t *testing.T) {
 	}
 
 	expected := handlers.TopologyDebugResponse{
-		CompanyID: "company-123",
+		WorkspaceID: "company-123",
 		Summary: handlers.TopologyDebugSummary{
 			Hosts:      1,
 			Containers: 1,
@@ -166,13 +166,13 @@ func TestGetTopologyDebugHandler(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set(string(types.CompanyIDKey), "company-123")
+	c.Set(string(types.WorkspaceIDKey), "company-123")
 	c.Request, _ = http.NewRequest("GET", "/api/admin/topology/latest", nil)
 
 	api.GetTopologyDebugHandler(c)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	assert.Contains(t, w.Body.String(), `"company_id":"company-123"`)
+	assert.Contains(t, w.Body.String(), `"workspace_id":"company-123"`)
 	assert.Contains(t, w.Body.String(), `"agents":["agent-1"]`)
 	assert.Contains(t, w.Body.String(), `"type":"DEPENDS_ON"`)
 	mockTopology.AssertExpectations(t)
@@ -316,7 +316,7 @@ func TestNeo4jTopologyService_RendersTopologyDebug(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.Equal(t, 6, callCount)
-	assert.Equal(t, "company-123", resp.CompanyID)
+	assert.Equal(t, "company-123", resp.WorkspaceID)
 	assert.Equal(t, []string{"agent-1", "agent-2"}, resp.Agents)
 	assert.Equal(t, handlers.TopologyDebugSummary{
 		Hosts:      1,
@@ -349,7 +349,7 @@ func TestNeo4jTopologyService_AllScopeOmitsCompanyFilter(t *testing.T) {
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			callCount++
 			body, _ := io.ReadAll(req.Body)
-			assert.NotContains(t, string(body), "company_id")
+			assert.NotContains(t, string(body), "workspace_id")
 
 			return &http.Response{
 				StatusCode: http.StatusOK,

@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InternalAuthService_VerifyToken_FullMethodName = "/aegis.v2.InternalAuthService/VerifyToken"
+	InternalAuthService_VerifyToken_FullMethodName              = "/aegis.v2.InternalAuthService/VerifyToken"
+	InternalAuthService_RedeemRegistryCredential_FullMethodName = "/aegis.v2.InternalAuthService/RedeemRegistryCredential"
 )
 
 // InternalAuthServiceClient is the client API for InternalAuthService service.
@@ -30,6 +31,7 @@ const (
 type InternalAuthServiceClient interface {
 	// VerifyToken validates a raw JWT token and returns the associated tenant information.
 	VerifyToken(ctx context.Context, in *VerifyTokenRequest, opts ...grpc.CallOption) (*VerifyTokenResponse, error)
+	RedeemRegistryCredential(ctx context.Context, in *RedeemRegistryCredentialRequest, opts ...grpc.CallOption) (*RedeemRegistryCredentialResponse, error)
 }
 
 type internalAuthServiceClient struct {
@@ -50,6 +52,16 @@ func (c *internalAuthServiceClient) VerifyToken(ctx context.Context, in *VerifyT
 	return out, nil
 }
 
+func (c *internalAuthServiceClient) RedeemRegistryCredential(ctx context.Context, in *RedeemRegistryCredentialRequest, opts ...grpc.CallOption) (*RedeemRegistryCredentialResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RedeemRegistryCredentialResponse)
+	err := c.cc.Invoke(ctx, InternalAuthService_RedeemRegistryCredential_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InternalAuthServiceServer is the server API for InternalAuthService service.
 // All implementations must embed UnimplementedInternalAuthServiceServer
 // for forward compatibility.
@@ -58,6 +70,7 @@ func (c *internalAuthServiceClient) VerifyToken(ctx context.Context, in *VerifyT
 type InternalAuthServiceServer interface {
 	// VerifyToken validates a raw JWT token and returns the associated tenant information.
 	VerifyToken(context.Context, *VerifyTokenRequest) (*VerifyTokenResponse, error)
+	RedeemRegistryCredential(context.Context, *RedeemRegistryCredentialRequest) (*RedeemRegistryCredentialResponse, error)
 	mustEmbedUnimplementedInternalAuthServiceServer()
 }
 
@@ -70,6 +83,9 @@ type UnimplementedInternalAuthServiceServer struct{}
 
 func (UnimplementedInternalAuthServiceServer) VerifyToken(context.Context, *VerifyTokenRequest) (*VerifyTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VerifyToken not implemented")
+}
+func (UnimplementedInternalAuthServiceServer) RedeemRegistryCredential(context.Context, *RedeemRegistryCredentialRequest) (*RedeemRegistryCredentialResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RedeemRegistryCredential not implemented")
 }
 func (UnimplementedInternalAuthServiceServer) mustEmbedUnimplementedInternalAuthServiceServer() {}
 func (UnimplementedInternalAuthServiceServer) testEmbeddedByValue()                             {}
@@ -110,6 +126,24 @@ func _InternalAuthService_VerifyToken_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InternalAuthService_RedeemRegistryCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RedeemRegistryCredentialRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InternalAuthServiceServer).RedeemRegistryCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InternalAuthService_RedeemRegistryCredential_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InternalAuthServiceServer).RedeemRegistryCredential(ctx, req.(*RedeemRegistryCredentialRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InternalAuthService_ServiceDesc is the grpc.ServiceDesc for InternalAuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -120,6 +154,10 @@ var InternalAuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VerifyToken",
 			Handler:    _InternalAuthService_VerifyToken_Handler,
+		},
+		{
+			MethodName: "RedeemRegistryCredential",
+			Handler:    _InternalAuthService_RedeemRegistryCredential_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

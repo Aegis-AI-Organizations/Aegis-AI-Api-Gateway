@@ -32,7 +32,7 @@ func TestGetUploadURLHandler_Success(t *testing.T) {
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
 	c.Request, _ = http.NewRequest("GET", "/storage/upload-url?prefix=test", nil)
-	c.Set("company_id", "c1")
+	c.Set("workspace_id", "c1")
 
 	handler.GetUploadURLHandler(c)
 

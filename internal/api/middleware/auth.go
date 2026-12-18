@@ -59,23 +59,23 @@ func AuthMiddleware() gin.HandlerFunc {
 		}
 
 		userID, ok1 := claims["sub"].(string)
-		companyID, ok2 := claims["company_id"].(string)
+		workspaceID, ok2 := claims["workspace_id"].(string)
 		role, ok3 := claims["role"].(string)
 
-		if !ok1 || !ok2 || !ok3 || userID == "" || companyID == "" || role == "" {
+		if !ok1 || !ok2 || !ok3 || userID == "" || workspaceID == "" || role == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Token missing required identity claims"})
 			c.Abort()
 			return
 		}
 
 		c.Set(string(types.UserIDKey), userID)
-		c.Set(string(types.CompanyIDKey), companyID)
+		c.Set(string(types.WorkspaceIDKey), workspaceID)
 		c.Set(string(types.RoleKey), role)
 		c.Set(string(types.TokenKey), tokenString)
 
 		ctx := c.Request.Context()
 		ctx = context.WithValue(ctx, types.UserIDKey, userID)
-		ctx = context.WithValue(ctx, types.CompanyIDKey, companyID)
+		ctx = context.WithValue(ctx, types.WorkspaceIDKey, workspaceID)
 		ctx = context.WithValue(ctx, types.RoleKey, role)
 		ctx = context.WithValue(ctx, types.TokenKey, tokenString)
 		c.Request = c.Request.WithContext(ctx)

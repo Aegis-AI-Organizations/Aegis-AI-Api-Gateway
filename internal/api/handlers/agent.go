@@ -11,12 +11,12 @@ import (
 )
 
 type agentRecordResponse struct {
-	ID        string     `json:"id"`
-	CompanyID string     `json:"company_id"`
-	Name      string     `json:"name"`
-	Status    string     `json:"status"`
-	LastSeen  *time.Time `json:"last_seen"`
-	CreatedAt *time.Time `json:"created_at"`
+	ID          string     `json:"id"`
+	WorkspaceID string     `json:"workspace_id"`
+	Name        string     `json:"name"`
+	Status      string     `json:"status"`
+	LastSeen    *time.Time `json:"last_seen"`
+	CreatedAt   *time.Time `json:"created_at"`
 }
 
 type agentStatusSummaryResponse struct {
@@ -36,12 +36,12 @@ func timestampToTime(ts *timestamppb.Timestamp) *time.Time {
 
 func agentRecordToResponse(agent *v1.AgentRecord) agentRecordResponse {
 	return agentRecordResponse{
-		ID:        agent.GetId(),
-		CompanyID: agent.GetCompanyId(),
-		Name:      agent.GetName(),
-		Status:    agent.GetStatus(),
-		LastSeen:  timestampToTime(agent.GetLastSeen()),
-		CreatedAt: timestampToTime(agent.GetCreatedAt()),
+		ID:          agent.GetId(),
+		WorkspaceID: agent.GetWorkspaceId(),
+		Name:        agent.GetName(),
+		Status:      agent.GetStatus(),
+		LastSeen:    timestampToTime(agent.GetLastSeen()),
+		CreatedAt:   timestampToTime(agent.GetCreatedAt()),
 	}
 }
 
@@ -117,9 +117,9 @@ func (a *API) GetUploadLinkHandler(c *gin.Context) {
 
 // ListAgentsHandler returns agents visible from the authenticated company scope.
 func (a *API) ListAgentsHandler(c *gin.Context) {
-	companyID := c.Query("company_id")
+	workspaceID := c.Query("workspace_id")
 
-	resp, err := a.GRPCClient.ListAgents(c.Request.Context(), companyID)
+	resp, err := a.GRPCClient.ListAgents(c.Request.Context(), workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list agents"})
 		return
@@ -135,9 +135,9 @@ func (a *API) ListAgentsHandler(c *gin.Context) {
 
 // GetAgentStatusSummaryHandler returns aggregated agent health for the authenticated company scope.
 func (a *API) GetAgentStatusSummaryHandler(c *gin.Context) {
-	companyID := c.Query("company_id")
+	workspaceID := c.Query("workspace_id")
 
-	resp, err := a.GRPCClient.GetAgentStatusSummary(c.Request.Context(), companyID)
+	resp, err := a.GRPCClient.GetAgentStatusSummary(c.Request.Context(), workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get agent status summary"})
 		return

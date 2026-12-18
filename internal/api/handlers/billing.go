@@ -10,13 +10,13 @@ import (
 
 // GetBalanceHandler handles GET /billing/balance or /admin/companies/:id/billing/balance
 func (a *API) GetBalanceHandler(c *gin.Context) {
-	companyID := c.Param("id")
-	if companyID == "" {
-		val, _ := c.Get(string(types.CompanyIDKey))
-		companyID = val.(string)
+	workspaceID := c.Param("id")
+	if workspaceID == "" {
+		val, _ := c.Get(string(types.WorkspaceIDKey))
+		workspaceID = val.(string)
 	}
 
-	resp, err := a.GRPCClient.GetBalance(c.Request.Context(), companyID)
+	resp, err := a.GRPCClient.GetBalance(c.Request.Context(), workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -27,10 +27,10 @@ func (a *API) GetBalanceHandler(c *gin.Context) {
 
 // GetLedgerHandler handles GET /billing/ledger or /admin/companies/:id/billing/ledger
 func (a *API) GetLedgerHandler(c *gin.Context) {
-	companyID := c.Param("id")
-	if companyID == "" {
-		val, _ := c.Get(string(types.CompanyIDKey))
-		companyID = val.(string)
+	workspaceID := c.Param("id")
+	if workspaceID == "" {
+		val, _ := c.Get(string(types.WorkspaceIDKey))
+		workspaceID = val.(string)
 	}
 
 	limitStr := c.DefaultQuery("limit", "50")
@@ -39,7 +39,7 @@ func (a *API) GetLedgerHandler(c *gin.Context) {
 	limit, _ := strconv.ParseInt(limitStr, 10, 32)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 32)
 
-	resp, err := a.GRPCClient.GetLedger(c.Request.Context(), companyID, int32(limit), int32(offset))
+	resp, err := a.GRPCClient.GetLedger(c.Request.Context(), workspaceID, int32(limit), int32(offset))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -50,7 +50,7 @@ func (a *API) GetLedgerHandler(c *gin.Context) {
 
 // AdjustTokensHandler handles POST /admin/companies/:id/tokens/adjust
 func (a *API) AdjustTokensHandler(c *gin.Context) {
-	companyID := c.Param("id")
+	workspaceID := c.Param("id")
 
 	var req struct {
 		Amount int64  `json:"amount" binding:"required"`
@@ -62,7 +62,7 @@ func (a *API) AdjustTokensHandler(c *gin.Context) {
 		return
 	}
 
-	resp, err := a.GRPCClient.AdjustTokens(c.Request.Context(), companyID, req.Amount, req.Reason)
+	resp, err := a.GRPCClient.AdjustTokens(c.Request.Context(), workspaceID, req.Amount, req.Reason)
 	if err != nil {
 		// Brain returns FAILED_PRECONDITION for insufficient funds
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -74,16 +74,16 @@ func (a *API) AdjustTokensHandler(c *gin.Context) {
 
 // GetUsageStatsHandler handles GET /billing/stats or /admin/companies/:id/billing/stats
 func (a *API) GetUsageStatsHandler(c *gin.Context) {
-	companyID := c.Param("id")
-	if companyID == "" {
-		val, _ := c.Get(string(types.CompanyIDKey))
-		companyID = val.(string)
+	workspaceID := c.Param("id")
+	if workspaceID == "" {
+		val, _ := c.Get(string(types.WorkspaceIDKey))
+		workspaceID = val.(string)
 	}
 
 	daysStr := c.DefaultQuery("days", "30")
 	days, _ := strconv.ParseInt(daysStr, 10, 32)
 
-	resp, err := a.GRPCClient.GetUsageStats(c.Request.Context(), companyID, int32(days))
+	resp, err := a.GRPCClient.GetUsageStats(c.Request.Context(), workspaceID, int32(days))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

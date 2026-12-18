@@ -6,6 +6,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/types"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
@@ -39,19 +40,19 @@ func (h *MinioHandler) GetUploadURLHandler(c *gin.Context) {
 		prefix = strings.TrimPrefix(prefix, "/")
 	}
 
-	companyID, _ := c.Get("company_id")
+	workspaceID, _ := c.Get(string(types.WorkspaceIDKey))
 
 	if prefix != "" && prefix != "." {
-		// Scoping to company_id if available for tenant isolation
-		if companyID != nil {
-			objectName = companyID.(string) + "/" + prefix + "/" + objectName
+		// Scoping to workspace_id if available for tenant isolation
+		if workspaceID != nil {
+			objectName = workspaceID.(string) + "/" + prefix + "/" + objectName
 		} else {
 			objectName = prefix + "/" + objectName
 		}
 	} else {
 		// Default scoping if no prefix provided or if prefix was entirely malicious (e.g., "../")
-		if companyID != nil {
-			objectName = companyID.(string) + "/uploads/" + objectName
+		if workspaceID != nil {
+			objectName = workspaceID.(string) + "/uploads/" + objectName
 		}
 	}
 

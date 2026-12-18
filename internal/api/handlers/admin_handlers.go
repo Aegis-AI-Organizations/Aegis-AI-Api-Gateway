@@ -12,12 +12,12 @@ import (
 func (a *API) ListAuditLogsHandler(c *gin.Context) {
 	limitStr := c.DefaultQuery("limit", "50")
 	offsetStr := c.DefaultQuery("offset", "0")
-	companyID := c.Query("company_id")
+	workspaceID := c.Query("workspace_id")
 
 	limit, _ := strconv.Atoi(limitStr)
 	offset, _ := strconv.Atoi(offsetStr)
 
-	resp, err := a.GRPCClient.ListAuditLogs(c.Request.Context(), int32(limit), int32(offset), companyID)
+	resp, err := a.GRPCClient.ListAuditLogs(c.Request.Context(), int32(limit), int32(offset), workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve audit logs"})
 		return
@@ -35,13 +35,13 @@ type CompanySearchResult struct {
 }
 
 type UserSearchResult struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Email     string `json:"email"`
-	Role      string `json:"role"`
-	CompanyID string `json:"company_id"`
-	AvatarURL string `json:"avatar_url"`
-	IsActive  bool   `json:"is_active"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Email       string `json:"email"`
+	Role        string `json:"role"`
+	WorkspaceID string `json:"workspace_id"`
+	AvatarURL   string `json:"avatar_url"`
+	IsActive    bool   `json:"is_active"`
 }
 
 func userSummaryIsActive(user *v1.CompanySummary) bool {
@@ -75,9 +75,9 @@ func (a *API) SearchCompaniesHandler(c *gin.Context) {
 // SearchUsersHandler searches for users by name, email, or ID via Brain gRPC.
 func (a *API) SearchUsersHandler(c *gin.Context) {
 	query := c.Query("search")
-	companyID := c.Query("company_id")
+	workspaceID := c.Query("workspace_id")
 
-	users, err := a.GRPCClient.SearchUsers(c.Request.Context(), query, companyID)
+	users, err := a.GRPCClient.SearchUsers(c.Request.Context(), query, workspaceID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to search users via Brain"})
 		return
@@ -86,13 +86,13 @@ func (a *API) SearchUsersHandler(c *gin.Context) {
 	results := make([]UserSearchResult, 0, len(users))
 	for _, u := range users {
 		results = append(results, UserSearchResult{
-			ID:        u.Id,
-			Name:      u.Name,
-			Email:     u.OwnerEmail,      // mapped from response
-			Role:      u.DeploymentToken, // mapped from response
-			CompanyID: u.OwnerId,         // mapped from response
-			AvatarURL: u.AvatarUrl,
-			IsActive:  userSummaryIsActive(u),
+			ID:          u.Id,
+			Name:        u.Name,
+			Email:       u.OwnerEmail,      // mapped from response
+			Role:        u.DeploymentToken, // mapped from response
+			WorkspaceID: u.OwnerId,         // mapped from response
+			AvatarURL:   u.AvatarUrl,
+			IsActive:    userSummaryIsActive(u),
 		})
 	}
 

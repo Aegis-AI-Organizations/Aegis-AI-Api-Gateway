@@ -19,29 +19,29 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CompanyService_ListWorkspaces_FullMethodName            = "/aegis.v2.CompanyService/ListWorkspaces"
-	CompanyService_CreateWorkspace_FullMethodName           = "/aegis.v2.CompanyService/CreateWorkspace"
-	CompanyService_SetWorkspaceVisibility_FullMethodName    = "/aegis.v2.CompanyService/SetWorkspaceVisibility"
-	CompanyService_InviteWorkspaceMember_FullMethodName     = "/aegis.v2.CompanyService/InviteWorkspaceMember"
-	CompanyService_AcceptWorkspaceInvitation_FullMethodName = "/aegis.v2.CompanyService/AcceptWorkspaceInvitation"
-	CompanyService_ListWorkspaceMembers_FullMethodName      = "/aegis.v2.CompanyService/ListWorkspaceMembers"
-	CompanyService_UpdateWorkspaceMember_FullMethodName     = "/aegis.v2.CompanyService/UpdateWorkspaceMember"
-	CompanyService_RemoveWorkspaceMember_FullMethodName     = "/aegis.v2.CompanyService/RemoveWorkspaceMember"
-	CompanyService_CreateCompany_FullMethodName             = "/aegis.v2.CompanyService/CreateCompany"
-	CompanyService_ListCompanies_FullMethodName             = "/aegis.v2.CompanyService/ListCompanies"
-	CompanyService_OnboardCompany_FullMethodName            = "/aegis.v2.CompanyService/OnboardCompany"
-	CompanyService_RotateAgentToken_FullMethodName          = "/aegis.v2.CompanyService/RotateAgentToken"
-	CompanyService_RevokeAgentToken_FullMethodName          = "/aegis.v2.CompanyService/RevokeAgentToken"
-	CompanyService_WatchCompanyUpdates_FullMethodName       = "/aegis.v2.CompanyService/WatchCompanyUpdates"
-	CompanyService_ListAuditLogs_FullMethodName             = "/aegis.v2.CompanyService/ListAuditLogs"
+	WorkspaceService_ListWorkspaces_FullMethodName            = "/aegis.v2.WorkspaceService/ListWorkspaces"
+	WorkspaceService_CreateWorkspace_FullMethodName           = "/aegis.v2.WorkspaceService/CreateWorkspace"
+	WorkspaceService_SetWorkspaceVisibility_FullMethodName    = "/aegis.v2.WorkspaceService/SetWorkspaceVisibility"
+	WorkspaceService_InviteWorkspaceMember_FullMethodName     = "/aegis.v2.WorkspaceService/InviteWorkspaceMember"
+	WorkspaceService_AcceptWorkspaceInvitation_FullMethodName = "/aegis.v2.WorkspaceService/AcceptWorkspaceInvitation"
+	WorkspaceService_ListWorkspaceMembers_FullMethodName      = "/aegis.v2.WorkspaceService/ListWorkspaceMembers"
+	WorkspaceService_UpdateWorkspaceMember_FullMethodName     = "/aegis.v2.WorkspaceService/UpdateWorkspaceMember"
+	WorkspaceService_RemoveWorkspaceMember_FullMethodName     = "/aegis.v2.WorkspaceService/RemoveWorkspaceMember"
+	WorkspaceService_CreateCompany_FullMethodName             = "/aegis.v2.WorkspaceService/CreateCompany"
+	WorkspaceService_ListCompanies_FullMethodName             = "/aegis.v2.WorkspaceService/ListCompanies"
+	WorkspaceService_OnboardCompany_FullMethodName            = "/aegis.v2.WorkspaceService/OnboardCompany"
+	WorkspaceService_RotateAgentToken_FullMethodName          = "/aegis.v2.WorkspaceService/RotateAgentToken"
+	WorkspaceService_RevokeAgentToken_FullMethodName          = "/aegis.v2.WorkspaceService/RevokeAgentToken"
+	WorkspaceService_WatchCompanyUpdates_FullMethodName       = "/aegis.v2.WorkspaceService/WatchCompanyUpdates"
+	WorkspaceService_ListAuditLogs_FullMethodName             = "/aegis.v2.WorkspaceService/ListAuditLogs"
 )
 
-// CompanyServiceClient is the client API for CompanyService service.
+// WorkspaceServiceClient is the client API for WorkspaceService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // CompanyService handles registration and administrative management of companies.
-type CompanyServiceClient interface {
+type WorkspaceServiceClient interface {
 	// ListWorkspaces lists only the authenticated user's memberships.
 	ListWorkspaces(ctx context.Context, in *ListWorkspacesRequest, opts ...grpc.CallOption) (*ListWorkspacesResponse, error)
 	CreateWorkspace(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*CreateWorkspaceResponse, error)
@@ -70,147 +70,147 @@ type CompanyServiceClient interface {
 	ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error)
 }
 
-type companyServiceClient struct {
+type workspaceServiceClient struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewCompanyServiceClient(cc grpc.ClientConnInterface) CompanyServiceClient {
-	return &companyServiceClient{cc}
+func NewWorkspaceServiceClient(cc grpc.ClientConnInterface) WorkspaceServiceClient {
+	return &workspaceServiceClient{cc}
 }
 
-func (c *companyServiceClient) ListWorkspaces(ctx context.Context, in *ListWorkspacesRequest, opts ...grpc.CallOption) (*ListWorkspacesResponse, error) {
+func (c *workspaceServiceClient) ListWorkspaces(ctx context.Context, in *ListWorkspacesRequest, opts ...grpc.CallOption) (*ListWorkspacesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListWorkspacesResponse)
-	err := c.cc.Invoke(ctx, CompanyService_ListWorkspaces_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_ListWorkspaces_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) CreateWorkspace(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*CreateWorkspaceResponse, error) {
+func (c *workspaceServiceClient) CreateWorkspace(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*CreateWorkspaceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateWorkspaceResponse)
-	err := c.cc.Invoke(ctx, CompanyService_CreateWorkspace_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_CreateWorkspace_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) SetWorkspaceVisibility(ctx context.Context, in *SetWorkspaceVisibilityRequest, opts ...grpc.CallOption) (*SetWorkspaceVisibilityResponse, error) {
+func (c *workspaceServiceClient) SetWorkspaceVisibility(ctx context.Context, in *SetWorkspaceVisibilityRequest, opts ...grpc.CallOption) (*SetWorkspaceVisibilityResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetWorkspaceVisibilityResponse)
-	err := c.cc.Invoke(ctx, CompanyService_SetWorkspaceVisibility_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_SetWorkspaceVisibility_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) InviteWorkspaceMember(ctx context.Context, in *InviteWorkspaceMemberRequest, opts ...grpc.CallOption) (*InviteWorkspaceMemberResponse, error) {
+func (c *workspaceServiceClient) InviteWorkspaceMember(ctx context.Context, in *InviteWorkspaceMemberRequest, opts ...grpc.CallOption) (*InviteWorkspaceMemberResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InviteWorkspaceMemberResponse)
-	err := c.cc.Invoke(ctx, CompanyService_InviteWorkspaceMember_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_InviteWorkspaceMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) AcceptWorkspaceInvitation(ctx context.Context, in *AcceptWorkspaceInvitationRequest, opts ...grpc.CallOption) (*AcceptWorkspaceInvitationResponse, error) {
+func (c *workspaceServiceClient) AcceptWorkspaceInvitation(ctx context.Context, in *AcceptWorkspaceInvitationRequest, opts ...grpc.CallOption) (*AcceptWorkspaceInvitationResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AcceptWorkspaceInvitationResponse)
-	err := c.cc.Invoke(ctx, CompanyService_AcceptWorkspaceInvitation_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_AcceptWorkspaceInvitation_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) ListWorkspaceMembers(ctx context.Context, in *ListWorkspaceMembersRequest, opts ...grpc.CallOption) (*ListWorkspaceMembersResponse, error) {
+func (c *workspaceServiceClient) ListWorkspaceMembers(ctx context.Context, in *ListWorkspaceMembersRequest, opts ...grpc.CallOption) (*ListWorkspaceMembersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListWorkspaceMembersResponse)
-	err := c.cc.Invoke(ctx, CompanyService_ListWorkspaceMembers_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_ListWorkspaceMembers_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) UpdateWorkspaceMember(ctx context.Context, in *UpdateWorkspaceMemberRequest, opts ...grpc.CallOption) (*UpdateWorkspaceMemberResponse, error) {
+func (c *workspaceServiceClient) UpdateWorkspaceMember(ctx context.Context, in *UpdateWorkspaceMemberRequest, opts ...grpc.CallOption) (*UpdateWorkspaceMemberResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateWorkspaceMemberResponse)
-	err := c.cc.Invoke(ctx, CompanyService_UpdateWorkspaceMember_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_UpdateWorkspaceMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) RemoveWorkspaceMember(ctx context.Context, in *RemoveWorkspaceMemberRequest, opts ...grpc.CallOption) (*RemoveWorkspaceMemberResponse, error) {
+func (c *workspaceServiceClient) RemoveWorkspaceMember(ctx context.Context, in *RemoveWorkspaceMemberRequest, opts ...grpc.CallOption) (*RemoveWorkspaceMemberResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RemoveWorkspaceMemberResponse)
-	err := c.cc.Invoke(ctx, CompanyService_RemoveWorkspaceMember_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_RemoveWorkspaceMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) CreateCompany(ctx context.Context, in *CreateCompanyRequest, opts ...grpc.CallOption) (*CreateCompanyResponse, error) {
+func (c *workspaceServiceClient) CreateCompany(ctx context.Context, in *CreateCompanyRequest, opts ...grpc.CallOption) (*CreateCompanyResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateCompanyResponse)
-	err := c.cc.Invoke(ctx, CompanyService_CreateCompany_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_CreateCompany_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) ListCompanies(ctx context.Context, in *ListCompaniesRequest, opts ...grpc.CallOption) (*ListCompaniesResponse, error) {
+func (c *workspaceServiceClient) ListCompanies(ctx context.Context, in *ListCompaniesRequest, opts ...grpc.CallOption) (*ListCompaniesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListCompaniesResponse)
-	err := c.cc.Invoke(ctx, CompanyService_ListCompanies_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_ListCompanies_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) OnboardCompany(ctx context.Context, in *OnboardCompanyRequest, opts ...grpc.CallOption) (*OnboardCompanyResponse, error) {
+func (c *workspaceServiceClient) OnboardCompany(ctx context.Context, in *OnboardCompanyRequest, opts ...grpc.CallOption) (*OnboardCompanyResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OnboardCompanyResponse)
-	err := c.cc.Invoke(ctx, CompanyService_OnboardCompany_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_OnboardCompany_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) RotateAgentToken(ctx context.Context, in *RotateAgentTokenRequest, opts ...grpc.CallOption) (*RotateAgentTokenResponse, error) {
+func (c *workspaceServiceClient) RotateAgentToken(ctx context.Context, in *RotateAgentTokenRequest, opts ...grpc.CallOption) (*RotateAgentTokenResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RotateAgentTokenResponse)
-	err := c.cc.Invoke(ctx, CompanyService_RotateAgentToken_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_RotateAgentToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) RevokeAgentToken(ctx context.Context, in *RevokeAgentTokenRequest, opts ...grpc.CallOption) (*RevokeAgentTokenResponse, error) {
+func (c *workspaceServiceClient) RevokeAgentToken(ctx context.Context, in *RevokeAgentTokenRequest, opts ...grpc.CallOption) (*RevokeAgentTokenResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RevokeAgentTokenResponse)
-	err := c.cc.Invoke(ctx, CompanyService_RevokeAgentToken_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_RevokeAgentToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *companyServiceClient) WatchCompanyUpdates(ctx context.Context, in *WatchCompanyUpdatesRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchCompanyUpdatesResponse], error) {
+func (c *workspaceServiceClient) WatchCompanyUpdates(ctx context.Context, in *WatchCompanyUpdatesRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchCompanyUpdatesResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &CompanyService_ServiceDesc.Streams[0], CompanyService_WatchCompanyUpdates_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &WorkspaceService_ServiceDesc.Streams[0], WorkspaceService_WatchCompanyUpdates_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -225,24 +225,24 @@ func (c *companyServiceClient) WatchCompanyUpdates(ctx context.Context, in *Watc
 }
 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type CompanyService_WatchCompanyUpdatesClient = grpc.ServerStreamingClient[WatchCompanyUpdatesResponse]
+type WorkspaceService_WatchCompanyUpdatesClient = grpc.ServerStreamingClient[WatchCompanyUpdatesResponse]
 
-func (c *companyServiceClient) ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error) {
+func (c *workspaceServiceClient) ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListAuditLogsResponse)
-	err := c.cc.Invoke(ctx, CompanyService_ListAuditLogs_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, WorkspaceService_ListAuditLogs_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// CompanyServiceServer is the server API for CompanyService service.
-// All implementations must embed UnimplementedCompanyServiceServer
+// WorkspaceServiceServer is the server API for WorkspaceService service.
+// All implementations must embed UnimplementedWorkspaceServiceServer
 // for forward compatibility.
 //
 // CompanyService handles registration and administrative management of companies.
-type CompanyServiceServer interface {
+type WorkspaceServiceServer interface {
 	// ListWorkspaces lists only the authenticated user's memberships.
 	ListWorkspaces(context.Context, *ListWorkspacesRequest) (*ListWorkspacesResponse, error)
 	CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*CreateWorkspaceResponse, error)
@@ -269,413 +269,413 @@ type CompanyServiceServer interface {
 	WatchCompanyUpdates(*WatchCompanyUpdatesRequest, grpc.ServerStreamingServer[WatchCompanyUpdatesResponse]) error
 	// ListAuditLogs retrieves system audit trails (Admin only).
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
-	mustEmbedUnimplementedCompanyServiceServer()
+	mustEmbedUnimplementedWorkspaceServiceServer()
 }
 
-// UnimplementedCompanyServiceServer must be embedded to have
+// UnimplementedWorkspaceServiceServer must be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedCompanyServiceServer struct{}
+type UnimplementedWorkspaceServiceServer struct{}
 
-func (UnimplementedCompanyServiceServer) ListWorkspaces(context.Context, *ListWorkspacesRequest) (*ListWorkspacesResponse, error) {
+func (UnimplementedWorkspaceServiceServer) ListWorkspaces(context.Context, *ListWorkspacesRequest) (*ListWorkspacesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListWorkspaces not implemented")
 }
-func (UnimplementedCompanyServiceServer) CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*CreateWorkspaceResponse, error) {
+func (UnimplementedWorkspaceServiceServer) CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*CreateWorkspaceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateWorkspace not implemented")
 }
-func (UnimplementedCompanyServiceServer) SetWorkspaceVisibility(context.Context, *SetWorkspaceVisibilityRequest) (*SetWorkspaceVisibilityResponse, error) {
+func (UnimplementedWorkspaceServiceServer) SetWorkspaceVisibility(context.Context, *SetWorkspaceVisibilityRequest) (*SetWorkspaceVisibilityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetWorkspaceVisibility not implemented")
 }
-func (UnimplementedCompanyServiceServer) InviteWorkspaceMember(context.Context, *InviteWorkspaceMemberRequest) (*InviteWorkspaceMemberResponse, error) {
+func (UnimplementedWorkspaceServiceServer) InviteWorkspaceMember(context.Context, *InviteWorkspaceMemberRequest) (*InviteWorkspaceMemberResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method InviteWorkspaceMember not implemented")
 }
-func (UnimplementedCompanyServiceServer) AcceptWorkspaceInvitation(context.Context, *AcceptWorkspaceInvitationRequest) (*AcceptWorkspaceInvitationResponse, error) {
+func (UnimplementedWorkspaceServiceServer) AcceptWorkspaceInvitation(context.Context, *AcceptWorkspaceInvitationRequest) (*AcceptWorkspaceInvitationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AcceptWorkspaceInvitation not implemented")
 }
-func (UnimplementedCompanyServiceServer) ListWorkspaceMembers(context.Context, *ListWorkspaceMembersRequest) (*ListWorkspaceMembersResponse, error) {
+func (UnimplementedWorkspaceServiceServer) ListWorkspaceMembers(context.Context, *ListWorkspaceMembersRequest) (*ListWorkspaceMembersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListWorkspaceMembers not implemented")
 }
-func (UnimplementedCompanyServiceServer) UpdateWorkspaceMember(context.Context, *UpdateWorkspaceMemberRequest) (*UpdateWorkspaceMemberResponse, error) {
+func (UnimplementedWorkspaceServiceServer) UpdateWorkspaceMember(context.Context, *UpdateWorkspaceMemberRequest) (*UpdateWorkspaceMemberResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateWorkspaceMember not implemented")
 }
-func (UnimplementedCompanyServiceServer) RemoveWorkspaceMember(context.Context, *RemoveWorkspaceMemberRequest) (*RemoveWorkspaceMemberResponse, error) {
+func (UnimplementedWorkspaceServiceServer) RemoveWorkspaceMember(context.Context, *RemoveWorkspaceMemberRequest) (*RemoveWorkspaceMemberResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveWorkspaceMember not implemented")
 }
-func (UnimplementedCompanyServiceServer) CreateCompany(context.Context, *CreateCompanyRequest) (*CreateCompanyResponse, error) {
+func (UnimplementedWorkspaceServiceServer) CreateCompany(context.Context, *CreateCompanyRequest) (*CreateCompanyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateCompany not implemented")
 }
-func (UnimplementedCompanyServiceServer) ListCompanies(context.Context, *ListCompaniesRequest) (*ListCompaniesResponse, error) {
+func (UnimplementedWorkspaceServiceServer) ListCompanies(context.Context, *ListCompaniesRequest) (*ListCompaniesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCompanies not implemented")
 }
-func (UnimplementedCompanyServiceServer) OnboardCompany(context.Context, *OnboardCompanyRequest) (*OnboardCompanyResponse, error) {
+func (UnimplementedWorkspaceServiceServer) OnboardCompany(context.Context, *OnboardCompanyRequest) (*OnboardCompanyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method OnboardCompany not implemented")
 }
-func (UnimplementedCompanyServiceServer) RotateAgentToken(context.Context, *RotateAgentTokenRequest) (*RotateAgentTokenResponse, error) {
+func (UnimplementedWorkspaceServiceServer) RotateAgentToken(context.Context, *RotateAgentTokenRequest) (*RotateAgentTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RotateAgentToken not implemented")
 }
-func (UnimplementedCompanyServiceServer) RevokeAgentToken(context.Context, *RevokeAgentTokenRequest) (*RevokeAgentTokenResponse, error) {
+func (UnimplementedWorkspaceServiceServer) RevokeAgentToken(context.Context, *RevokeAgentTokenRequest) (*RevokeAgentTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RevokeAgentToken not implemented")
 }
-func (UnimplementedCompanyServiceServer) WatchCompanyUpdates(*WatchCompanyUpdatesRequest, grpc.ServerStreamingServer[WatchCompanyUpdatesResponse]) error {
+func (UnimplementedWorkspaceServiceServer) WatchCompanyUpdates(*WatchCompanyUpdatesRequest, grpc.ServerStreamingServer[WatchCompanyUpdatesResponse]) error {
 	return status.Error(codes.Unimplemented, "method WatchCompanyUpdates not implemented")
 }
-func (UnimplementedCompanyServiceServer) ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error) {
+func (UnimplementedWorkspaceServiceServer) ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAuditLogs not implemented")
 }
-func (UnimplementedCompanyServiceServer) mustEmbedUnimplementedCompanyServiceServer() {}
-func (UnimplementedCompanyServiceServer) testEmbeddedByValue()                        {}
+func (UnimplementedWorkspaceServiceServer) mustEmbedUnimplementedWorkspaceServiceServer() {}
+func (UnimplementedWorkspaceServiceServer) testEmbeddedByValue()                          {}
 
-// UnsafeCompanyServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to CompanyServiceServer will
+// UnsafeWorkspaceServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to WorkspaceServiceServer will
 // result in compilation errors.
-type UnsafeCompanyServiceServer interface {
-	mustEmbedUnimplementedCompanyServiceServer()
+type UnsafeWorkspaceServiceServer interface {
+	mustEmbedUnimplementedWorkspaceServiceServer()
 }
 
-func RegisterCompanyServiceServer(s grpc.ServiceRegistrar, srv CompanyServiceServer) {
-	// If the following call panics, it indicates UnimplementedCompanyServiceServer was
+func RegisterWorkspaceServiceServer(s grpc.ServiceRegistrar, srv WorkspaceServiceServer) {
+	// If the following call panics, it indicates UnimplementedWorkspaceServiceServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&CompanyService_ServiceDesc, srv)
+	s.RegisterService(&WorkspaceService_ServiceDesc, srv)
 }
 
-func _CompanyService_ListWorkspaces_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_ListWorkspaces_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListWorkspacesRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).ListWorkspaces(ctx, in)
+		return srv.(WorkspaceServiceServer).ListWorkspaces(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_ListWorkspaces_FullMethodName,
+		FullMethod: WorkspaceService_ListWorkspaces_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).ListWorkspaces(ctx, req.(*ListWorkspacesRequest))
+		return srv.(WorkspaceServiceServer).ListWorkspaces(ctx, req.(*ListWorkspacesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_CreateWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_CreateWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateWorkspaceRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).CreateWorkspace(ctx, in)
+		return srv.(WorkspaceServiceServer).CreateWorkspace(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_CreateWorkspace_FullMethodName,
+		FullMethod: WorkspaceService_CreateWorkspace_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).CreateWorkspace(ctx, req.(*CreateWorkspaceRequest))
+		return srv.(WorkspaceServiceServer).CreateWorkspace(ctx, req.(*CreateWorkspaceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_SetWorkspaceVisibility_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_SetWorkspaceVisibility_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SetWorkspaceVisibilityRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).SetWorkspaceVisibility(ctx, in)
+		return srv.(WorkspaceServiceServer).SetWorkspaceVisibility(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_SetWorkspaceVisibility_FullMethodName,
+		FullMethod: WorkspaceService_SetWorkspaceVisibility_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).SetWorkspaceVisibility(ctx, req.(*SetWorkspaceVisibilityRequest))
+		return srv.(WorkspaceServiceServer).SetWorkspaceVisibility(ctx, req.(*SetWorkspaceVisibilityRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_InviteWorkspaceMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_InviteWorkspaceMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(InviteWorkspaceMemberRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).InviteWorkspaceMember(ctx, in)
+		return srv.(WorkspaceServiceServer).InviteWorkspaceMember(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_InviteWorkspaceMember_FullMethodName,
+		FullMethod: WorkspaceService_InviteWorkspaceMember_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).InviteWorkspaceMember(ctx, req.(*InviteWorkspaceMemberRequest))
+		return srv.(WorkspaceServiceServer).InviteWorkspaceMember(ctx, req.(*InviteWorkspaceMemberRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_AcceptWorkspaceInvitation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_AcceptWorkspaceInvitation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AcceptWorkspaceInvitationRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).AcceptWorkspaceInvitation(ctx, in)
+		return srv.(WorkspaceServiceServer).AcceptWorkspaceInvitation(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_AcceptWorkspaceInvitation_FullMethodName,
+		FullMethod: WorkspaceService_AcceptWorkspaceInvitation_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).AcceptWorkspaceInvitation(ctx, req.(*AcceptWorkspaceInvitationRequest))
+		return srv.(WorkspaceServiceServer).AcceptWorkspaceInvitation(ctx, req.(*AcceptWorkspaceInvitationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_ListWorkspaceMembers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_ListWorkspaceMembers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListWorkspaceMembersRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).ListWorkspaceMembers(ctx, in)
+		return srv.(WorkspaceServiceServer).ListWorkspaceMembers(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_ListWorkspaceMembers_FullMethodName,
+		FullMethod: WorkspaceService_ListWorkspaceMembers_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).ListWorkspaceMembers(ctx, req.(*ListWorkspaceMembersRequest))
+		return srv.(WorkspaceServiceServer).ListWorkspaceMembers(ctx, req.(*ListWorkspaceMembersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_UpdateWorkspaceMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_UpdateWorkspaceMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpdateWorkspaceMemberRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).UpdateWorkspaceMember(ctx, in)
+		return srv.(WorkspaceServiceServer).UpdateWorkspaceMember(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_UpdateWorkspaceMember_FullMethodName,
+		FullMethod: WorkspaceService_UpdateWorkspaceMember_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).UpdateWorkspaceMember(ctx, req.(*UpdateWorkspaceMemberRequest))
+		return srv.(WorkspaceServiceServer).UpdateWorkspaceMember(ctx, req.(*UpdateWorkspaceMemberRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_RemoveWorkspaceMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_RemoveWorkspaceMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RemoveWorkspaceMemberRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).RemoveWorkspaceMember(ctx, in)
+		return srv.(WorkspaceServiceServer).RemoveWorkspaceMember(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_RemoveWorkspaceMember_FullMethodName,
+		FullMethod: WorkspaceService_RemoveWorkspaceMember_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).RemoveWorkspaceMember(ctx, req.(*RemoveWorkspaceMemberRequest))
+		return srv.(WorkspaceServiceServer).RemoveWorkspaceMember(ctx, req.(*RemoveWorkspaceMemberRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_CreateCompany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_CreateCompany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateCompanyRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).CreateCompany(ctx, in)
+		return srv.(WorkspaceServiceServer).CreateCompany(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_CreateCompany_FullMethodName,
+		FullMethod: WorkspaceService_CreateCompany_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).CreateCompany(ctx, req.(*CreateCompanyRequest))
+		return srv.(WorkspaceServiceServer).CreateCompany(ctx, req.(*CreateCompanyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_ListCompanies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_ListCompanies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListCompaniesRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).ListCompanies(ctx, in)
+		return srv.(WorkspaceServiceServer).ListCompanies(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_ListCompanies_FullMethodName,
+		FullMethod: WorkspaceService_ListCompanies_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).ListCompanies(ctx, req.(*ListCompaniesRequest))
+		return srv.(WorkspaceServiceServer).ListCompanies(ctx, req.(*ListCompaniesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_OnboardCompany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_OnboardCompany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(OnboardCompanyRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).OnboardCompany(ctx, in)
+		return srv.(WorkspaceServiceServer).OnboardCompany(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_OnboardCompany_FullMethodName,
+		FullMethod: WorkspaceService_OnboardCompany_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).OnboardCompany(ctx, req.(*OnboardCompanyRequest))
+		return srv.(WorkspaceServiceServer).OnboardCompany(ctx, req.(*OnboardCompanyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_RotateAgentToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_RotateAgentToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RotateAgentTokenRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).RotateAgentToken(ctx, in)
+		return srv.(WorkspaceServiceServer).RotateAgentToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_RotateAgentToken_FullMethodName,
+		FullMethod: WorkspaceService_RotateAgentToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).RotateAgentToken(ctx, req.(*RotateAgentTokenRequest))
+		return srv.(WorkspaceServiceServer).RotateAgentToken(ctx, req.(*RotateAgentTokenRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_RevokeAgentToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_RevokeAgentToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RevokeAgentTokenRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).RevokeAgentToken(ctx, in)
+		return srv.(WorkspaceServiceServer).RevokeAgentToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_RevokeAgentToken_FullMethodName,
+		FullMethod: WorkspaceService_RevokeAgentToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).RevokeAgentToken(ctx, req.(*RevokeAgentTokenRequest))
+		return srv.(WorkspaceServiceServer).RevokeAgentToken(ctx, req.(*RevokeAgentTokenRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CompanyService_WatchCompanyUpdates_Handler(srv interface{}, stream grpc.ServerStream) error {
+func _WorkspaceService_WatchCompanyUpdates_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(WatchCompanyUpdatesRequest)
 	if err := stream.RecvMsg(m); err != nil {
 		return err
 	}
-	return srv.(CompanyServiceServer).WatchCompanyUpdates(m, &grpc.GenericServerStream[WatchCompanyUpdatesRequest, WatchCompanyUpdatesResponse]{ServerStream: stream})
+	return srv.(WorkspaceServiceServer).WatchCompanyUpdates(m, &grpc.GenericServerStream[WatchCompanyUpdatesRequest, WatchCompanyUpdatesResponse]{ServerStream: stream})
 }
 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type CompanyService_WatchCompanyUpdatesServer = grpc.ServerStreamingServer[WatchCompanyUpdatesResponse]
+type WorkspaceService_WatchCompanyUpdatesServer = grpc.ServerStreamingServer[WatchCompanyUpdatesResponse]
 
-func _CompanyService_ListAuditLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _WorkspaceService_ListAuditLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListAuditLogsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CompanyServiceServer).ListAuditLogs(ctx, in)
+		return srv.(WorkspaceServiceServer).ListAuditLogs(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CompanyService_ListAuditLogs_FullMethodName,
+		FullMethod: WorkspaceService_ListAuditLogs_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CompanyServiceServer).ListAuditLogs(ctx, req.(*ListAuditLogsRequest))
+		return srv.(WorkspaceServiceServer).ListAuditLogs(ctx, req.(*ListAuditLogsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// CompanyService_ServiceDesc is the grpc.ServiceDesc for CompanyService service.
+// WorkspaceService_ServiceDesc is the grpc.ServiceDesc for WorkspaceService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var CompanyService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "aegis.v2.CompanyService",
-	HandlerType: (*CompanyServiceServer)(nil),
+var WorkspaceService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "aegis.v2.WorkspaceService",
+	HandlerType: (*WorkspaceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
 			MethodName: "ListWorkspaces",
-			Handler:    _CompanyService_ListWorkspaces_Handler,
+			Handler:    _WorkspaceService_ListWorkspaces_Handler,
 		},
 		{
 			MethodName: "CreateWorkspace",
-			Handler:    _CompanyService_CreateWorkspace_Handler,
+			Handler:    _WorkspaceService_CreateWorkspace_Handler,
 		},
 		{
 			MethodName: "SetWorkspaceVisibility",
-			Handler:    _CompanyService_SetWorkspaceVisibility_Handler,
+			Handler:    _WorkspaceService_SetWorkspaceVisibility_Handler,
 		},
 		{
 			MethodName: "InviteWorkspaceMember",
-			Handler:    _CompanyService_InviteWorkspaceMember_Handler,
+			Handler:    _WorkspaceService_InviteWorkspaceMember_Handler,
 		},
 		{
 			MethodName: "AcceptWorkspaceInvitation",
-			Handler:    _CompanyService_AcceptWorkspaceInvitation_Handler,
+			Handler:    _WorkspaceService_AcceptWorkspaceInvitation_Handler,
 		},
 		{
 			MethodName: "ListWorkspaceMembers",
-			Handler:    _CompanyService_ListWorkspaceMembers_Handler,
+			Handler:    _WorkspaceService_ListWorkspaceMembers_Handler,
 		},
 		{
 			MethodName: "UpdateWorkspaceMember",
-			Handler:    _CompanyService_UpdateWorkspaceMember_Handler,
+			Handler:    _WorkspaceService_UpdateWorkspaceMember_Handler,
 		},
 		{
 			MethodName: "RemoveWorkspaceMember",
-			Handler:    _CompanyService_RemoveWorkspaceMember_Handler,
+			Handler:    _WorkspaceService_RemoveWorkspaceMember_Handler,
 		},
 		{
 			MethodName: "CreateCompany",
-			Handler:    _CompanyService_CreateCompany_Handler,
+			Handler:    _WorkspaceService_CreateCompany_Handler,
 		},
 		{
 			MethodName: "ListCompanies",
-			Handler:    _CompanyService_ListCompanies_Handler,
+			Handler:    _WorkspaceService_ListCompanies_Handler,
 		},
 		{
 			MethodName: "OnboardCompany",
-			Handler:    _CompanyService_OnboardCompany_Handler,
+			Handler:    _WorkspaceService_OnboardCompany_Handler,
 		},
 		{
 			MethodName: "RotateAgentToken",
-			Handler:    _CompanyService_RotateAgentToken_Handler,
+			Handler:    _WorkspaceService_RotateAgentToken_Handler,
 		},
 		{
 			MethodName: "RevokeAgentToken",
-			Handler:    _CompanyService_RevokeAgentToken_Handler,
+			Handler:    _WorkspaceService_RevokeAgentToken_Handler,
 		},
 		{
 			MethodName: "ListAuditLogs",
-			Handler:    _CompanyService_ListAuditLogs_Handler,
+			Handler:    _WorkspaceService_ListAuditLogs_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
 		{
 			StreamName:    "WatchCompanyUpdates",
-			Handler:       _CompanyService_WatchCompanyUpdates_Handler,
+			Handler:       _WorkspaceService_WatchCompanyUpdates_Handler,
 			ServerStreams: true,
 		},
 	},

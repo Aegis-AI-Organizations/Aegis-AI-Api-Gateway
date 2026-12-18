@@ -66,10 +66,10 @@ func (m *MockAdminGRPCClient) ListAuditLogs(ctx context.Context, limit, offset i
 
 func TestSearchCompaniesHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -96,10 +96,10 @@ func TestSearchCompaniesHandler_Success(t *testing.T) {
 
 func TestSearchCompaniesHandler_Error(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -117,16 +117,16 @@ func TestSearchCompaniesHandler_Error(t *testing.T) {
 
 func TestSearchUsersHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Request, _ = http.NewRequest("GET", "/admin/users?search=test&company_id=c1", nil)
+	c.Request, _ = http.NewRequest("GET", "/admin/users?search=test&workspace_id=c1", nil)
 
 	mockCompany.On("ListCompanies", mock.Anything, mock.Anything).
 		Return(&v1.ListCompaniesResponse{
@@ -143,15 +143,15 @@ func TestSearchUsersHandler_Success(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, resp, 1)
 	assert.Equal(t, "u1", resp[0].ID)
-	assert.Equal(t, "c1", resp[0].CompanyID)
+	assert.Equal(t, "c1", resp[0].WorkspaceID)
 }
 
 func TestSearchUsersHandler_Error(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -169,10 +169,10 @@ func TestSearchUsersHandler_Error(t *testing.T) {
 
 func TestCreateUserHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -198,10 +198,10 @@ func TestCreateUserHandler_Success(t *testing.T) {
 
 func TestCreateUserHandler_InvitationWithoutPassword(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -245,10 +245,10 @@ func TestCreateUserHandler_BadRequest(t *testing.T) {
 
 func TestCreateUserHandler_ServerError(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -274,16 +274,16 @@ func TestCreateUserHandler_ServerError(t *testing.T) {
 
 func TestListTenantUsersHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "tenant-1")
+	c.Set("workspace_id", "tenant-1")
 	c.Request, _ = http.NewRequest("GET", "/users?search=john", nil)
 
 	mockCompany.On("ListCompanies", mock.Anything, mock.Anything).
@@ -307,16 +307,16 @@ func TestListTenantUsersHandler_Success(t *testing.T) {
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	assert.NoError(t, err)
 	assert.Len(t, resp, 1)
-	assert.Equal(t, "tenant-1", resp[0].CompanyID)
+	assert.Equal(t, "tenant-1", resp[0].WorkspaceID)
 	assert.True(t, resp[0].IsActive)
 }
 
 func TestInviteTenantUserHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
@@ -328,7 +328,7 @@ func TestInviteTenantUserHandler_Success(t *testing.T) {
 	body, _ := json.Marshal(payload)
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "tenant-1")
+	c.Set("workspace_id", "tenant-1")
 	c.Request, _ = http.NewRequest("POST", "/users/invitations", bytes.NewBuffer(body))
 
 	mockCompany.On("CreateCompany", mock.Anything, &v1.CreateCompanyRequest{
@@ -343,17 +343,17 @@ func TestInviteTenantUserHandler_Success(t *testing.T) {
 
 func TestUpdateTenantUserRoleHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	body, _ := json.Marshal(map[string]string{"role": "operateur"})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "tenant-1")
+	c.Set("workspace_id", "tenant-1")
 	c.Params = gin.Params{{Key: "id", Value: "u1"}}
 	c.Request, _ = http.NewRequest("PATCH", "/users/u1/role", bytes.NewBuffer(body))
 
@@ -367,16 +367,16 @@ func TestUpdateTenantUserRoleHandler_Success(t *testing.T) {
 
 func TestDeactivateTenantUserHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "tenant-1")
+	c.Set("workspace_id", "tenant-1")
 	c.Params = gin.Params{{Key: "id", Value: "u1"}}
 	c.Request, _ = http.NewRequest("DELETE", "/users/u1", nil)
 
@@ -390,17 +390,17 @@ func TestDeactivateTenantUserHandler_Success(t *testing.T) {
 
 func TestUpdateTenantUserStatusHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	body, _ := json.Marshal(map[string]bool{"is_active": true})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "tenant-1")
+	c.Set("workspace_id", "tenant-1")
 	c.Params = gin.Params{{Key: "id", Value: "u1"}}
 	c.Request, _ = http.NewRequest("PATCH", "/users/u1/status", bytes.NewBuffer(body))
 
@@ -415,16 +415,16 @@ func TestUpdateTenantUserStatusHandler_Success(t *testing.T) {
 
 func TestUpdateTenantUserStatusHandler_MapsPermissionError(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	body, _ := json.Marshal(map[string]any{
 		"is_active":  false,
-		"company_id": "tenant-1",
+		"workspace_id": "tenant-1",
 	})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -441,16 +441,16 @@ func TestUpdateTenantUserStatusHandler_MapsPermissionError(t *testing.T) {
 
 func TestAdminUpdateUserRoleHandler_ForwardsCompanyScope(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	body, _ := json.Marshal(map[string]string{
 		"role":       "operateur",
-		"company_id": "company-1",
+		"workspace_id": "company-1",
 	})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -464,7 +464,7 @@ func TestAdminUpdateUserRoleHandler_ForwardsCompanyScope(t *testing.T) {
 			return ok &&
 				assert.ObjectsAreEqual([]string{"update-user-role"}, md.Get("x-action")) &&
 				assert.ObjectsAreEqual([]string{"operateur"}, md.Get("x-user-role")) &&
-				assert.ObjectsAreEqual([]string{"company-1"}, md.Get("x-company-id"))
+				assert.ObjectsAreEqual([]string{"company-1"}, md.Get("x-workspace-id"))
 		}),
 		&v1.CreateCompanyRequest{Name: "u1"},
 	).Return(&v1.CreateCompanyResponse{Id: "u1"}, nil)
@@ -477,16 +477,16 @@ func TestAdminUpdateUserRoleHandler_ForwardsCompanyScope(t *testing.T) {
 
 func TestAdminUpdateUserStatusHandler_ForwardsCompanyScope(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	body, _ := json.Marshal(map[string]any{
 		"is_active":  false,
-		"company_id": "company-1",
+		"workspace_id": "company-1",
 	})
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -500,7 +500,7 @@ func TestAdminUpdateUserStatusHandler_ForwardsCompanyScope(t *testing.T) {
 			return ok &&
 				assert.ObjectsAreEqual([]string{"set-user-active"}, md.Get("x-action")) &&
 				assert.ObjectsAreEqual([]string{"false"}, md.Get("x-user-active")) &&
-				assert.ObjectsAreEqual([]string{"company-1"}, md.Get("x-company-id"))
+				assert.ObjectsAreEqual([]string{"company-1"}, md.Get("x-workspace-id"))
 		}),
 		&v1.CreateCompanyRequest{Name: "u1"},
 	).Return(&v1.CreateCompanyResponse{Id: "u1"}, nil)
@@ -513,16 +513,16 @@ func TestAdminUpdateUserStatusHandler_ForwardsCompanyScope(t *testing.T) {
 
 func TestListAuditLogsHandler(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
-	c.Request, _ = http.NewRequest("GET", "/admin/audit-logs?limit=10&offset=5&company_id=c1", nil)
+	c.Request, _ = http.NewRequest("GET", "/admin/audit-logs?limit=10&offset=5&workspace_id=c1", nil)
 
 	mockCompany.On("ListAuditLogs", mock.Anything, mock.Anything).
 		Return(&v1.ListAuditLogsResponse{
@@ -538,10 +538,10 @@ func TestListAuditLogsHandler(t *testing.T) {
 
 func TestTeamStreamHandler(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	mockCompany := new(MockCompanyServiceClient)
+	mockCompany := new(MockWorkspaceServiceClient)
 	api := &handlers.API{
 		GRPCClient: &agrpc.Client{
-			CompanyService: mockCompany,
+			WorkspaceService: mockCompany,
 		},
 	}
 

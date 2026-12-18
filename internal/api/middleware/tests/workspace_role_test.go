@@ -24,7 +24,7 @@ func TestWorkspaceRoleUsesCurrentMembership(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret")
 	gin.SetMode(gin.TestMode)
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": "u1", "company_id": "c1", "role": "owner",
+		"sub": "u1", "workspace_id": "c1", "role": "owner",
 		"exp": time.Now().Add(time.Hour).Unix(),
 	}).SignedString([]byte("test-secret"))
 	if err != nil {
@@ -37,15 +37,15 @@ func TestWorkspaceRoleUsesCurrentMembership(t *testing.T) {
 		err  error
 		want int
 	}{
-		{"downgraded", &v2.GetMeResponse{Id: "u1", CompanyId: "c1", Role: "viewer"}, nil, http.StatusForbidden},
+		{"downgraded", &v2.GetMeResponse{Id: "u1", WorkspaceId: "c1", Role: "viewer"}, nil, http.StatusForbidden},
 		{"removed", nil, status.Error(codes.Unauthenticated, "membership removed"), http.StatusUnauthorized},
-		{"wrong workspace", &v2.GetMeResponse{Id: "u1", CompanyId: "c2", Role: "owner"}, nil, http.StatusUnauthorized},
-		{"owner", &v2.GetMeResponse{Id: "u1", CompanyId: "c1", Role: "owner"}, nil, http.StatusOK},
+		{"wrong workspace", &v2.GetMeResponse{Id: "u1", WorkspaceId: "c2", Role: "owner"}, nil, http.StatusUnauthorized},
+		{"owner", &v2.GetMeResponse{Id: "u1", WorkspaceId: "c1", Role: "owner"}, nil, http.StatusOK},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			r := gin.New()
 			r.Use(middleware.AuthMiddleware(), middleware.ResolveWorkspaceRole(profileLookup(func(ctx context.Context) (*v2.GetMeResponse, error) {
-				if ctx.Value(types.UserIDKey) != "u1" || ctx.Value(types.CompanyIDKey) != "c1" {
+				if ctx.Value(types.UserIDKey) != "u1" || ctx.Value(types.WorkspaceIDKey) != "c1" {
 					t.Error("identity missing from gRPC context")
 				}
 				return tt.me, tt.err
