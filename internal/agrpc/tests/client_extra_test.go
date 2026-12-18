@@ -22,7 +22,7 @@ func TestClient_ServiceErrors_Nil(t *testing.T) {
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "not initialized")
 
-	_, err = client.StartScan(ctx, "img")
+	_, err = client.StartScan(ctx, "img", nil)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "not initialized")
 

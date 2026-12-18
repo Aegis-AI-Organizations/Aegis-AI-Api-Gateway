@@ -15,6 +15,10 @@ type CreateScanRequest struct {
 	IpCount       int32    `json:"ip_count"`
 	ApiCount      int32    `json:"api_count"`
 	WebappCount   int32    `json:"webapp_count"`
+
+	RegistryHost     string `json:"registry_host,omitempty"`
+	RegistryUsername string `json:"registry_username,omitempty"`
+	RegistryPassword string `json:"registry_password,omitempty"`
 }
 
 type CreateScanResponse struct {

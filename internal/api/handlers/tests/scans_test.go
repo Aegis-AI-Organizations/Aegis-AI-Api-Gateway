@@ -16,8 +16,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -139,14 +137,6 @@ func TestCreateScanHandler(t *testing.T) {
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
 		Return(&v1.PreFlightCheckResponse{SufficientBalance: true, EstimatedCost: 10}, nil)
 
-	// Mock Token Deduction
-	mockBilling.On("AdjustTokens", mock.Anything, mock.MatchedBy(func(req *v1.AdjustTokensRequest) bool {
-		return req.CompanyId == "test-company" &&
-			req.Amount == -10 &&
-			req.Reason == "Scan consumption: nginx:latest"
-	})).
-		Return(&v1.AdjustTokensResponse{Balance: 90}, nil)
-
 	// Mock Scan Launch
 	mockScan.On("StartScan", mock.Anything, &v1.StartScanRequest{TargetImage: "nginx:latest"}).
 		Return(&v1.StartScanResponse{ScanId: "s1", Status: "PENDING"}, nil)
@@ -187,12 +177,6 @@ func TestCreateScanHandler_TopologySelection(t *testing.T) {
 			req.TargetConfig.WebappCount == 2
 	})).
 		Return(&v1.PreFlightCheckResponse{SufficientBalance: true, EstimatedCost: 10}, nil)
-	mockBilling.On("AdjustTokens", mock.Anything, mock.MatchedBy(func(req *v1.AdjustTokensRequest) bool {
-		return req.CompanyId == "test-company" &&
-			req.Amount == -10 &&
-			req.Reason == "Scan consumption: topology selection (2 targets)"
-	})).
-		Return(&v1.AdjustTokensResponse{Balance: 90}, nil)
 	mockScan.On("StartScan", mock.Anything, &v1.StartScanRequest{TargetImage: "topology:container-a,container-b"}).
 		Return(&v1.StartScanResponse{ScanId: "s1", Status: "PENDING"}, nil)
 
@@ -200,37 +184,6 @@ func TestCreateScanHandler_TopologySelection(t *testing.T) {
 
 	assert.Equal(t, http.StatusCreated, w.Code)
 	mockScan.AssertExpectations(t)
-	mockBilling.AssertExpectations(t)
-}
-
-func TestCreateScanHandler_TokenConsumptionPermissionDenied(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-	mockScan := new(MockScanServiceClient)
-	mockBilling := new(MockBillingServiceClient)
-	api := &handlers.API{
-		GRPCClient: &agrpc.Client{
-			ScanService:    mockScan,
-			BillingService: mockBilling,
-		},
-	}
-
-	payload := map[string]string{"target_image": "nginx:latest"}
-	body, _ := json.Marshal(payload)
-	w := httptest.NewRecorder()
-	c, _ := gin.CreateTestContext(w)
-	c.Set("company_id", "test-company")
-	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
-
-	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
-		Return(&v1.PreFlightCheckResponse{SufficientBalance: true, EstimatedCost: 10}, nil)
-	mockBilling.On("AdjustTokens", mock.Anything, mock.Anything).
-		Return(nil, status.Error(codes.PermissionDenied, "permission denied"))
-
-	api.CreateScanHandler(c)
-
-	assert.Equal(t, http.StatusForbidden, w.Code)
-	assert.Contains(t, w.Body.String(), "Token consumption is not allowed")
-	mockScan.AssertNotCalled(t, "StartScan", mock.Anything, mock.Anything)
 	mockBilling.AssertExpectations(t)
 }
 
@@ -254,9 +207,6 @@ func TestCreateScanHandler_GRPCFailure(t *testing.T) {
 
 	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
 		Return(&v1.PreFlightCheckResponse{SufficientBalance: true, EstimatedCost: 10}, nil)
-	mockBilling.On("AdjustTokens", mock.Anything, mock.Anything).
-		Return(&v1.AdjustTokensResponse{Balance: 90}, nil)
-
 	mockScan.On("StartScan", mock.Anything, mock.Anything).
 		Return(nil, fmt.Errorf("grpc error"))
 
@@ -504,4 +454,84 @@ func TestGetScanReportHandler_GRPCError(t *testing.T) {
 	api.GetScanReportHandler(c)
 
 	assert.Equal(t, http.StatusInternalServerError, w.Code)
+}
+
+func TestCreateScanHandlerDoesNotCallAdjustTokens(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockScan := new(MockScanServiceClient)
+	mockBilling := new(MockBillingServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{ScanService: mockScan, BillingService: mockBilling}}
+
+	body, _ := json.Marshal(map[string]string{"target_image": "nginx:latest"})
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Set("company_id", "test-company")
+	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
+
+	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
+		Return(&v1.PreFlightCheckResponse{SufficientBalance: true, EstimatedCost: 10}, nil)
+	mockScan.On("StartScan", mock.Anything, mock.Anything).
+		Return(&v1.StartScanResponse{ScanId: "s1", Status: "PENDING"}, nil)
+
+	api.CreateScanHandler(c)
+
+	assert.Equal(t, http.StatusCreated, w.Code)
+	mockBilling.AssertNotCalled(t, "AdjustTokens", mock.Anything, mock.Anything)
+}
+
+func TestCreateScanHandlerReturns402WhenPreFlightCheckFails(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockScan := new(MockScanServiceClient)
+	mockBilling := new(MockBillingServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{ScanService: mockScan, BillingService: mockBilling}}
+
+	body, _ := json.Marshal(map[string]string{"target_image": "nginx:latest"})
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Set("company_id", "test-company")
+	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
+
+	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
+		Return(&v1.PreFlightCheckResponse{SufficientBalance: false, EstimatedCost: 10, CurrentBalance: 4}, nil)
+
+	api.CreateScanHandler(c)
+
+	assert.Equal(t, http.StatusPaymentRequired, w.Code)
+	assert.Contains(t, w.Body.String(), "Insufficient token balance")
+	assert.Contains(t, w.Body.String(), "required_additional")
+	mockScan.AssertNotCalled(t, "StartScan", mock.Anything, mock.Anything)
+	mockBilling.AssertNotCalled(t, "AdjustTokens", mock.Anything, mock.Anything)
+}
+
+func TestCreateScanHandlerForwardsRegistryCredentials(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockScan := new(MockScanServiceClient)
+	mockBilling := new(MockBillingServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{ScanService: mockScan, BillingService: mockBilling}}
+
+	body, _ := json.Marshal(map[string]string{
+		"target_image":      "registry.example.com/team/app:1",
+		"registry_host":     "registry.example.com",
+		"registry_username": "bob",
+		"registry_password": "s3cret",
+	})
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Set("company_id", "test-company")
+	c.Request, _ = http.NewRequest("POST", "/scans", bytes.NewBuffer(body))
+
+	mockBilling.On("PreFlightCheck", mock.Anything, mock.Anything).
+		Return(&v1.PreFlightCheckResponse{SufficientBalance: true, EstimatedCost: 10}, nil)
+	mockScan.On("StartScan", mock.Anything, mock.MatchedBy(func(req *v1.StartScanRequest) bool {
+		return req.TargetImage == "registry.example.com/team/app:1" &&
+			req.Registry != nil &&
+			req.Registry.Host == "registry.example.com" &&
+			req.Registry.Username == "bob" &&
+			req.Registry.Password == "s3cret"
+	})).Return(&v1.StartScanResponse{ScanId: "s1", Status: "PENDING"}, nil)
+
+	api.CreateScanHandler(c)
+
+	assert.Equal(t, http.StatusCreated, w.Code)
+	mockScan.AssertExpectations(t)
 }

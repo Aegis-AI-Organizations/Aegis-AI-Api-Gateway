@@ -7,11 +7,10 @@ import (
 	"strconv"
 	"strings"
 
+	v1 "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2"
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/models"
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/types"
 	"github.com/gin-gonic/gin"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func (a *API) CreateScanHandler(c *gin.Context) {
@@ -49,24 +48,14 @@ func (a *API) CreateScanHandler(c *gin.Context) {
 		return
 	}
 
-	// 2. Deduct tokens
-	_, err = a.GRPCClient.AdjustTokens(c.Request.Context(), idStr, -check.EstimatedCost, scanConsumptionReason(req, targetRef))
-	if err != nil {
-		log.Printf("Failed to process token consumption for company %s and target %s: %v", idStr, targetRef, err)
-		c.JSON(tokenConsumptionErrorStatus(err), gin.H{"error": tokenConsumptionErrorMessage(err)})
-		return
+	// 2. Launch Scan
+	var registry *v1.RegistryAuth
+	if req.RegistryHost != "" {
+		registry = &v1.RegistryAuth{Host: req.RegistryHost, Username: req.RegistryUsername, Password: req.RegistryPassword}
 	}
-
-	// 3. Launch Scan
-	resp, err := a.GRPCClient.StartScan(c.Request.Context(), targetRef)
+	resp, err := a.GRPCClient.StartScan(c.Request.Context(), targetRef, registry)
 	if err != nil {
 		log.Printf("Failed to start scan via gRPC: %v", err)
-
-		// Compensating action: Refund tokens
-		_, refundErr := a.GRPCClient.AdjustTokens(c.Request.Context(), idStr, check.EstimatedCost, "Refund: scan launch failed")
-		if refundErr != nil {
-			log.Printf("CRITICAL: Failed to refund tokens for company %s after scan launch failure: %v", idStr, refundErr)
-		}
 
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to start workflow orchestrator"})
 		return
@@ -80,36 +69,6 @@ func (a *API) CreateScanHandler(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, res)
-}
-
-func tokenConsumptionErrorStatus(err error) int {
-	code := status.Code(err)
-	switch code {
-	case codes.FailedPrecondition:
-		return http.StatusPaymentRequired
-	case codes.PermissionDenied:
-		return http.StatusForbidden
-	case codes.Unavailable, codes.DeadlineExceeded:
-		return http.StatusServiceUnavailable
-	default:
-		return http.StatusInternalServerError
-	}
-}
-
-func tokenConsumptionErrorMessage(err error) string {
-	st, ok := status.FromError(err)
-	if !ok || st.Message() == "" {
-		return "Failed to process token consumption"
-	}
-
-	switch st.Code() {
-	case codes.FailedPrecondition:
-		return st.Message()
-	case codes.PermissionDenied:
-		return "Token consumption is not allowed for this user"
-	default:
-		return "Failed to process token consumption"
-	}
 }
 
 func scanConsumptionReason(req models.CreateScanRequest, targetRef string) string {
