@@ -46,6 +46,8 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 		api.POST("/auth/login", h.LoginHandler)
 		api.POST("/auth/refresh", h.RefreshHandler)
 		api.POST("/auth/setup-password", h.SetupPasswordHandler)
+		api.POST("/auth/forgot-password", h.ForgotPasswordHandler)
+		api.POST("/auth/reset-password", h.ResetPasswordHandler)
 
 		// Protected routes group
 		auth := api.Group("/")

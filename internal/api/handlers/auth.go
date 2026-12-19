@@ -217,3 +217,49 @@ func (a *API) GetMeHandler(c *gin.Context) {
 
 	c.JSON(http.StatusOK, resp)
 }
+
+func (a *API) ForgotPasswordHandler(c *gin.Context) {
+	var req struct {
+		Email string `json:"email" binding:"required,email"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	// Error intentionally discarded: the response must never reveal whether the account exists.
+	_, _ = a.GRPCClient.ForgotPassword(ctx, req.Email)
+
+	c.JSON(http.StatusOK, gin.H{"message": "Si ce compte existe, un email a été envoyé."})
+}
+
+func (a *API) ResetPasswordHandler(c *gin.Context) {
+	var req struct {
+		Token    string `json:"token" binding:"required"`
+		Password string `json:"password" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+	if err := ValidatePasswordComplexity(req.Password); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	resp, err := a.GRPCClient.ResetPassword(ctx, req.Token, req.Password)
+	if err != nil {
+		if st, ok := status.FromError(err); ok && st.Code() == codes.Unauthenticated {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Lien invalide ou expiré"})
+		} else {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Password reset service unavailable"})
+		}
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": resp.Success})
+}

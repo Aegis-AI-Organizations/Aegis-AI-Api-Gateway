@@ -49,6 +49,22 @@ func (m *MockAuthServiceClient) Logout(ctx context.Context, in *v1.LogoutRequest
 	return args.Get(0).(*v1.LogoutResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) ForgotPassword(ctx context.Context, in *v1.ForgotPasswordRequest, opts ...grpc.CallOption) (*v1.ForgotPasswordResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.ForgotPasswordResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) ResetPassword(ctx context.Context, in *v1.ResetPasswordRequest, opts ...grpc.CallOption) (*v1.ResetPasswordResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.ResetPasswordResponse), args.Error(1)
+}
+
 func (m *MockAuthServiceClient) SetupPassword(ctx context.Context, in *v1.SetupPasswordRequest, opts ...grpc.CallOption) (*v1.SetupPasswordResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
@@ -481,4 +497,95 @@ func TestGetMeHandler_GRPCError(t *testing.T) {
 	api.GetMeHandler(c)
 
 	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
+}
+
+func runAuthHandler(t *testing.T, h func(*gin.Context), path string, payload map[string]string) *httptest.ResponseRecorder {
+	t.Helper()
+	gin.SetMode(gin.TestMode)
+	body, _ := json.Marshal(payload)
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", path, bytes.NewBuffer(body))
+	h(c)
+	return w
+}
+
+func TestForgotPasswordHandler_AlwaysReturnsGenericSuccess_KnownEmail(t *testing.T) {
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+	mockAuth.On("ForgotPassword", mock.Anything, mock.Anything).Return(&v1.ForgotPasswordResponse{}, nil)
+
+	w := runAuthHandler(t, api.ForgotPasswordHandler, "/auth/forgot-password", map[string]string{"email": "user@example.com"})
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, map[string]interface{}{"message": "Si ce compte existe, un email a été envoyé."}, resp)
+}
+
+func TestForgotPasswordHandler_AlwaysReturnsGenericSuccess_GRPCError(t *testing.T) {
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+	mockAuth.On("ForgotPassword", mock.Anything, mock.Anything).Return(nil, status.Error(codes.Internal, "boom"))
+
+	w := runAuthHandler(t, api.ForgotPasswordHandler, "/auth/forgot-password", map[string]string{"email": "user@example.com"})
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, map[string]interface{}{"message": "Si ce compte existe, un email a été envoyé."}, resp)
+
+	// Byte-identical to the known-email response.
+	mockOK := new(MockAuthServiceClient)
+	apiOK := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockOK}}
+	mockOK.On("ForgotPassword", mock.Anything, mock.Anything).Return(&v1.ForgotPasswordResponse{}, nil)
+	wOK := runAuthHandler(t, apiOK.ForgotPasswordHandler, "/auth/forgot-password", map[string]string{"email": "user@example.com"})
+	assert.Equal(t, wOK.Code, w.Code)
+	assert.Equal(t, wOK.Body.String(), w.Body.String())
+}
+
+func TestForgotPasswordHandler_InvalidEmailFormat(t *testing.T) {
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	w := runAuthHandler(t, api.ForgotPasswordHandler, "/auth/forgot-password", map[string]string{"email": "not-an-email"})
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	mockAuth.AssertNotCalled(t, "ForgotPassword", mock.Anything, mock.Anything)
+}
+
+func TestResetPasswordHandler_Success(t *testing.T) {
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+	mockAuth.On("ResetPassword", mock.Anything, mock.Anything).Return(&v1.ResetPasswordResponse{Success: true}, nil)
+
+	w := runAuthHandler(t, api.ResetPasswordHandler, "/auth/reset-password", map[string]string{"token": "tok", "password": "NewStrongPassword123!"})
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, true, resp["success"])
+}
+
+func TestResetPasswordHandler_InvalidToken(t *testing.T) {
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+	mockAuth.On("ResetPassword", mock.Anything, mock.Anything).Return(nil, status.Error(codes.Unauthenticated, "invalid"))
+
+	w := runAuthHandler(t, api.ResetPasswordHandler, "/auth/reset-password", map[string]string{"token": "bad", "password": "NewStrongPassword123!"})
+
+	assert.Equal(t, http.StatusUnauthorized, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, "Lien invalide ou expiré", resp["error"])
+}
+
+func TestResetPasswordHandler_WeakPassword(t *testing.T) {
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	w := runAuthHandler(t, api.ResetPasswordHandler, "/auth/reset-password", map[string]string{"token": "tok", "password": "short"})
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	mockAuth.AssertNotCalled(t, "ResetPassword", mock.Anything, mock.Anything)
 }
