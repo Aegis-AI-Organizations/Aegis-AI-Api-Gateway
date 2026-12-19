@@ -418,6 +418,23 @@ func (c *Client) SetupPassword(ctx context.Context, invitationToken, newPassword
 	})
 }
 
+func (c *Client) ForgotPassword(ctx context.Context, email string) (*v1.ForgotPasswordResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ForgotPassword(WithMetadata(ctx), &v1.ForgotPasswordRequest{Email: email})
+}
+
+func (c *Client) ResetPassword(ctx context.Context, token, newPassword string) (*v1.ResetPasswordResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ResetPassword(WithMetadata(ctx), &v1.ResetPasswordRequest{
+		Token:       token,
+		NewPassword: newPassword,
+	})
+}
+
 func (c *Client) GetMe(ctx context.Context) (*v1.GetMeResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
