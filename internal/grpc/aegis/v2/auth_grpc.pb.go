@@ -63,8 +63,7 @@ type AuthServiceClient interface {
 	UpdatePassword(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdatePasswordResponse, error)
 	// RemoveAvatar deletes the authenticated user's profile picture.
 	RemoveAvatar(ctx context.Context, in *RemoveAvatarRequest, opts ...grpc.CallOption) (*RemoveAvatarResponse, error)
-	// ForgotPassword always returns success; it never reveals whether the
-	// email exists. The email is only sent when a matching account is found.
+	// ForgotPassword always returns success; it never reveals whether the email exists.
 	ForgotPassword(ctx context.Context, in *ForgotPasswordRequest, opts ...grpc.CallOption) (*ForgotPasswordResponse, error)
 	// ResetPassword consumes a one-time reset token and sets a new password.
 	ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...grpc.CallOption) (*ResetPasswordResponse, error)
@@ -237,8 +236,7 @@ type AuthServiceServer interface {
 	UpdatePassword(context.Context, *UpdatePasswordRequest) (*UpdatePasswordResponse, error)
 	// RemoveAvatar deletes the authenticated user's profile picture.
 	RemoveAvatar(context.Context, *RemoveAvatarRequest) (*RemoveAvatarResponse, error)
-	// ForgotPassword always returns success; it never reveals whether the
-	// email exists. The email is only sent when a matching account is found.
+	// ForgotPassword always returns success; it never reveals whether the email exists.
 	ForgotPassword(context.Context, *ForgotPasswordRequest) (*ForgotPasswordResponse, error)
 	// ResetPassword consumes a one-time reset token and sets a new password.
 	ResetPassword(context.Context, *ResetPasswordRequest) (*ResetPasswordResponse, error)

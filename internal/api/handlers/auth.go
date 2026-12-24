@@ -176,10 +176,16 @@ func (a *API) SetupPasswordHandler(c *gin.Context) {
 
 	setRefreshCookie(c, resp.RefreshToken)
 
+	agentTokenExpiresAt := ""
+	if resp.GetExpiresAt() != nil {
+		agentTokenExpiresAt = resp.GetExpiresAt().AsTime().Format(time.RFC3339)
+	}
+
 	c.JSON(http.StatusOK, gin.H{
-		"access_token": resp.AccessToken,
-		"agent_token":  resp.AgentToken,
-		"expires_in":   900,
+		"access_token":           resp.AccessToken,
+		"agent_token":            resp.AgentToken,
+		"agent_token_expires_at": agentTokenExpiresAt,
+		"expires_in":             900,
 	})
 }
 
