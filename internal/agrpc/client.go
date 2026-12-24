@@ -401,6 +401,27 @@ func (c *Client) SwitchWorkspace(ctx context.Context, id string) (*v1.SwitchWork
 	return c.AuthService.SwitchWorkspace(WithMetadata(ctx), &v1.SwitchWorkspaceRequest{WorkspaceId: id})
 }
 
+func (c *Client) ListSessions(ctx context.Context) (*v1.ListSessionsResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ListSessions(WithMetadata(ctx), &v1.ListSessionsRequest{})
+}
+
+func (c *Client) RevokeSession(ctx context.Context, sessionID string) (*v1.RevokeSessionResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.RevokeSession(WithMetadata(ctx), &v1.RevokeSessionRequest{SessionId: sessionID})
+}
+
+func (c *Client) RevokeOtherSessions(ctx context.Context) (*v1.RevokeOtherSessionsResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.RevokeOtherSessions(WithMetadata(ctx), &v1.RevokeOtherSessionsRequest{})
+}
+
 func (c *Client) Refresh(ctx context.Context, refreshToken string) (*v1.RefreshResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")

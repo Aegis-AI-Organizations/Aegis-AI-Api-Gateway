@@ -13,6 +13,7 @@ const (
 	ScopeVulnerabilityWrite = "vulnerability:write"
 	ScopeReportRead         = "report:read"
 	ScopeAuthRead           = "auth:read"
+	ScopeAuthWrite          = "auth:write"
 	ScopeUserRead           = "user:read"
 	ScopeUserWrite          = "user:write"
 	ScopeCompanyRead        = "company:read"
@@ -32,6 +33,7 @@ var roleScopes = map[types.UserRole][]string{
 		ScopeVulnerabilityRead,
 		ScopeReportRead,
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeCompanyRead,
 	},
 	types.RoleOperateur: {
@@ -39,6 +41,7 @@ var roleScopes = map[types.UserRole][]string{
 		ScopeVulnerabilityRead,
 		ScopeReportRead,
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeScanWrite,
 		ScopeScanExecute,
 		ScopeVulnerabilityWrite,
@@ -50,6 +53,7 @@ var roleScopes = map[types.UserRole][]string{
 		ScopeVulnerabilityRead,
 		ScopeReportRead,
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeScanWrite,
 		ScopeScanExecute,
 		ScopeVulnerabilityWrite,
@@ -68,6 +72,7 @@ var roleScopes = map[types.UserRole][]string{
 	},
 	types.RoleBillingAegis: {
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeCompanyRead,
 		ScopeAdminRead,
 		ScopeBillingRead,
@@ -78,17 +83,20 @@ var roleScopes = map[types.UserRole][]string{
 		ScopeVulnerabilityRead,
 		ScopeReportRead,
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeCompanyRead,
 		ScopeTopologyRead,
 	},
 	types.RoleSupport: {
 		ScopeScanRead,
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeCompanyRead,
 		ScopeTopologyRead,
 	},
 	types.RoleBillingClient: {
 		ScopeAuthRead,
+		ScopeAuthWrite,
 		ScopeCompanyRead,
 	},
 }
