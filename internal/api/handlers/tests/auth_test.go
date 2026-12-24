@@ -17,6 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -588,4 +589,55 @@ func TestResetPasswordHandler_WeakPassword(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	mockAuth.AssertNotCalled(t, "ResetPassword", mock.Anything, mock.Anything)
+}
+
+func TestLoginHandler_ForwardsClientIPAndUserAgent(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	var capturedMD metadata.MD
+	mockAuth.On("Login", mock.MatchedBy(func(ctx context.Context) bool {
+		capturedMD, _ = metadata.FromOutgoingContext(ctx)
+		return true
+	}), &v1.LoginRequest{Email: "test@example.com", Password: "password"}).
+		Return(&v1.LoginResponse{AccessToken: "access", RefreshToken: "refresh"}, nil)
+
+	body, _ := json.Marshal(map[string]string{"email": "test@example.com", "password": "password"})
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/login", bytes.NewBuffer(body))
+	c.Request.Header.Set("User-Agent", "TestAgent/1.0")
+	c.Request.RemoteAddr = "203.0.113.9:1234"
+
+	api.LoginHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "203.0.113.9", capturedMD.Get("client-ip")[0])
+	assert.Equal(t, "TestAgent/1.0", capturedMD.Get("client-user-agent")[0])
+}
+
+func TestRefreshHandler_RewritesRefreshCookie(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+	mockAuth.On("Refresh", mock.Anything, &v1.RefreshRequest{RefreshToken: "old-token"}).
+		Return(&v1.RefreshResponse{AccessToken: "new-access", RefreshToken: "new-refresh"}, nil)
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/refresh", nil)
+	c.Request.AddCookie(&http.Cookie{Name: "refresh_token", Value: "old-token"})
+
+	api.RefreshHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	found := false
+	for _, ck := range w.Result().Cookies() {
+		if ck.Name == "refresh_token" {
+			assert.Equal(t, "new-refresh", ck.Value)
+			found = true
+		}
+	}
+	assert.True(t, found, "expected refresh_token cookie to be rewritten")
 }

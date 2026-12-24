@@ -50,7 +50,7 @@ func TestClient_ServiceErrors_Nil(t *testing.T) {
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "not initialized")
 
-	_, err = client.Login(ctx, "e", "p")
+	_, err = client.Login(ctx, "e", "p", "1.2.3.4", "ua")
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "not initialized")
 

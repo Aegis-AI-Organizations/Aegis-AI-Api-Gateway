@@ -405,7 +405,7 @@ func TestClient_Failures(t *testing.T) {
 	_, err = client.GetEvidences(context.Background(), "v1")
 	assert.Error(t, err)
 
-	_, err = client.Login(context.Background(), "e", "p")
+	_, err = client.Login(context.Background(), "e", "p", "1.2.3.4", "ua")
 	assert.Error(t, err)
 
 	_, err = client.Refresh(context.Background(), "r")
@@ -424,9 +424,9 @@ func TestClient_AuthMethods(t *testing.T) {
 	ctx := context.Background()
 
 	// Login
-	mockAuth.On("Login", ctx, &v1.LoginRequest{Email: "e", Password: "p"}).
+	mockAuth.On("Login", mock.Anything, &v1.LoginRequest{Email: "e", Password: "p"}).
 		Return(&v1.LoginResponse{AccessToken: "a", RefreshToken: "r"}, nil)
-	resp, err := client.Login(ctx, "e", "p")
+	resp, err := client.Login(ctx, "e", "p", "1.2.3.4", "ua")
 	assert.NoError(t, err)
 	assert.Equal(t, "a", resp.AccessToken)
 
@@ -445,9 +445,9 @@ func TestClient_AuthMethods(t *testing.T) {
 	assert.True(t, respL.Success)
 
 	// SetupPassword
-	mockAuth.On("SetupPassword", ctx, &v1.SetupPasswordRequest{InvitationToken: "i", NewPassword: "n"}).
+	mockAuth.On("SetupPassword", mock.Anything, &v1.SetupPasswordRequest{InvitationToken: "i", NewPassword: "n"}).
 		Return(&v1.SetupPasswordResponse{AccessToken: "a3", RefreshToken: "r3", AgentToken: "ag_once"}, nil)
-	respS, err := client.SetupPassword(ctx, "i", "n")
+	respS, err := client.SetupPassword(ctx, "i", "n", "1.2.3.4", "ua")
 	assert.NoError(t, err)
 	assert.Equal(t, "a3", respS.AccessToken)
 	assert.Equal(t, "ag_once", respS.AgentToken)
@@ -486,7 +486,7 @@ func TestClient_NilServices(t *testing.T) {
 	_, err = client.UpdateAgentStatus(context.Background(), "a", "s", "pk")
 	assert.Error(t, err)
 
-	_, err = client.SetupPassword(context.Background(), "i", "n")
+	_, err = client.SetupPassword(context.Background(), "i", "n", "1.2.3.4", "ua")
 	assert.Error(t, err)
 
 	_, err = client.GetUploadLink(context.Background(), "a", "f")

@@ -71,6 +71,13 @@ func WithMetadata(ctx context.Context) context.Context {
 	return ctx
 }
 
+// WithClientInfo injects the real client IP and User-Agent into gRPC metadata.
+// Used by public auth routes, where no JWT identity exists yet for WithMetadata.
+func WithClientInfo(ctx context.Context, ip, userAgent string) context.Context {
+	md := metadata.Pairs("client-ip", ip, "client-user-agent", userAgent)
+	return metadata.NewOutgoingContext(ctx, md)
+}
+
 // dnsTarget ensures grpc actively re-resolves the backend's address instead
 // of caching a single resolved IP for the lifetime of the connection. In
 // Docker Compose / Kubernetes, a backend container restarting (crash, redeploy,
@@ -373,18 +380,18 @@ func (c *Client) WatchScanStatus(ctx context.Context, scanID string) (v1.ScanSer
 	return c.ScanService.WatchScanStatus(WithMetadata(ctx), &v1.WatchScanStatusRequest{ScanId: scanID})
 }
 
-func (c *Client) Login(ctx context.Context, email, password string) (*v1.LoginResponse, error) {
+func (c *Client) Login(ctx context.Context, email, password, ip, userAgent string) (*v1.LoginResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
 	}
-	return c.AuthService.Login(WithMetadata(ctx), &v1.LoginRequest{Email: email, Password: password})
+	return c.AuthService.Login(WithClientInfo(ctx, ip, userAgent), &v1.LoginRequest{Email: email, Password: password})
 }
 
-func (c *Client) Register(ctx context.Context, name, email, password string) (*v1.RegisterResponse, error) {
+func (c *Client) Register(ctx context.Context, name, email, password, ip, userAgent string) (*v1.RegisterResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
 	}
-	return c.AuthService.Register(WithMetadata(ctx), &v1.RegisterRequest{Name: name, Email: email, Password: password})
+	return c.AuthService.Register(WithClientInfo(ctx, ip, userAgent), &v1.RegisterRequest{Name: name, Email: email, Password: password})
 }
 
 func (c *Client) SwitchWorkspace(ctx context.Context, id string) (*v1.SwitchWorkspaceResponse, error) {
@@ -408,11 +415,11 @@ func (c *Client) Logout(ctx context.Context, refreshToken string) (*v1.LogoutRes
 	return c.AuthService.Logout(WithMetadata(ctx), &v1.LogoutRequest{RefreshToken: refreshToken})
 }
 
-func (c *Client) SetupPassword(ctx context.Context, invitationToken, newPassword string) (*v1.SetupPasswordResponse, error) {
+func (c *Client) SetupPassword(ctx context.Context, invitationToken, newPassword, ip, userAgent string) (*v1.SetupPasswordResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
 	}
-	return c.AuthService.SetupPassword(WithMetadata(ctx), &v1.SetupPasswordRequest{
+	return c.AuthService.SetupPassword(WithClientInfo(ctx, ip, userAgent), &v1.SetupPasswordRequest{
 		InvitationToken: invitationToken,
 		NewPassword:     newPassword,
 	})
