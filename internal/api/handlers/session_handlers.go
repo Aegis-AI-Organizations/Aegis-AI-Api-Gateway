@@ -8,6 +8,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 // sessionError maps a gRPC error from the session RPCs to an HTTP response.
@@ -35,7 +37,7 @@ func (a *API) ListSessionsHandler(c *gin.Context) {
 		sessionError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, resp)
+	writeProto(c, resp)
 }
 
 // RevokeSessionHandler revokes one of the current user's sessions.
@@ -48,7 +50,7 @@ func (a *API) RevokeSessionHandler(c *gin.Context) {
 		sessionError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, resp)
+	writeProto(c, resp)
 }
 
 // RevokeOtherSessionsHandler revokes all sessions except the current one.
@@ -61,5 +63,16 @@ func (a *API) RevokeOtherSessionsHandler(c *gin.Context) {
 		sessionError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, resp)
+	writeProto(c, resp)
+}
+
+// writeProto serialises a protobuf message with every field present (zero
+// values included), so clients never see missing keys like is_current/revoked_count.
+func writeProto(c *gin.Context, m proto.Message) {
+	b, err := protojson.MarshalOptions{EmitUnpopulated: true, UseProtoNames: true}.Marshal(m)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error"})
+		return
+	}
+	c.Data(http.StatusOK, "application/json; charset=utf-8", b)
 }

@@ -80,6 +80,29 @@ func TestRevokeOtherSessionsHandler_Success(t *testing.T) {
 	api.RevokeOtherSessionsHandler(c)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	assert.Contains(t, w.Body.String(), "2")
+	assert.Contains(t, w.Body.String(), `"revoked_count":2`)
 	mockAuth.AssertExpectations(t)
+}
+
+func TestSessionHandlers_EmitZeroValues(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	mockAuth.On("ListSessions", mock.Anything, &v1.ListSessionsRequest{}).
+		Return(&v1.ListSessionsResponse{}, nil)
+	mockAuth.On("RevokeOtherSessions", mock.Anything, &v1.RevokeOtherSessionsRequest{}).
+		Return(&v1.RevokeOtherSessionsResponse{}, nil)
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("GET", "/auth/sessions", nil)
+	api.ListSessionsHandler(c)
+	assert.Contains(t, w.Body.String(), `"sessions":[]`)
+
+	w = httptest.NewRecorder()
+	c, _ = gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/sessions/revoke-others", nil)
+	api.RevokeOtherSessionsHandler(c)
+	assert.Contains(t, w.Body.String(), `"revoked_count":0`)
 }

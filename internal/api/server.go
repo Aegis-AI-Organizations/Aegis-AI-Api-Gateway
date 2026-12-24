@@ -3,6 +3,7 @@ package api
 import (
 	"log"
 	"os"
+	"strings"
 
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc"
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/api/handlers"
@@ -12,8 +13,26 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// ConfigureTrustedProxies sets which proxies may supply X-Forwarded-For/X-Real-IP.
+// TRUSTED_PROXIES is a comma-separated list of IPs/CIDRs. When unset, no proxy is
+// trusted and c.ClientIP() is the direct peer address, so callers cannot forge the
+// IP recorded in sessions and audit logs. Set it to the ingress/LB range in deployments.
+func ConfigureTrustedProxies(r *gin.Engine) error {
+	proxies := []string{}
+	for _, p := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			proxies = append(proxies, p)
+		}
+	}
+	return r.SetTrustedProxies(proxies)
+}
+
 func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *gin.Engine {
 	r := gin.Default()
+
+	if err := ConfigureTrustedProxies(r); err != nil {
+		log.Fatalf("invalid TRUSTED_PROXIES: %v", err)
+	}
 
 	// Apply CORS middleware
 	r.Use(middleware.CORSMiddleware())

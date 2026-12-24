@@ -130,7 +130,11 @@ func (a *API) RefreshHandler(c *gin.Context) {
 	}
 
 	// Refresh tokens rotate on every call; the client must receive the new one.
-	setRefreshCookie(c, resp.RefreshToken)
+	// Only overwrite the cookie when Brain actually returned one: an older Brain
+	// (mixed-version deploy/rollback) returns "", which would wipe a valid cookie.
+	if resp.RefreshToken != "" {
+		setRefreshCookie(c, resp.RefreshToken)
+	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"access_token": resp.AccessToken,

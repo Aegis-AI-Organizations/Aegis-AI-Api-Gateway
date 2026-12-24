@@ -352,6 +352,28 @@ func TestRefreshHandler_Success(t *testing.T) {
 	assert.Equal(t, "new-access", resp["access_token"])
 }
 
+func TestRefreshHandler_EmptyRefreshTokenKeepsCookie(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/refresh", nil)
+	c.Request.AddCookie(&http.Cookie{Name: "refresh_token", Value: "old-refresh"})
+
+	// Older Brain: no rotated refresh token in the response.
+	mockAuth.On("Refresh", mock.Anything, &v1.RefreshRequest{RefreshToken: "old-refresh"}).
+		Return(&v1.RefreshResponse{AccessToken: "new-access"}, nil)
+
+	api.RefreshHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	for _, cookie := range w.Result().Cookies() {
+		assert.NotEqual(t, "refresh_token", cookie.Name, "must not overwrite the cookie")
+	}
+}
+
 func TestRefreshHandler_MissingCookie(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	api := &handlers.API{}
