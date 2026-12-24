@@ -9,6 +9,7 @@ package v2
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -558,6 +559,7 @@ type SetupPasswordResponse struct {
 	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
 	AgentToken    string                 `protobuf:"bytes,3,opt,name=agent_token,json=agentToken,proto3" json:"agent_token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -611,6 +613,13 @@ func (x *SetupPasswordResponse) GetAgentToken() string {
 		return x.AgentToken
 	}
 	return ""
+}
+
+func (x *SetupPasswordResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
 }
 
 type GetMeRequest struct {
@@ -1289,7 +1298,7 @@ var File_aegis_v2_auth_proto protoreflect.FileDescriptor
 
 const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x13aegis/v2/auth.proto\x12\baegis.v2\"W\n" +
+	"\x13aegis/v2/auth.proto\x12\baegis.v2\x1a\x1fgoogle/protobuf/timestamp.proto\"W\n" +
 	"\x0fRegisterRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
@@ -1317,12 +1326,14 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"d\n" +
 	"\x14SetupPasswordRequest\x12)\n" +
 	"\x10invitation_token\x18\x01 \x01(\tR\x0finvitationToken\x12!\n" +
-	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"\x80\x01\n" +
+	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"\xbb\x01\n" +
 	"\x15SetupPasswordResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x1f\n" +
 	"\vagent_token\x18\x03 \x01(\tR\n" +
-	"agentToken\"\x0e\n" +
+	"agentToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x0e\n" +
 	"\fGetMeRequest\"\xf5\x01\n" +
 	"\rGetMeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -1415,39 +1426,41 @@ var file_aegis_v2_auth_proto_goTypes = []any{
 	(*ForgotPasswordResponse)(nil),  // 23: aegis.v2.ForgotPasswordResponse
 	(*ResetPasswordRequest)(nil),    // 24: aegis.v2.ResetPasswordRequest
 	(*ResetPasswordResponse)(nil),   // 25: aegis.v2.ResetPasswordResponse
+	(*timestamppb.Timestamp)(nil),   // 26: google.protobuf.Timestamp
 }
 var file_aegis_v2_auth_proto_depIdxs = []int32{
-	0,  // 0: aegis.v2.AuthService.Register:input_type -> aegis.v2.RegisterRequest
-	2,  // 1: aegis.v2.AuthService.SwitchWorkspace:input_type -> aegis.v2.SwitchWorkspaceRequest
-	4,  // 2: aegis.v2.AuthService.Login:input_type -> aegis.v2.LoginRequest
-	6,  // 3: aegis.v2.AuthService.Refresh:input_type -> aegis.v2.RefreshRequest
-	8,  // 4: aegis.v2.AuthService.Logout:input_type -> aegis.v2.LogoutRequest
-	10, // 5: aegis.v2.AuthService.SetupPassword:input_type -> aegis.v2.SetupPasswordRequest
-	12, // 6: aegis.v2.AuthService.GetMe:input_type -> aegis.v2.GetMeRequest
-	14, // 7: aegis.v2.AuthService.UpdateProfile:input_type -> aegis.v2.UpdateProfileRequest
-	16, // 8: aegis.v2.AuthService.UpdateEmail:input_type -> aegis.v2.UpdateEmailRequest
-	18, // 9: aegis.v2.AuthService.UpdatePassword:input_type -> aegis.v2.UpdatePasswordRequest
-	20, // 10: aegis.v2.AuthService.RemoveAvatar:input_type -> aegis.v2.RemoveAvatarRequest
-	22, // 11: aegis.v2.AuthService.ForgotPassword:input_type -> aegis.v2.ForgotPasswordRequest
-	24, // 12: aegis.v2.AuthService.ResetPassword:input_type -> aegis.v2.ResetPasswordRequest
-	1,  // 13: aegis.v2.AuthService.Register:output_type -> aegis.v2.RegisterResponse
-	3,  // 14: aegis.v2.AuthService.SwitchWorkspace:output_type -> aegis.v2.SwitchWorkspaceResponse
-	5,  // 15: aegis.v2.AuthService.Login:output_type -> aegis.v2.LoginResponse
-	7,  // 16: aegis.v2.AuthService.Refresh:output_type -> aegis.v2.RefreshResponse
-	9,  // 17: aegis.v2.AuthService.Logout:output_type -> aegis.v2.LogoutResponse
-	11, // 18: aegis.v2.AuthService.SetupPassword:output_type -> aegis.v2.SetupPasswordResponse
-	13, // 19: aegis.v2.AuthService.GetMe:output_type -> aegis.v2.GetMeResponse
-	15, // 20: aegis.v2.AuthService.UpdateProfile:output_type -> aegis.v2.UpdateProfileResponse
-	17, // 21: aegis.v2.AuthService.UpdateEmail:output_type -> aegis.v2.UpdateEmailResponse
-	19, // 22: aegis.v2.AuthService.UpdatePassword:output_type -> aegis.v2.UpdatePasswordResponse
-	21, // 23: aegis.v2.AuthService.RemoveAvatar:output_type -> aegis.v2.RemoveAvatarResponse
-	23, // 24: aegis.v2.AuthService.ForgotPassword:output_type -> aegis.v2.ForgotPasswordResponse
-	25, // 25: aegis.v2.AuthService.ResetPassword:output_type -> aegis.v2.ResetPasswordResponse
-	13, // [13:26] is the sub-list for method output_type
-	0,  // [0:13] is the sub-list for method input_type
-	0,  // [0:0] is the sub-list for extension type_name
-	0,  // [0:0] is the sub-list for extension extendee
-	0,  // [0:0] is the sub-list for field type_name
+	26, // 0: aegis.v2.SetupPasswordResponse.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 1: aegis.v2.AuthService.Register:input_type -> aegis.v2.RegisterRequest
+	2,  // 2: aegis.v2.AuthService.SwitchWorkspace:input_type -> aegis.v2.SwitchWorkspaceRequest
+	4,  // 3: aegis.v2.AuthService.Login:input_type -> aegis.v2.LoginRequest
+	6,  // 4: aegis.v2.AuthService.Refresh:input_type -> aegis.v2.RefreshRequest
+	8,  // 5: aegis.v2.AuthService.Logout:input_type -> aegis.v2.LogoutRequest
+	10, // 6: aegis.v2.AuthService.SetupPassword:input_type -> aegis.v2.SetupPasswordRequest
+	12, // 7: aegis.v2.AuthService.GetMe:input_type -> aegis.v2.GetMeRequest
+	14, // 8: aegis.v2.AuthService.UpdateProfile:input_type -> aegis.v2.UpdateProfileRequest
+	16, // 9: aegis.v2.AuthService.UpdateEmail:input_type -> aegis.v2.UpdateEmailRequest
+	18, // 10: aegis.v2.AuthService.UpdatePassword:input_type -> aegis.v2.UpdatePasswordRequest
+	20, // 11: aegis.v2.AuthService.RemoveAvatar:input_type -> aegis.v2.RemoveAvatarRequest
+	22, // 12: aegis.v2.AuthService.ForgotPassword:input_type -> aegis.v2.ForgotPasswordRequest
+	24, // 13: aegis.v2.AuthService.ResetPassword:input_type -> aegis.v2.ResetPasswordRequest
+	1,  // 14: aegis.v2.AuthService.Register:output_type -> aegis.v2.RegisterResponse
+	3,  // 15: aegis.v2.AuthService.SwitchWorkspace:output_type -> aegis.v2.SwitchWorkspaceResponse
+	5,  // 16: aegis.v2.AuthService.Login:output_type -> aegis.v2.LoginResponse
+	7,  // 17: aegis.v2.AuthService.Refresh:output_type -> aegis.v2.RefreshResponse
+	9,  // 18: aegis.v2.AuthService.Logout:output_type -> aegis.v2.LogoutResponse
+	11, // 19: aegis.v2.AuthService.SetupPassword:output_type -> aegis.v2.SetupPasswordResponse
+	13, // 20: aegis.v2.AuthService.GetMe:output_type -> aegis.v2.GetMeResponse
+	15, // 21: aegis.v2.AuthService.UpdateProfile:output_type -> aegis.v2.UpdateProfileResponse
+	17, // 22: aegis.v2.AuthService.UpdateEmail:output_type -> aegis.v2.UpdateEmailResponse
+	19, // 23: aegis.v2.AuthService.UpdatePassword:output_type -> aegis.v2.UpdatePasswordResponse
+	21, // 24: aegis.v2.AuthService.RemoveAvatar:output_type -> aegis.v2.RemoveAvatarResponse
+	23, // 25: aegis.v2.AuthService.ForgotPassword:output_type -> aegis.v2.ForgotPasswordResponse
+	25, // 26: aegis.v2.AuthService.ResetPassword:output_type -> aegis.v2.ResetPasswordResponse
+	14, // [14:27] is the sub-list for method output_type
+	1,  // [1:14] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_aegis_v2_auth_proto_init() }
