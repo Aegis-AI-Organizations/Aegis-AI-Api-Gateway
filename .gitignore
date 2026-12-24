@@ -32,3 +32,4 @@ go.work.sum
 # Operating system files
 .DS_Store
 ```
+.worktrees/
