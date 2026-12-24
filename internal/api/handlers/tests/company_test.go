@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	agrpc "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc"
 	v1 "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2"
@@ -16,10 +17,12 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type MockWorkspaceServiceClient struct {
@@ -445,12 +448,18 @@ func TestRotateAgentTokenHandler_Success(t *testing.T) {
 	c.Request, _ = http.NewRequest("POST", "/companies/me/agent-token/rotate", nil)
 
 	mockCompany.On("RotateAgentToken", mock.Anything, &v1.RotateAgentTokenRequest{}).
-		Return(&v1.RotateAgentTokenResponse{AgentToken: "ag_rotated-token"}, nil)
+		Return(&v1.RotateAgentTokenResponse{
+			AgentToken: "ag_rotated-token",
+			ExpiresAt:  timestamppb.New(time.Now().Add(20 * time.Minute)),
+		}, nil)
 
 	api.RotateAgentTokenHandler(c)
 
 	assert.Equal(t, http.StatusCreated, w.Code)
-	assert.Contains(t, w.Body.String(), "ag_rotated-token")
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, "ag_rotated-token", resp["agent_token"])
+	assert.NotEmpty(t, resp["agent_token_expires_at"])
 }
 
 func TestRotateAgentTokenHandler_Forbidden(t *testing.T) {
