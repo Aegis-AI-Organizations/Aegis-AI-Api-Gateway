@@ -250,7 +250,15 @@ func (a *API) rotateAgentToken(c *gin.Context, workspaceID string) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{"agent_token": resp.AgentToken})
+	expiresAt := ""
+	if resp.GetExpiresAt() != nil {
+		expiresAt = resp.GetExpiresAt().AsTime().Format(time.RFC3339)
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"agent_token":            resp.AgentToken,
+		"agent_token_expires_at": expiresAt,
+	})
 }
 
 // RevokeAgentTokenHandler invalidates the current agent deployment token.

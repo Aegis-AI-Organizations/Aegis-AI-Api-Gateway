@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	agrpc "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc"
 	v1 "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2"
@@ -18,6 +19,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type MockAuthServiceClient struct {
@@ -237,6 +239,7 @@ func TestSetupPasswordHandler_Success(t *testing.T) {
 		AccessToken:  "access",
 		RefreshToken: "refresh",
 		AgentToken:   "ag_once",
+		ExpiresAt:    timestamppb.New(time.Now().Add(20 * time.Minute)),
 	}, nil)
 
 	api.SetupPasswordHandler(c)
@@ -246,6 +249,7 @@ func TestSetupPasswordHandler_Success(t *testing.T) {
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Equal(t, "access", resp["access_token"])
 	assert.Equal(t, "ag_once", resp["agent_token"])
+	assert.NotEmpty(t, resp["agent_token_expires_at"])
 	assert.Equal(t, float64(900), resp["expires_in"])
 
 	cookies := w.Result().Cookies()
@@ -258,6 +262,35 @@ func TestSetupPasswordHandler_Success(t *testing.T) {
 		}
 	}
 	assert.True(t, found)
+}
+
+func TestSetupPasswordHandler_CollaboratorHasNoAgentTokenExpiry(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{
+		GRPCClient: &agrpc.Client{
+			AuthService: mockAuth,
+		},
+	}
+
+	payload := map[string]string{
+		"token":    "aegis_inv_token",
+		"password": "NewStrongPassword123!",
+	}
+	body, _ := json.Marshal(payload)
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/setup-password", bytes.NewBuffer(body))
+
+	mockAuth.On("SetupPassword", mock.Anything, mock.Anything).
+		Return(&v1.SetupPasswordResponse{AccessToken: "access", RefreshToken: "refresh"}, nil)
+
+	api.SetupPasswordHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, "", resp["agent_token_expires_at"])
 }
 
 func TestSetupPasswordHandler_InvalidPassword(t *testing.T) {
