@@ -6,13 +6,13 @@ import (
 )
 
 // ValidatePasswordComplexity ensures the password meets the following requirements:
-// - Minimum 8 characters
+// - Minimum 12 characters (matches the Brain's bcrypt-based minimum for registration)
 // - At least one uppercase letter
 // - At least one digit
 // - At least one special character
 func ValidatePasswordComplexity(password string) error {
-	if len(password) < 8 {
-		return errors.New("le mot de passe doit faire au moins 8 caractères")
+	if len(password) < 12 {
+		return errors.New("le mot de passe doit faire au moins 12 caractères")
 	}
 
 	var hasUpper, hasDigit, hasSpecial bool
