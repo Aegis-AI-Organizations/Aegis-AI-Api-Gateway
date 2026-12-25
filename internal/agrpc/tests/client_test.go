@@ -206,6 +206,38 @@ func (m *MockAuthServiceClient) RemoveAvatar(ctx context.Context, in *v1.RemoveA
 	return args.Get(0).(*v1.RemoveAvatarResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) StartTotpEnrollment(ctx context.Context, in *v1.StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*v1.StartTotpEnrollmentResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.StartTotpEnrollmentResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) ConfirmTotpEnrollment(ctx context.Context, in *v1.ConfirmTotpEnrollmentRequest, opts ...grpc.CallOption) (*v1.ConfirmTotpEnrollmentResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.ConfirmTotpEnrollmentResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) DisableTotp(ctx context.Context, in *v1.DisableTotpRequest, opts ...grpc.CallOption) (*v1.DisableTotpResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.DisableTotpResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) VerifyTotpLogin(ctx context.Context, in *v1.VerifyTotpLoginRequest, opts ...grpc.CallOption) (*v1.VerifyTotpLoginResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.VerifyTotpLoginResponse), args.Error(1)
+}
+
 type MockBillingServiceClient struct {
 	mock.Mock
 }
@@ -451,6 +483,36 @@ func TestClient_AuthMethods(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "a3", respS.AccessToken)
 	assert.Equal(t, "ag_once", respS.AgentToken)
+
+	// StartTotpEnrollment
+	mockAuth.On("StartTotpEnrollment", ctx, &v1.StartTotpEnrollmentRequest{}).
+		Return(&v1.StartTotpEnrollmentResponse{Secret: "sec", OtpauthUri: "otpauth://totp/..."}, nil)
+	respStart, err := client.StartTotpEnrollment(ctx)
+	assert.NoError(t, err)
+	assert.Equal(t, "sec", respStart.Secret)
+	assert.Equal(t, "otpauth://totp/...", respStart.OtpauthUri)
+
+	// ConfirmTotpEnrollment
+	mockAuth.On("ConfirmTotpEnrollment", ctx, &v1.ConfirmTotpEnrollmentRequest{Code: "123456"}).
+		Return(&v1.ConfirmTotpEnrollmentResponse{Success: true}, nil)
+	respConfirm, err := client.ConfirmTotpEnrollment(ctx, "123456")
+	assert.NoError(t, err)
+	assert.True(t, respConfirm.Success)
+
+	// DisableTotp
+	mockAuth.On("DisableTotp", ctx, &v1.DisableTotpRequest{Password: "p", Code: "123456"}).
+		Return(&v1.DisableTotpResponse{Success: true}, nil)
+	respDisable, err := client.DisableTotp(ctx, "p", "123456")
+	assert.NoError(t, err)
+	assert.True(t, respDisable.Success)
+
+	// VerifyTotpLogin
+	mockAuth.On("VerifyTotpLogin", mock.Anything, &v1.VerifyTotpLoginRequest{MfaToken: "mfa", Code: "123456"}).
+		Return(&v1.VerifyTotpLoginResponse{AccessToken: "a4", RefreshToken: "r4"}, nil)
+	respVerify, err := client.VerifyTotpLogin(ctx, "mfa", "123456", "1.2.3.4", "ua")
+	assert.NoError(t, err)
+	assert.Equal(t, "a4", respVerify.AccessToken)
+	assert.Equal(t, "r4", respVerify.RefreshToken)
 }
 
 func TestClient_NilServices(t *testing.T) {
@@ -490,6 +552,18 @@ func TestClient_NilServices(t *testing.T) {
 	assert.Error(t, err)
 
 	_, err = client.GetUploadLink(context.Background(), "a", "f")
+	assert.Error(t, err)
+
+	_, err = client.StartTotpEnrollment(context.Background())
+	assert.Error(t, err)
+
+	_, err = client.ConfirmTotpEnrollment(context.Background(), "123456")
+	assert.Error(t, err)
+
+	_, err = client.DisableTotp(context.Background(), "p", "123456")
+	assert.Error(t, err)
+
+	_, err = client.VerifyTotpLogin(context.Background(), "mfa", "123456", "1.2.3.4", "ua")
 	assert.Error(t, err)
 }
 
