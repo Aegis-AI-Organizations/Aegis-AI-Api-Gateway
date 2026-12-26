@@ -98,6 +98,11 @@ func (a *API) LoginHandler(c *gin.Context) {
 		return
 	}
 
+	if resp.RequiresTotp {
+		c.JSON(http.StatusOK, gin.H{"requires_totp": true, "mfa_token": resp.MfaToken})
+		return
+	}
+
 	// Set Refresh Token in HttpOnly cookie
 	// MaxAge: 7 days (604800 seconds)
 	setRefreshCookie(c, resp.RefreshToken)

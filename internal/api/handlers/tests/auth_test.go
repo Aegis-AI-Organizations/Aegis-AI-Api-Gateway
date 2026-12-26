@@ -140,6 +140,38 @@ func (m *MockAuthServiceClient) RevokeOtherSessions(ctx context.Context, in *v1.
 	return args.Get(0).(*v1.RevokeOtherSessionsResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) StartTotpEnrollment(ctx context.Context, in *v1.StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*v1.StartTotpEnrollmentResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.StartTotpEnrollmentResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) ConfirmTotpEnrollment(ctx context.Context, in *v1.ConfirmTotpEnrollmentRequest, opts ...grpc.CallOption) (*v1.ConfirmTotpEnrollmentResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.ConfirmTotpEnrollmentResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) DisableTotp(ctx context.Context, in *v1.DisableTotpRequest, opts ...grpc.CallOption) (*v1.DisableTotpResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.DisableTotpResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) VerifyTotpLogin(ctx context.Context, in *v1.VerifyTotpLoginRequest, opts ...grpc.CallOption) (*v1.VerifyTotpLoginResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.VerifyTotpLoginResponse), args.Error(1)
+}
+
 func TestLoginHandler_Success(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	mockAuth := new(MockAuthServiceClient)
@@ -668,6 +700,30 @@ func TestResetPasswordHandler_WeakPassword(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	mockAuth.AssertNotCalled(t, "ResetPassword", mock.Anything, mock.Anything)
+}
+
+func TestLoginHandler_RequiresTotp_NoCookieSet(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	payload := map[string]string{"email": "test@example.com", "password": "password"}
+	body, _ := json.Marshal(payload)
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/login", bytes.NewBuffer(body))
+
+	mockAuth.On("Login", mock.Anything, &v1.LoginRequest{Email: "test@example.com", Password: "password"}).
+		Return(&v1.LoginResponse{RequiresTotp: true, MfaToken: "xyz"}, nil)
+
+	api.LoginHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, map[string]interface{}{"requires_totp": true, "mfa_token": "xyz"}, resp)
+
+	assert.Empty(t, w.Header().Values("Set-Cookie"), "refresh_token cookie must not be set when TOTP is required")
 }
 
 func TestLoginHandler_ForwardsClientIPAndUserAgent(t *testing.T) {
