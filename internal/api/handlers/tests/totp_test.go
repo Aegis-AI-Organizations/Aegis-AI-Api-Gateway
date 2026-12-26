@@ -119,6 +119,25 @@ func TestDisableTotpHandler_Success(t *testing.T) {
 	assert.Equal(t, true, resp["success"])
 }
 
+func TestDisableTotpHandler_WrongPasswordOrCode(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	mockAuth.On("DisableTotp", mock.Anything, mock.Anything).
+		Return(nil, status.Error(codes.InvalidArgument, "wrong password or code"))
+
+	payload := map[string]string{"password": "wrong", "code": "000000"}
+	body, _ := json.Marshal(payload)
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/totp/disable", bytes.NewBuffer(body))
+
+	api.DisableTotpHandler(c)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
 func TestVerifyTotpLoginHandler_Success_SetsCookie(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	mockAuth := new(MockAuthServiceClient)
