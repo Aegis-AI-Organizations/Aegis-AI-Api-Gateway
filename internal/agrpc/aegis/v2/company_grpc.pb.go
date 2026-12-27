@@ -19,21 +19,24 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	WorkspaceService_ListWorkspaces_FullMethodName            = "/aegis.v2.WorkspaceService/ListWorkspaces"
-	WorkspaceService_CreateWorkspace_FullMethodName           = "/aegis.v2.WorkspaceService/CreateWorkspace"
-	WorkspaceService_SetWorkspaceVisibility_FullMethodName    = "/aegis.v2.WorkspaceService/SetWorkspaceVisibility"
-	WorkspaceService_InviteWorkspaceMember_FullMethodName     = "/aegis.v2.WorkspaceService/InviteWorkspaceMember"
-	WorkspaceService_AcceptWorkspaceInvitation_FullMethodName = "/aegis.v2.WorkspaceService/AcceptWorkspaceInvitation"
-	WorkspaceService_ListWorkspaceMembers_FullMethodName      = "/aegis.v2.WorkspaceService/ListWorkspaceMembers"
-	WorkspaceService_UpdateWorkspaceMember_FullMethodName     = "/aegis.v2.WorkspaceService/UpdateWorkspaceMember"
-	WorkspaceService_RemoveWorkspaceMember_FullMethodName     = "/aegis.v2.WorkspaceService/RemoveWorkspaceMember"
-	WorkspaceService_CreateCompany_FullMethodName             = "/aegis.v2.WorkspaceService/CreateCompany"
-	WorkspaceService_ListCompanies_FullMethodName             = "/aegis.v2.WorkspaceService/ListCompanies"
-	WorkspaceService_OnboardCompany_FullMethodName            = "/aegis.v2.WorkspaceService/OnboardCompany"
-	WorkspaceService_RotateAgentToken_FullMethodName          = "/aegis.v2.WorkspaceService/RotateAgentToken"
-	WorkspaceService_RevokeAgentToken_FullMethodName          = "/aegis.v2.WorkspaceService/RevokeAgentToken"
-	WorkspaceService_WatchCompanyUpdates_FullMethodName       = "/aegis.v2.WorkspaceService/WatchCompanyUpdates"
-	WorkspaceService_ListAuditLogs_FullMethodName             = "/aegis.v2.WorkspaceService/ListAuditLogs"
+	WorkspaceService_ListWorkspaces_FullMethodName                = "/aegis.v2.WorkspaceService/ListWorkspaces"
+	WorkspaceService_CreateWorkspace_FullMethodName               = "/aegis.v2.WorkspaceService/CreateWorkspace"
+	WorkspaceService_SetWorkspaceVisibility_FullMethodName        = "/aegis.v2.WorkspaceService/SetWorkspaceVisibility"
+	WorkspaceService_InviteWorkspaceMember_FullMethodName         = "/aegis.v2.WorkspaceService/InviteWorkspaceMember"
+	WorkspaceService_AcceptWorkspaceInvitation_FullMethodName     = "/aegis.v2.WorkspaceService/AcceptWorkspaceInvitation"
+	WorkspaceService_GetWorkspaceInvitation_FullMethodName        = "/aegis.v2.WorkspaceService/GetWorkspaceInvitation"
+	WorkspaceService_AcceptWorkspaceInvitationById_FullMethodName = "/aegis.v2.WorkspaceService/AcceptWorkspaceInvitationById"
+	WorkspaceService_DeclineWorkspaceInvitation_FullMethodName    = "/aegis.v2.WorkspaceService/DeclineWorkspaceInvitation"
+	WorkspaceService_ListWorkspaceMembers_FullMethodName          = "/aegis.v2.WorkspaceService/ListWorkspaceMembers"
+	WorkspaceService_UpdateWorkspaceMember_FullMethodName         = "/aegis.v2.WorkspaceService/UpdateWorkspaceMember"
+	WorkspaceService_RemoveWorkspaceMember_FullMethodName         = "/aegis.v2.WorkspaceService/RemoveWorkspaceMember"
+	WorkspaceService_CreateCompany_FullMethodName                 = "/aegis.v2.WorkspaceService/CreateCompany"
+	WorkspaceService_ListCompanies_FullMethodName                 = "/aegis.v2.WorkspaceService/ListCompanies"
+	WorkspaceService_OnboardCompany_FullMethodName                = "/aegis.v2.WorkspaceService/OnboardCompany"
+	WorkspaceService_RotateAgentToken_FullMethodName              = "/aegis.v2.WorkspaceService/RotateAgentToken"
+	WorkspaceService_RevokeAgentToken_FullMethodName              = "/aegis.v2.WorkspaceService/RevokeAgentToken"
+	WorkspaceService_WatchCompanyUpdates_FullMethodName           = "/aegis.v2.WorkspaceService/WatchCompanyUpdates"
+	WorkspaceService_ListAuditLogs_FullMethodName                 = "/aegis.v2.WorkspaceService/ListAuditLogs"
 )
 
 // WorkspaceServiceClient is the client API for WorkspaceService service.
@@ -51,6 +54,9 @@ type WorkspaceServiceClient interface {
 	InviteWorkspaceMember(ctx context.Context, in *InviteWorkspaceMemberRequest, opts ...grpc.CallOption) (*InviteWorkspaceMemberResponse, error)
 	// INVALID_ARGUMENT: expired token; PERMISSION_DENIED: wrong email.
 	AcceptWorkspaceInvitation(ctx context.Context, in *AcceptWorkspaceInvitationRequest, opts ...grpc.CallOption) (*AcceptWorkspaceInvitationResponse, error)
+	GetWorkspaceInvitation(ctx context.Context, in *GetWorkspaceInvitationRequest, opts ...grpc.CallOption) (*GetWorkspaceInvitationResponse, error)
+	AcceptWorkspaceInvitationById(ctx context.Context, in *AcceptWorkspaceInvitationByIdRequest, opts ...grpc.CallOption) (*AcceptWorkspaceInvitationResponse, error)
+	DeclineWorkspaceInvitation(ctx context.Context, in *DeclineWorkspaceInvitationRequest, opts ...grpc.CallOption) (*DeclineWorkspaceInvitationResponse, error)
 	ListWorkspaceMembers(ctx context.Context, in *ListWorkspaceMembersRequest, opts ...grpc.CallOption) (*ListWorkspaceMembersResponse, error)
 	UpdateWorkspaceMember(ctx context.Context, in *UpdateWorkspaceMemberRequest, opts ...grpc.CallOption) (*UpdateWorkspaceMemberResponse, error)
 	RemoveWorkspaceMember(ctx context.Context, in *RemoveWorkspaceMemberRequest, opts ...grpc.CallOption) (*RemoveWorkspaceMemberResponse, error)
@@ -122,6 +128,36 @@ func (c *workspaceServiceClient) AcceptWorkspaceInvitation(ctx context.Context, 
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AcceptWorkspaceInvitationResponse)
 	err := c.cc.Invoke(ctx, WorkspaceService_AcceptWorkspaceInvitation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workspaceServiceClient) GetWorkspaceInvitation(ctx context.Context, in *GetWorkspaceInvitationRequest, opts ...grpc.CallOption) (*GetWorkspaceInvitationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetWorkspaceInvitationResponse)
+	err := c.cc.Invoke(ctx, WorkspaceService_GetWorkspaceInvitation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workspaceServiceClient) AcceptWorkspaceInvitationById(ctx context.Context, in *AcceptWorkspaceInvitationByIdRequest, opts ...grpc.CallOption) (*AcceptWorkspaceInvitationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AcceptWorkspaceInvitationResponse)
+	err := c.cc.Invoke(ctx, WorkspaceService_AcceptWorkspaceInvitationById_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workspaceServiceClient) DeclineWorkspaceInvitation(ctx context.Context, in *DeclineWorkspaceInvitationRequest, opts ...grpc.CallOption) (*DeclineWorkspaceInvitationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeclineWorkspaceInvitationResponse)
+	err := c.cc.Invoke(ctx, WorkspaceService_DeclineWorkspaceInvitation_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -252,6 +288,9 @@ type WorkspaceServiceServer interface {
 	InviteWorkspaceMember(context.Context, *InviteWorkspaceMemberRequest) (*InviteWorkspaceMemberResponse, error)
 	// INVALID_ARGUMENT: expired token; PERMISSION_DENIED: wrong email.
 	AcceptWorkspaceInvitation(context.Context, *AcceptWorkspaceInvitationRequest) (*AcceptWorkspaceInvitationResponse, error)
+	GetWorkspaceInvitation(context.Context, *GetWorkspaceInvitationRequest) (*GetWorkspaceInvitationResponse, error)
+	AcceptWorkspaceInvitationById(context.Context, *AcceptWorkspaceInvitationByIdRequest) (*AcceptWorkspaceInvitationResponse, error)
+	DeclineWorkspaceInvitation(context.Context, *DeclineWorkspaceInvitationRequest) (*DeclineWorkspaceInvitationResponse, error)
 	ListWorkspaceMembers(context.Context, *ListWorkspaceMembersRequest) (*ListWorkspaceMembersResponse, error)
 	UpdateWorkspaceMember(context.Context, *UpdateWorkspaceMemberRequest) (*UpdateWorkspaceMemberResponse, error)
 	RemoveWorkspaceMember(context.Context, *RemoveWorkspaceMemberRequest) (*RemoveWorkspaceMemberResponse, error)
@@ -293,6 +332,15 @@ func (UnimplementedWorkspaceServiceServer) InviteWorkspaceMember(context.Context
 }
 func (UnimplementedWorkspaceServiceServer) AcceptWorkspaceInvitation(context.Context, *AcceptWorkspaceInvitationRequest) (*AcceptWorkspaceInvitationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AcceptWorkspaceInvitation not implemented")
+}
+func (UnimplementedWorkspaceServiceServer) GetWorkspaceInvitation(context.Context, *GetWorkspaceInvitationRequest) (*GetWorkspaceInvitationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWorkspaceInvitation not implemented")
+}
+func (UnimplementedWorkspaceServiceServer) AcceptWorkspaceInvitationById(context.Context, *AcceptWorkspaceInvitationByIdRequest) (*AcceptWorkspaceInvitationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AcceptWorkspaceInvitationById not implemented")
+}
+func (UnimplementedWorkspaceServiceServer) DeclineWorkspaceInvitation(context.Context, *DeclineWorkspaceInvitationRequest) (*DeclineWorkspaceInvitationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeclineWorkspaceInvitation not implemented")
 }
 func (UnimplementedWorkspaceServiceServer) ListWorkspaceMembers(context.Context, *ListWorkspaceMembersRequest) (*ListWorkspaceMembersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListWorkspaceMembers not implemented")
@@ -431,6 +479,60 @@ func _WorkspaceService_AcceptWorkspaceInvitation_Handler(srv interface{}, ctx co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WorkspaceServiceServer).AcceptWorkspaceInvitation(ctx, req.(*AcceptWorkspaceInvitationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkspaceService_GetWorkspaceInvitation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetWorkspaceInvitationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspaceServiceServer).GetWorkspaceInvitation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspaceService_GetWorkspaceInvitation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspaceServiceServer).GetWorkspaceInvitation(ctx, req.(*GetWorkspaceInvitationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkspaceService_AcceptWorkspaceInvitationById_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AcceptWorkspaceInvitationByIdRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspaceServiceServer).AcceptWorkspaceInvitationById(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspaceService_AcceptWorkspaceInvitationById_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspaceServiceServer).AcceptWorkspaceInvitationById(ctx, req.(*AcceptWorkspaceInvitationByIdRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkspaceService_DeclineWorkspaceInvitation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeclineWorkspaceInvitationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspaceServiceServer).DeclineWorkspaceInvitation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspaceService_DeclineWorkspaceInvitation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspaceServiceServer).DeclineWorkspaceInvitation(ctx, req.(*DeclineWorkspaceInvitationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -634,6 +736,18 @@ var WorkspaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AcceptWorkspaceInvitation",
 			Handler:    _WorkspaceService_AcceptWorkspaceInvitation_Handler,
+		},
+		{
+			MethodName: "GetWorkspaceInvitation",
+			Handler:    _WorkspaceService_GetWorkspaceInvitation_Handler,
+		},
+		{
+			MethodName: "AcceptWorkspaceInvitationById",
+			Handler:    _WorkspaceService_AcceptWorkspaceInvitationById_Handler,
+		},
+		{
+			MethodName: "DeclineWorkspaceInvitation",
+			Handler:    _WorkspaceService_DeclineWorkspaceInvitation_Handler,
 		},
 		{
 			MethodName: "ListWorkspaceMembers",
