@@ -204,3 +204,53 @@ func (a *API) RemoveWorkspaceMemberHandler(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"success": resp.GetSuccess()})
 }
+
+// GetWorkspaceInvitationHandler returns the details of a pending invitation addressed to the caller.
+func (a *API) GetWorkspaceInvitationHandler(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	resp, err := a.GRPCClient.GetWorkspaceInvitation(ctx, c.Param("id"))
+	if err != nil {
+		c.JSON(workspaceErrorStatus(err), gin.H{"error": "Failed to get workspace invitation"})
+		return
+	}
+	expiresAt := ""
+	if resp.GetExpiresAt() != nil {
+		expiresAt = resp.GetExpiresAt().AsTime().UTC().Format(time.RFC3339)
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"id":               resp.GetId(),
+		"workspace_id":     resp.GetWorkspaceId(),
+		"workspace_name":   resp.GetWorkspaceName(),
+		"role":             resp.GetRole(),
+		"invited_by_email": resp.GetInvitedByEmail(),
+		"state":            resp.GetState(),
+		"expires_at":       expiresAt,
+	})
+}
+
+// AcceptWorkspaceInvitationByIDHandler accepts an invitation addressed to the caller by its id.
+func (a *API) AcceptWorkspaceInvitationByIDHandler(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	resp, err := a.GRPCClient.AcceptWorkspaceInvitationByID(ctx, c.Param("id"))
+	if err != nil {
+		c.JSON(workspaceErrorStatus(err), gin.H{"error": "Failed to accept workspace invitation"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"workspace": workspaceSummaryJSON(resp.GetWorkspace())})
+}
+
+// DeclineWorkspaceInvitationHandler declines an invitation addressed to the caller.
+func (a *API) DeclineWorkspaceInvitationHandler(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	if _, err := a.GRPCClient.DeclineWorkspaceInvitation(ctx, c.Param("id")); err != nil {
+		c.JSON(workspaceErrorStatus(err), gin.H{"error": "Failed to decline workspace invitation"})
+		return
+	}
+	c.Status(http.StatusNoContent)
+}

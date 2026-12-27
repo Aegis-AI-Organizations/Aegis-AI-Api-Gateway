@@ -25,7 +25,8 @@ type Client struct {
 	ScanService          v1.ScanServiceClient
 	VulnerabilityService v1.VulnerabilityServiceClient
 	AuthService          v1.AuthServiceClient
-	WorkspaceService       v1.WorkspaceServiceClient
+	WorkspaceService     v1.WorkspaceServiceClient
+	NotificationService  v1.NotificationServiceClient
 	BillingService       v1.BillingServiceClient
 	InternalAuthService  v1.InternalAuthServiceClient
 	AgentService         v1.AgentServiceClient
@@ -151,7 +152,8 @@ func NewClient(addr string, conf TLSConfig) (*Client, error) {
 		ScanService:          v1.NewScanServiceClient(conn),
 		VulnerabilityService: v1.NewVulnerabilityServiceClient(conn),
 		AuthService:          v1.NewAuthServiceClient(conn),
-		WorkspaceService:       v1.NewWorkspaceServiceClient(conn),
+		WorkspaceService:     v1.NewWorkspaceServiceClient(conn),
+		NotificationService:  v1.NewNotificationServiceClient(conn),
 		BillingService:       v1.NewBillingServiceClient(conn),
 		InternalAuthService:  v1.NewInternalAuthServiceClient(conn),
 		AgentService:         v1.NewAgentServiceClient(conn),
@@ -627,8 +629,8 @@ func (c *Client) ListAuditLogs(ctx context.Context, limit, offset int32, workspa
 		return nil, fmt.Errorf("workspace service not initialized")
 	}
 	return c.WorkspaceService.ListAuditLogs(WithMetadata(ctx), &v1.ListAuditLogsRequest{
-		Limit:     limit,
-		Offset:    offset,
+		Limit:       limit,
+		Offset:      offset,
 		WorkspaceId: workspaceID,
 	})
 }
@@ -646,8 +648,8 @@ func (c *Client) GetLedger(ctx context.Context, workspaceID string, limit, offse
 	}
 	return c.BillingService.GetLedger(WithMetadata(ctx), &v1.GetLedgerRequest{
 		WorkspaceId: workspaceID,
-		Limit:     limit,
-		Offset:    offset,
+		Limit:       limit,
+		Offset:      offset,
 	})
 }
 
@@ -657,8 +659,8 @@ func (c *Client) AdjustTokens(ctx context.Context, workspaceID string, amount in
 	}
 	return c.BillingService.AdjustTokens(WithMetadata(ctx), &v1.AdjustTokensRequest{
 		WorkspaceId: workspaceID,
-		Amount:    amount,
-		Reason:    reason,
+		Amount:      amount,
+		Reason:      reason,
 	})
 }
 
@@ -682,7 +684,7 @@ func (c *Client) GetUsageStats(ctx context.Context, workspaceID string, days int
 	}
 	return c.BillingService.GetUsageStats(WithMetadata(ctx), &v1.GetUsageStatsRequest{
 		WorkspaceId: workspaceID,
-		Days:      days,
+		Days:        days,
 	})
 }
 func (c *Client) VerifyToken(ctx context.Context, token string) (*v1.VerifyTokenResponse, error) {
@@ -749,4 +751,39 @@ func (c *Client) VerifyAgentSecret(ctx context.Context, agentID, secret string) 
 		AgentId: agentID,
 		Secret:  secret,
 	})
+}
+
+func (c *Client) ListNotifications(ctx context.Context, limit int32, before string) (*v1.ListNotificationsResponse, error) {
+	if c.NotificationService == nil {
+		return nil, fmt.Errorf("notification service not initialized")
+	}
+	return c.NotificationService.ListNotifications(WithMetadata(ctx), &v1.ListNotificationsRequest{Limit: limit, Before: before})
+}
+
+func (c *Client) MarkNotificationsRead(ctx context.Context, ids []string, all bool) (*v1.MarkNotificationsReadResponse, error) {
+	if c.NotificationService == nil {
+		return nil, fmt.Errorf("notification service not initialized")
+	}
+	return c.NotificationService.MarkNotificationsRead(WithMetadata(ctx), &v1.MarkNotificationsReadRequest{Ids: ids, All: all})
+}
+
+func (c *Client) GetWorkspaceInvitation(ctx context.Context, id string) (*v1.GetWorkspaceInvitationResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
+	}
+	return c.WorkspaceService.GetWorkspaceInvitation(WithMetadata(ctx), &v1.GetWorkspaceInvitationRequest{InvitationId: id})
+}
+
+func (c *Client) AcceptWorkspaceInvitationByID(ctx context.Context, id string) (*v1.AcceptWorkspaceInvitationResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
+	}
+	return c.WorkspaceService.AcceptWorkspaceInvitationById(WithMetadata(ctx), &v1.AcceptWorkspaceInvitationByIdRequest{InvitationId: id})
+}
+
+func (c *Client) DeclineWorkspaceInvitation(ctx context.Context, id string) (*v1.DeclineWorkspaceInvitationResponse, error) {
+	if c.WorkspaceService == nil {
+		return nil, fmt.Errorf("workspace service not initialized")
+	}
+	return c.WorkspaceService.DeclineWorkspaceInvitation(WithMetadata(ctx), &v1.DeclineWorkspaceInvitationRequest{InvitationId: id})
 }
