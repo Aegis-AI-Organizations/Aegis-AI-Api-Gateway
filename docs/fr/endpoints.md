@@ -101,6 +101,16 @@ Le rôle `billing_client` existe encore pour compatibilité, mais n'a aucun acc�
 
 Un secret agent invalide ou non concordant renvoie 403 ; un identifiant manquant renvoie 401.
 
+## Notifications et invitations de workspace
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/notifications` | Tout JWT | Paramètres `limit` et `before` (curseur RFC3339) ; renvoie `notifications` (`payload` est un objet JSON) et `unread_count` |
+| POST | `/api/notifications/read` | Tout JWT | Corps `ids` (tableau) et/ou `all` (booléen) ; renvoie `unread_count` |
+| GET | `/api/workspaces/invitations/{id}` | Tout JWT | Détails d'une invitation adressée à l'appelant |
+| POST | `/api/workspaces/invitations/{id}/accept` | Tout JWT | Même réponse que l'acceptation par jeton |
+| POST | `/api/workspaces/invitations/{id}/decline` | Tout JWT | Renvoie 204 |
+
 ## Erreurs et limites
 
 - Lorsque Redis est disponible, chaque IP est limitée à 100 requêtes par minute et les routes agent sont aussi limitées par agent ; un dépassement renvoie 429. Le limiteur laisse passer le trafic si Redis est indisponible.

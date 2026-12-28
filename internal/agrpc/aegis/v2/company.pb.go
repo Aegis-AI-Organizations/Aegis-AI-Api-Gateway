@@ -683,6 +683,266 @@ func (x *AcceptWorkspaceInvitationResponse) GetWorkspace() *WorkspaceSummary {
 	return nil
 }
 
+type GetWorkspaceInvitationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InvitationId  string                 `protobuf:"bytes,1,opt,name=invitation_id,json=invitationId,proto3" json:"invitation_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWorkspaceInvitationRequest) Reset() {
+	*x = GetWorkspaceInvitationRequest{}
+	mi := &file_aegis_v2_company_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkspaceInvitationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkspaceInvitationRequest) ProtoMessage() {}
+
+func (x *GetWorkspaceInvitationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_company_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkspaceInvitationRequest.ProtoReflect.Descriptor instead.
+func (*GetWorkspaceInvitationRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetWorkspaceInvitationRequest) GetInvitationId() string {
+	if x != nil {
+		return x.InvitationId
+	}
+	return ""
+}
+
+type GetWorkspaceInvitationResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	WorkspaceId    string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	WorkspaceName  string                 `protobuf:"bytes,3,opt,name=workspace_name,json=workspaceName,proto3" json:"workspace_name,omitempty"`
+	Role           string                 `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
+	InvitedByEmail string                 `protobuf:"bytes,5,opt,name=invited_by_email,json=invitedByEmail,proto3" json:"invited_by_email,omitempty"`
+	State          string                 `protobuf:"bytes,6,opt,name=state,proto3" json:"state,omitempty"`
+	ExpiresAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetWorkspaceInvitationResponse) Reset() {
+	*x = GetWorkspaceInvitationResponse{}
+	mi := &file_aegis_v2_company_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkspaceInvitationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkspaceInvitationResponse) ProtoMessage() {}
+
+func (x *GetWorkspaceInvitationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_company_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkspaceInvitationResponse.ProtoReflect.Descriptor instead.
+func (*GetWorkspaceInvitationResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetWorkspaceInvitationResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GetWorkspaceInvitationResponse) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+func (x *GetWorkspaceInvitationResponse) GetWorkspaceName() string {
+	if x != nil {
+		return x.WorkspaceName
+	}
+	return ""
+}
+
+func (x *GetWorkspaceInvitationResponse) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *GetWorkspaceInvitationResponse) GetInvitedByEmail() string {
+	if x != nil {
+		return x.InvitedByEmail
+	}
+	return ""
+}
+
+func (x *GetWorkspaceInvitationResponse) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *GetWorkspaceInvitationResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type AcceptWorkspaceInvitationByIdRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InvitationId  string                 `protobuf:"bytes,1,opt,name=invitation_id,json=invitationId,proto3" json:"invitation_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcceptWorkspaceInvitationByIdRequest) Reset() {
+	*x = AcceptWorkspaceInvitationByIdRequest{}
+	mi := &file_aegis_v2_company_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptWorkspaceInvitationByIdRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptWorkspaceInvitationByIdRequest) ProtoMessage() {}
+
+func (x *AcceptWorkspaceInvitationByIdRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_company_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptWorkspaceInvitationByIdRequest.ProtoReflect.Descriptor instead.
+func (*AcceptWorkspaceInvitationByIdRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *AcceptWorkspaceInvitationByIdRequest) GetInvitationId() string {
+	if x != nil {
+		return x.InvitationId
+	}
+	return ""
+}
+
+type DeclineWorkspaceInvitationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InvitationId  string                 `protobuf:"bytes,1,opt,name=invitation_id,json=invitationId,proto3" json:"invitation_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeclineWorkspaceInvitationRequest) Reset() {
+	*x = DeclineWorkspaceInvitationRequest{}
+	mi := &file_aegis_v2_company_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeclineWorkspaceInvitationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeclineWorkspaceInvitationRequest) ProtoMessage() {}
+
+func (x *DeclineWorkspaceInvitationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_company_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeclineWorkspaceInvitationRequest.ProtoReflect.Descriptor instead.
+func (*DeclineWorkspaceInvitationRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DeclineWorkspaceInvitationRequest) GetInvitationId() string {
+	if x != nil {
+		return x.InvitationId
+	}
+	return ""
+}
+
+type DeclineWorkspaceInvitationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeclineWorkspaceInvitationResponse) Reset() {
+	*x = DeclineWorkspaceInvitationResponse{}
+	mi := &file_aegis_v2_company_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeclineWorkspaceInvitationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeclineWorkspaceInvitationResponse) ProtoMessage() {}
+
+func (x *DeclineWorkspaceInvitationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_company_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeclineWorkspaceInvitationResponse.ProtoReflect.Descriptor instead.
+func (*DeclineWorkspaceInvitationResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{15}
+}
+
 type WorkspaceMember struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -694,7 +954,7 @@ type WorkspaceMember struct {
 
 func (x *WorkspaceMember) Reset() {
 	*x = WorkspaceMember{}
-	mi := &file_aegis_v2_company_proto_msgTypes[11]
+	mi := &file_aegis_v2_company_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -706,7 +966,7 @@ func (x *WorkspaceMember) String() string {
 func (*WorkspaceMember) ProtoMessage() {}
 
 func (x *WorkspaceMember) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[11]
+	mi := &file_aegis_v2_company_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -719,7 +979,7 @@ func (x *WorkspaceMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceMember.ProtoReflect.Descriptor instead.
 func (*WorkspaceMember) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{11}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WorkspaceMember) GetUserId() string {
@@ -751,7 +1011,7 @@ type ListWorkspaceMembersRequest struct {
 
 func (x *ListWorkspaceMembersRequest) Reset() {
 	*x = ListWorkspaceMembersRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[12]
+	mi := &file_aegis_v2_company_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -763,7 +1023,7 @@ func (x *ListWorkspaceMembersRequest) String() string {
 func (*ListWorkspaceMembersRequest) ProtoMessage() {}
 
 func (x *ListWorkspaceMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[12]
+	mi := &file_aegis_v2_company_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -776,7 +1036,7 @@ func (x *ListWorkspaceMembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkspaceMembersRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkspaceMembersRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{12}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{17}
 }
 
 type ListWorkspaceMembersResponse struct {
@@ -788,7 +1048,7 @@ type ListWorkspaceMembersResponse struct {
 
 func (x *ListWorkspaceMembersResponse) Reset() {
 	*x = ListWorkspaceMembersResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[13]
+	mi := &file_aegis_v2_company_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -800,7 +1060,7 @@ func (x *ListWorkspaceMembersResponse) String() string {
 func (*ListWorkspaceMembersResponse) ProtoMessage() {}
 
 func (x *ListWorkspaceMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[13]
+	mi := &file_aegis_v2_company_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -813,7 +1073,7 @@ func (x *ListWorkspaceMembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkspaceMembersResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkspaceMembersResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{13}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListWorkspaceMembersResponse) GetMembers() []*WorkspaceMember {
@@ -833,7 +1093,7 @@ type UpdateWorkspaceMemberRequest struct {
 
 func (x *UpdateWorkspaceMemberRequest) Reset() {
 	*x = UpdateWorkspaceMemberRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[14]
+	mi := &file_aegis_v2_company_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -845,7 +1105,7 @@ func (x *UpdateWorkspaceMemberRequest) String() string {
 func (*UpdateWorkspaceMemberRequest) ProtoMessage() {}
 
 func (x *UpdateWorkspaceMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[14]
+	mi := &file_aegis_v2_company_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -858,7 +1118,7 @@ func (x *UpdateWorkspaceMemberRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkspaceMemberRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWorkspaceMemberRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{14}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UpdateWorkspaceMemberRequest) GetUserId() string {
@@ -884,7 +1144,7 @@ type UpdateWorkspaceMemberResponse struct {
 
 func (x *UpdateWorkspaceMemberResponse) Reset() {
 	*x = UpdateWorkspaceMemberResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[15]
+	mi := &file_aegis_v2_company_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -896,7 +1156,7 @@ func (x *UpdateWorkspaceMemberResponse) String() string {
 func (*UpdateWorkspaceMemberResponse) ProtoMessage() {}
 
 func (x *UpdateWorkspaceMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[15]
+	mi := &file_aegis_v2_company_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -909,7 +1169,7 @@ func (x *UpdateWorkspaceMemberResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkspaceMemberResponse.ProtoReflect.Descriptor instead.
 func (*UpdateWorkspaceMemberResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{15}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpdateWorkspaceMemberResponse) GetMember() *WorkspaceMember {
@@ -928,7 +1188,7 @@ type RemoveWorkspaceMemberRequest struct {
 
 func (x *RemoveWorkspaceMemberRequest) Reset() {
 	*x = RemoveWorkspaceMemberRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[16]
+	mi := &file_aegis_v2_company_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -940,7 +1200,7 @@ func (x *RemoveWorkspaceMemberRequest) String() string {
 func (*RemoveWorkspaceMemberRequest) ProtoMessage() {}
 
 func (x *RemoveWorkspaceMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[16]
+	mi := &file_aegis_v2_company_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -953,7 +1213,7 @@ func (x *RemoveWorkspaceMemberRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveWorkspaceMemberRequest.ProtoReflect.Descriptor instead.
 func (*RemoveWorkspaceMemberRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{16}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RemoveWorkspaceMemberRequest) GetUserId() string {
@@ -972,7 +1232,7 @@ type RemoveWorkspaceMemberResponse struct {
 
 func (x *RemoveWorkspaceMemberResponse) Reset() {
 	*x = RemoveWorkspaceMemberResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[17]
+	mi := &file_aegis_v2_company_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -984,7 +1244,7 @@ func (x *RemoveWorkspaceMemberResponse) String() string {
 func (*RemoveWorkspaceMemberResponse) ProtoMessage() {}
 
 func (x *RemoveWorkspaceMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[17]
+	mi := &file_aegis_v2_company_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -997,7 +1257,7 @@ func (x *RemoveWorkspaceMemberResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveWorkspaceMemberResponse.ProtoReflect.Descriptor instead.
 func (*RemoveWorkspaceMemberResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{17}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RemoveWorkspaceMemberResponse) GetSuccess() bool {
@@ -1018,7 +1278,7 @@ type ListAuditLogsRequest struct {
 
 func (x *ListAuditLogsRequest) Reset() {
 	*x = ListAuditLogsRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[18]
+	mi := &file_aegis_v2_company_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1030,7 +1290,7 @@ func (x *ListAuditLogsRequest) String() string {
 func (*ListAuditLogsRequest) ProtoMessage() {}
 
 func (x *ListAuditLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[18]
+	mi := &file_aegis_v2_company_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1043,7 +1303,7 @@ func (x *ListAuditLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListAuditLogsRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{18}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListAuditLogsRequest) GetLimit() int32 {
@@ -1077,7 +1337,7 @@ type ListAuditLogsResponse struct {
 
 func (x *ListAuditLogsResponse) Reset() {
 	*x = ListAuditLogsResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[19]
+	mi := &file_aegis_v2_company_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1089,7 +1349,7 @@ func (x *ListAuditLogsResponse) String() string {
 func (*ListAuditLogsResponse) ProtoMessage() {}
 
 func (x *ListAuditLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[19]
+	mi := &file_aegis_v2_company_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1102,7 +1362,7 @@ func (x *ListAuditLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogsResponse.ProtoReflect.Descriptor instead.
 func (*ListAuditLogsResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{19}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListAuditLogsResponse) GetLogs() []*AuditLogEntry {
@@ -1136,7 +1396,7 @@ type AuditLogEntry struct {
 
 func (x *AuditLogEntry) Reset() {
 	*x = AuditLogEntry{}
-	mi := &file_aegis_v2_company_proto_msgTypes[20]
+	mi := &file_aegis_v2_company_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1148,7 +1408,7 @@ func (x *AuditLogEntry) String() string {
 func (*AuditLogEntry) ProtoMessage() {}
 
 func (x *AuditLogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[20]
+	mi := &file_aegis_v2_company_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1161,7 +1421,7 @@ func (x *AuditLogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditLogEntry.ProtoReflect.Descriptor instead.
 func (*AuditLogEntry) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{20}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AuditLogEntry) GetId() string {
@@ -1235,7 +1495,7 @@ type WatchCompanyUpdatesRequest struct {
 
 func (x *WatchCompanyUpdatesRequest) Reset() {
 	*x = WatchCompanyUpdatesRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[21]
+	mi := &file_aegis_v2_company_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1247,7 +1507,7 @@ func (x *WatchCompanyUpdatesRequest) String() string {
 func (*WatchCompanyUpdatesRequest) ProtoMessage() {}
 
 func (x *WatchCompanyUpdatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[21]
+	mi := &file_aegis_v2_company_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1260,7 +1520,7 @@ func (x *WatchCompanyUpdatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchCompanyUpdatesRequest.ProtoReflect.Descriptor instead.
 func (*WatchCompanyUpdatesRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{21}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{26}
 }
 
 type WatchCompanyUpdatesResponse struct {
@@ -1274,7 +1534,7 @@ type WatchCompanyUpdatesResponse struct {
 
 func (x *WatchCompanyUpdatesResponse) Reset() {
 	*x = WatchCompanyUpdatesResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[22]
+	mi := &file_aegis_v2_company_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1286,7 +1546,7 @@ func (x *WatchCompanyUpdatesResponse) String() string {
 func (*WatchCompanyUpdatesResponse) ProtoMessage() {}
 
 func (x *WatchCompanyUpdatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[22]
+	mi := &file_aegis_v2_company_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1299,7 +1559,7 @@ func (x *WatchCompanyUpdatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchCompanyUpdatesResponse.ProtoReflect.Descriptor instead.
 func (*WatchCompanyUpdatesResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{22}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *WatchCompanyUpdatesResponse) GetEventType() string {
@@ -1335,7 +1595,7 @@ type CreateCompanyRequest struct {
 
 func (x *CreateCompanyRequest) Reset() {
 	*x = CreateCompanyRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[23]
+	mi := &file_aegis_v2_company_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1347,7 +1607,7 @@ func (x *CreateCompanyRequest) String() string {
 func (*CreateCompanyRequest) ProtoMessage() {}
 
 func (x *CreateCompanyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[23]
+	mi := &file_aegis_v2_company_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1360,7 +1620,7 @@ func (x *CreateCompanyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCompanyRequest.ProtoReflect.Descriptor instead.
 func (*CreateCompanyRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{23}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateCompanyRequest) GetName() string {
@@ -1401,7 +1661,7 @@ type CreateCompanyResponse struct {
 
 func (x *CreateCompanyResponse) Reset() {
 	*x = CreateCompanyResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[24]
+	mi := &file_aegis_v2_company_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1413,7 +1673,7 @@ func (x *CreateCompanyResponse) String() string {
 func (*CreateCompanyResponse) ProtoMessage() {}
 
 func (x *CreateCompanyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[24]
+	mi := &file_aegis_v2_company_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1426,7 +1686,7 @@ func (x *CreateCompanyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCompanyResponse.ProtoReflect.Descriptor instead.
 func (*CreateCompanyResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{24}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CreateCompanyResponse) GetId() string {
@@ -1457,7 +1717,7 @@ type OnboardCompanyRequest struct {
 
 func (x *OnboardCompanyRequest) Reset() {
 	*x = OnboardCompanyRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[25]
+	mi := &file_aegis_v2_company_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1469,7 +1729,7 @@ func (x *OnboardCompanyRequest) String() string {
 func (*OnboardCompanyRequest) ProtoMessage() {}
 
 func (x *OnboardCompanyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[25]
+	mi := &file_aegis_v2_company_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1482,7 +1742,7 @@ func (x *OnboardCompanyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardCompanyRequest.ProtoReflect.Descriptor instead.
 func (*OnboardCompanyRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{25}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *OnboardCompanyRequest) GetCompanyName() string {
@@ -1538,7 +1798,7 @@ type OnboardCompanyResponse struct {
 
 func (x *OnboardCompanyResponse) Reset() {
 	*x = OnboardCompanyResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[26]
+	mi := &file_aegis_v2_company_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1550,7 +1810,7 @@ func (x *OnboardCompanyResponse) String() string {
 func (*OnboardCompanyResponse) ProtoMessage() {}
 
 func (x *OnboardCompanyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[26]
+	mi := &file_aegis_v2_company_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1563,7 +1823,7 @@ func (x *OnboardCompanyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardCompanyResponse.ProtoReflect.Descriptor instead.
 func (*OnboardCompanyResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{26}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *OnboardCompanyResponse) GetWorkspaceId() string {
@@ -1596,7 +1856,7 @@ type RotateAgentTokenRequest struct {
 
 func (x *RotateAgentTokenRequest) Reset() {
 	*x = RotateAgentTokenRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[27]
+	mi := &file_aegis_v2_company_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1608,7 +1868,7 @@ func (x *RotateAgentTokenRequest) String() string {
 func (*RotateAgentTokenRequest) ProtoMessage() {}
 
 func (x *RotateAgentTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[27]
+	mi := &file_aegis_v2_company_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1621,7 +1881,7 @@ func (x *RotateAgentTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateAgentTokenRequest.ProtoReflect.Descriptor instead.
 func (*RotateAgentTokenRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{27}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RotateAgentTokenRequest) GetWorkspaceId() string {
@@ -1641,7 +1901,7 @@ type RotateAgentTokenResponse struct {
 
 func (x *RotateAgentTokenResponse) Reset() {
 	*x = RotateAgentTokenResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[28]
+	mi := &file_aegis_v2_company_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1653,7 +1913,7 @@ func (x *RotateAgentTokenResponse) String() string {
 func (*RotateAgentTokenResponse) ProtoMessage() {}
 
 func (x *RotateAgentTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[28]
+	mi := &file_aegis_v2_company_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1666,7 +1926,7 @@ func (x *RotateAgentTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateAgentTokenResponse.ProtoReflect.Descriptor instead.
 func (*RotateAgentTokenResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{28}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RotateAgentTokenResponse) GetAgentToken() string {
@@ -1692,7 +1952,7 @@ type RevokeAgentTokenRequest struct {
 
 func (x *RevokeAgentTokenRequest) Reset() {
 	*x = RevokeAgentTokenRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[29]
+	mi := &file_aegis_v2_company_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1704,7 +1964,7 @@ func (x *RevokeAgentTokenRequest) String() string {
 func (*RevokeAgentTokenRequest) ProtoMessage() {}
 
 func (x *RevokeAgentTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[29]
+	mi := &file_aegis_v2_company_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1717,7 +1977,7 @@ func (x *RevokeAgentTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeAgentTokenRequest.ProtoReflect.Descriptor instead.
 func (*RevokeAgentTokenRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{29}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RevokeAgentTokenRequest) GetWorkspaceId() string {
@@ -1736,7 +1996,7 @@ type RevokeAgentTokenResponse struct {
 
 func (x *RevokeAgentTokenResponse) Reset() {
 	*x = RevokeAgentTokenResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[30]
+	mi := &file_aegis_v2_company_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1748,7 +2008,7 @@ func (x *RevokeAgentTokenResponse) String() string {
 func (*RevokeAgentTokenResponse) ProtoMessage() {}
 
 func (x *RevokeAgentTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[30]
+	mi := &file_aegis_v2_company_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1761,7 +2021,7 @@ func (x *RevokeAgentTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeAgentTokenResponse.ProtoReflect.Descriptor instead.
 func (*RevokeAgentTokenResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{30}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RevokeAgentTokenResponse) GetSuccess() bool {
@@ -1779,7 +2039,7 @@ type ListCompaniesRequest struct {
 
 func (x *ListCompaniesRequest) Reset() {
 	*x = ListCompaniesRequest{}
-	mi := &file_aegis_v2_company_proto_msgTypes[31]
+	mi := &file_aegis_v2_company_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1791,7 +2051,7 @@ func (x *ListCompaniesRequest) String() string {
 func (*ListCompaniesRequest) ProtoMessage() {}
 
 func (x *ListCompaniesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[31]
+	mi := &file_aegis_v2_company_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1804,7 +2064,7 @@ func (x *ListCompaniesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompaniesRequest.ProtoReflect.Descriptor instead.
 func (*ListCompaniesRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{31}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{36}
 }
 
 type ListCompaniesResponse struct {
@@ -1816,7 +2076,7 @@ type ListCompaniesResponse struct {
 
 func (x *ListCompaniesResponse) Reset() {
 	*x = ListCompaniesResponse{}
-	mi := &file_aegis_v2_company_proto_msgTypes[32]
+	mi := &file_aegis_v2_company_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1828,7 +2088,7 @@ func (x *ListCompaniesResponse) String() string {
 func (*ListCompaniesResponse) ProtoMessage() {}
 
 func (x *ListCompaniesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[32]
+	mi := &file_aegis_v2_company_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1841,7 +2101,7 @@ func (x *ListCompaniesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompaniesResponse.ProtoReflect.Descriptor instead.
 func (*ListCompaniesResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{32}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListCompaniesResponse) GetCompanies() []*CompanySummary {
@@ -1869,7 +2129,7 @@ type CompanySummary struct {
 
 func (x *CompanySummary) Reset() {
 	*x = CompanySummary{}
-	mi := &file_aegis_v2_company_proto_msgTypes[33]
+	mi := &file_aegis_v2_company_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1881,7 +2141,7 @@ func (x *CompanySummary) String() string {
 func (*CompanySummary) ProtoMessage() {}
 
 func (x *CompanySummary) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_company_proto_msgTypes[33]
+	mi := &file_aegis_v2_company_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +2154,7 @@ func (x *CompanySummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompanySummary.ProtoReflect.Descriptor instead.
 func (*CompanySummary) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_company_proto_rawDescGZIP(), []int{33}
+	return file_aegis_v2_company_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CompanySummary) GetId() string {
@@ -2006,7 +2266,23 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	" AcceptWorkspaceInvitationRequest\x12)\n" +
 	"\x10invitation_token\x18\x01 \x01(\tR\x0finvitationToken\"]\n" +
 	"!AcceptWorkspaceInvitationResponse\x128\n" +
-	"\tworkspace\x18\x01 \x01(\v2\x1a.aegis.v2.WorkspaceSummaryR\tworkspace\"T\n" +
+	"\tworkspace\x18\x01 \x01(\v2\x1a.aegis.v2.WorkspaceSummaryR\tworkspace\"D\n" +
+	"\x1dGetWorkspaceInvitationRequest\x12#\n" +
+	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"\x89\x02\n" +
+	"\x1eGetWorkspaceInvitationResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12%\n" +
+	"\x0eworkspace_name\x18\x03 \x01(\tR\rworkspaceName\x12\x12\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role\x12(\n" +
+	"\x10invited_by_email\x18\x05 \x01(\tR\x0einvitedByEmail\x12\x14\n" +
+	"\x05state\x18\x06 \x01(\tR\x05state\x129\n" +
+	"\n" +
+	"expires_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"K\n" +
+	"$AcceptWorkspaceInvitationByIdRequest\x12#\n" +
+	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"H\n" +
+	"!DeclineWorkspaceInvitationRequest\x12#\n" +
+	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"$\n" +
+	"\"DeclineWorkspaceInvitationResponse\"T\n" +
 	"\x0fWorkspaceMember\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
@@ -2119,13 +2395,16 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"\x18ORGANIZATION_TYPE_RETAIL\x10\x05\x12/\n" +
 	"+ORGANIZATION_TYPE_GOVERNMENT_ADMINISTRATION\x10\x06\x12#\n" +
 	"\x1fORGANIZATION_TYPE_MANUFACTURING\x10\a\x12\x1b\n" +
-	"\x17ORGANIZATION_TYPE_OTHER\x10\b2\xae\v\n" +
+	"\x17ORGANIZATION_TYPE_OTHER\x10\b2\x92\x0e\n" +
 	"\x10WorkspaceService\x12S\n" +
 	"\x0eListWorkspaces\x12\x1f.aegis.v2.ListWorkspacesRequest\x1a .aegis.v2.ListWorkspacesResponse\x12V\n" +
 	"\x0fCreateWorkspace\x12 .aegis.v2.CreateWorkspaceRequest\x1a!.aegis.v2.CreateWorkspaceResponse\x12k\n" +
 	"\x16SetWorkspaceVisibility\x12'.aegis.v2.SetWorkspaceVisibilityRequest\x1a(.aegis.v2.SetWorkspaceVisibilityResponse\x12h\n" +
 	"\x15InviteWorkspaceMember\x12&.aegis.v2.InviteWorkspaceMemberRequest\x1a'.aegis.v2.InviteWorkspaceMemberResponse\x12t\n" +
-	"\x19AcceptWorkspaceInvitation\x12*.aegis.v2.AcceptWorkspaceInvitationRequest\x1a+.aegis.v2.AcceptWorkspaceInvitationResponse\x12e\n" +
+	"\x19AcceptWorkspaceInvitation\x12*.aegis.v2.AcceptWorkspaceInvitationRequest\x1a+.aegis.v2.AcceptWorkspaceInvitationResponse\x12k\n" +
+	"\x16GetWorkspaceInvitation\x12'.aegis.v2.GetWorkspaceInvitationRequest\x1a(.aegis.v2.GetWorkspaceInvitationResponse\x12|\n" +
+	"\x1dAcceptWorkspaceInvitationById\x12..aegis.v2.AcceptWorkspaceInvitationByIdRequest\x1a+.aegis.v2.AcceptWorkspaceInvitationResponse\x12w\n" +
+	"\x1aDeclineWorkspaceInvitation\x12+.aegis.v2.DeclineWorkspaceInvitationRequest\x1a,.aegis.v2.DeclineWorkspaceInvitationResponse\x12e\n" +
 	"\x14ListWorkspaceMembers\x12%.aegis.v2.ListWorkspaceMembersRequest\x1a&.aegis.v2.ListWorkspaceMembersResponse\x12h\n" +
 	"\x15UpdateWorkspaceMember\x12&.aegis.v2.UpdateWorkspaceMemberRequest\x1a'.aegis.v2.UpdateWorkspaceMemberResponse\x12h\n" +
 	"\x15RemoveWorkspaceMember\x12&.aegis.v2.RemoveWorkspaceMemberRequest\x1a'.aegis.v2.RemoveWorkspaceMemberResponse\x12P\n" +
@@ -2150,98 +2429,110 @@ func file_aegis_v2_company_proto_rawDescGZIP() []byte {
 }
 
 var file_aegis_v2_company_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_aegis_v2_company_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_aegis_v2_company_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_aegis_v2_company_proto_goTypes = []any{
-	(OrganizationSize)(0),                     // 0: aegis.v2.OrganizationSize
-	(OrganizationType)(0),                     // 1: aegis.v2.OrganizationType
-	(*WorkspaceSummary)(nil),                  // 2: aegis.v2.WorkspaceSummary
-	(*ListWorkspacesRequest)(nil),             // 3: aegis.v2.ListWorkspacesRequest
-	(*ListWorkspacesResponse)(nil),            // 4: aegis.v2.ListWorkspacesResponse
-	(*CreateWorkspaceRequest)(nil),            // 5: aegis.v2.CreateWorkspaceRequest
-	(*CreateWorkspaceResponse)(nil),           // 6: aegis.v2.CreateWorkspaceResponse
-	(*SetWorkspaceVisibilityRequest)(nil),     // 7: aegis.v2.SetWorkspaceVisibilityRequest
-	(*SetWorkspaceVisibilityResponse)(nil),    // 8: aegis.v2.SetWorkspaceVisibilityResponse
-	(*InviteWorkspaceMemberRequest)(nil),      // 9: aegis.v2.InviteWorkspaceMemberRequest
-	(*InviteWorkspaceMemberResponse)(nil),     // 10: aegis.v2.InviteWorkspaceMemberResponse
-	(*AcceptWorkspaceInvitationRequest)(nil),  // 11: aegis.v2.AcceptWorkspaceInvitationRequest
-	(*AcceptWorkspaceInvitationResponse)(nil), // 12: aegis.v2.AcceptWorkspaceInvitationResponse
-	(*WorkspaceMember)(nil),                   // 13: aegis.v2.WorkspaceMember
-	(*ListWorkspaceMembersRequest)(nil),       // 14: aegis.v2.ListWorkspaceMembersRequest
-	(*ListWorkspaceMembersResponse)(nil),      // 15: aegis.v2.ListWorkspaceMembersResponse
-	(*UpdateWorkspaceMemberRequest)(nil),      // 16: aegis.v2.UpdateWorkspaceMemberRequest
-	(*UpdateWorkspaceMemberResponse)(nil),     // 17: aegis.v2.UpdateWorkspaceMemberResponse
-	(*RemoveWorkspaceMemberRequest)(nil),      // 18: aegis.v2.RemoveWorkspaceMemberRequest
-	(*RemoveWorkspaceMemberResponse)(nil),     // 19: aegis.v2.RemoveWorkspaceMemberResponse
-	(*ListAuditLogsRequest)(nil),              // 20: aegis.v2.ListAuditLogsRequest
-	(*ListAuditLogsResponse)(nil),             // 21: aegis.v2.ListAuditLogsResponse
-	(*AuditLogEntry)(nil),                     // 22: aegis.v2.AuditLogEntry
-	(*WatchCompanyUpdatesRequest)(nil),        // 23: aegis.v2.WatchCompanyUpdatesRequest
-	(*WatchCompanyUpdatesResponse)(nil),       // 24: aegis.v2.WatchCompanyUpdatesResponse
-	(*CreateCompanyRequest)(nil),              // 25: aegis.v2.CreateCompanyRequest
-	(*CreateCompanyResponse)(nil),             // 26: aegis.v2.CreateCompanyResponse
-	(*OnboardCompanyRequest)(nil),             // 27: aegis.v2.OnboardCompanyRequest
-	(*OnboardCompanyResponse)(nil),            // 28: aegis.v2.OnboardCompanyResponse
-	(*RotateAgentTokenRequest)(nil),           // 29: aegis.v2.RotateAgentTokenRequest
-	(*RotateAgentTokenResponse)(nil),          // 30: aegis.v2.RotateAgentTokenResponse
-	(*RevokeAgentTokenRequest)(nil),           // 31: aegis.v2.RevokeAgentTokenRequest
-	(*RevokeAgentTokenResponse)(nil),          // 32: aegis.v2.RevokeAgentTokenResponse
-	(*ListCompaniesRequest)(nil),              // 33: aegis.v2.ListCompaniesRequest
-	(*ListCompaniesResponse)(nil),             // 34: aegis.v2.ListCompaniesResponse
-	(*CompanySummary)(nil),                    // 35: aegis.v2.CompanySummary
-	(*timestamppb.Timestamp)(nil),             // 36: google.protobuf.Timestamp
+	(OrganizationSize)(0),                        // 0: aegis.v2.OrganizationSize
+	(OrganizationType)(0),                        // 1: aegis.v2.OrganizationType
+	(*WorkspaceSummary)(nil),                     // 2: aegis.v2.WorkspaceSummary
+	(*ListWorkspacesRequest)(nil),                // 3: aegis.v2.ListWorkspacesRequest
+	(*ListWorkspacesResponse)(nil),               // 4: aegis.v2.ListWorkspacesResponse
+	(*CreateWorkspaceRequest)(nil),               // 5: aegis.v2.CreateWorkspaceRequest
+	(*CreateWorkspaceResponse)(nil),              // 6: aegis.v2.CreateWorkspaceResponse
+	(*SetWorkspaceVisibilityRequest)(nil),        // 7: aegis.v2.SetWorkspaceVisibilityRequest
+	(*SetWorkspaceVisibilityResponse)(nil),       // 8: aegis.v2.SetWorkspaceVisibilityResponse
+	(*InviteWorkspaceMemberRequest)(nil),         // 9: aegis.v2.InviteWorkspaceMemberRequest
+	(*InviteWorkspaceMemberResponse)(nil),        // 10: aegis.v2.InviteWorkspaceMemberResponse
+	(*AcceptWorkspaceInvitationRequest)(nil),     // 11: aegis.v2.AcceptWorkspaceInvitationRequest
+	(*AcceptWorkspaceInvitationResponse)(nil),    // 12: aegis.v2.AcceptWorkspaceInvitationResponse
+	(*GetWorkspaceInvitationRequest)(nil),        // 13: aegis.v2.GetWorkspaceInvitationRequest
+	(*GetWorkspaceInvitationResponse)(nil),       // 14: aegis.v2.GetWorkspaceInvitationResponse
+	(*AcceptWorkspaceInvitationByIdRequest)(nil), // 15: aegis.v2.AcceptWorkspaceInvitationByIdRequest
+	(*DeclineWorkspaceInvitationRequest)(nil),    // 16: aegis.v2.DeclineWorkspaceInvitationRequest
+	(*DeclineWorkspaceInvitationResponse)(nil),   // 17: aegis.v2.DeclineWorkspaceInvitationResponse
+	(*WorkspaceMember)(nil),                      // 18: aegis.v2.WorkspaceMember
+	(*ListWorkspaceMembersRequest)(nil),          // 19: aegis.v2.ListWorkspaceMembersRequest
+	(*ListWorkspaceMembersResponse)(nil),         // 20: aegis.v2.ListWorkspaceMembersResponse
+	(*UpdateWorkspaceMemberRequest)(nil),         // 21: aegis.v2.UpdateWorkspaceMemberRequest
+	(*UpdateWorkspaceMemberResponse)(nil),        // 22: aegis.v2.UpdateWorkspaceMemberResponse
+	(*RemoveWorkspaceMemberRequest)(nil),         // 23: aegis.v2.RemoveWorkspaceMemberRequest
+	(*RemoveWorkspaceMemberResponse)(nil),        // 24: aegis.v2.RemoveWorkspaceMemberResponse
+	(*ListAuditLogsRequest)(nil),                 // 25: aegis.v2.ListAuditLogsRequest
+	(*ListAuditLogsResponse)(nil),                // 26: aegis.v2.ListAuditLogsResponse
+	(*AuditLogEntry)(nil),                        // 27: aegis.v2.AuditLogEntry
+	(*WatchCompanyUpdatesRequest)(nil),           // 28: aegis.v2.WatchCompanyUpdatesRequest
+	(*WatchCompanyUpdatesResponse)(nil),          // 29: aegis.v2.WatchCompanyUpdatesResponse
+	(*CreateCompanyRequest)(nil),                 // 30: aegis.v2.CreateCompanyRequest
+	(*CreateCompanyResponse)(nil),                // 31: aegis.v2.CreateCompanyResponse
+	(*OnboardCompanyRequest)(nil),                // 32: aegis.v2.OnboardCompanyRequest
+	(*OnboardCompanyResponse)(nil),               // 33: aegis.v2.OnboardCompanyResponse
+	(*RotateAgentTokenRequest)(nil),              // 34: aegis.v2.RotateAgentTokenRequest
+	(*RotateAgentTokenResponse)(nil),             // 35: aegis.v2.RotateAgentTokenResponse
+	(*RevokeAgentTokenRequest)(nil),              // 36: aegis.v2.RevokeAgentTokenRequest
+	(*RevokeAgentTokenResponse)(nil),             // 37: aegis.v2.RevokeAgentTokenResponse
+	(*ListCompaniesRequest)(nil),                 // 38: aegis.v2.ListCompaniesRequest
+	(*ListCompaniesResponse)(nil),                // 39: aegis.v2.ListCompaniesResponse
+	(*CompanySummary)(nil),                       // 40: aegis.v2.CompanySummary
+	(*timestamppb.Timestamp)(nil),                // 41: google.protobuf.Timestamp
 }
 var file_aegis_v2_company_proto_depIdxs = []int32{
 	2,  // 0: aegis.v2.ListWorkspacesResponse.workspaces:type_name -> aegis.v2.WorkspaceSummary
 	2,  // 1: aegis.v2.CreateWorkspaceResponse.workspace:type_name -> aegis.v2.WorkspaceSummary
 	2,  // 2: aegis.v2.SetWorkspaceVisibilityResponse.workspace:type_name -> aegis.v2.WorkspaceSummary
 	2,  // 3: aegis.v2.AcceptWorkspaceInvitationResponse.workspace:type_name -> aegis.v2.WorkspaceSummary
-	13, // 4: aegis.v2.ListWorkspaceMembersResponse.members:type_name -> aegis.v2.WorkspaceMember
-	13, // 5: aegis.v2.UpdateWorkspaceMemberResponse.member:type_name -> aegis.v2.WorkspaceMember
-	22, // 6: aegis.v2.ListAuditLogsResponse.logs:type_name -> aegis.v2.AuditLogEntry
-	36, // 7: aegis.v2.AuditLogEntry.timestamp:type_name -> google.protobuf.Timestamp
-	0,  // 8: aegis.v2.CreateCompanyRequest.org_size:type_name -> aegis.v2.OrganizationSize
-	1,  // 9: aegis.v2.CreateCompanyRequest.org_type:type_name -> aegis.v2.OrganizationType
-	0,  // 10: aegis.v2.OnboardCompanyRequest.org_size:type_name -> aegis.v2.OrganizationSize
-	1,  // 11: aegis.v2.OnboardCompanyRequest.org_type:type_name -> aegis.v2.OrganizationType
-	36, // 12: aegis.v2.RotateAgentTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	35, // 13: aegis.v2.ListCompaniesResponse.companies:type_name -> aegis.v2.CompanySummary
-	0,  // 14: aegis.v2.CompanySummary.org_size:type_name -> aegis.v2.OrganizationSize
-	1,  // 15: aegis.v2.CompanySummary.org_type:type_name -> aegis.v2.OrganizationType
-	3,  // 16: aegis.v2.WorkspaceService.ListWorkspaces:input_type -> aegis.v2.ListWorkspacesRequest
-	5,  // 17: aegis.v2.WorkspaceService.CreateWorkspace:input_type -> aegis.v2.CreateWorkspaceRequest
-	7,  // 18: aegis.v2.WorkspaceService.SetWorkspaceVisibility:input_type -> aegis.v2.SetWorkspaceVisibilityRequest
-	9,  // 19: aegis.v2.WorkspaceService.InviteWorkspaceMember:input_type -> aegis.v2.InviteWorkspaceMemberRequest
-	11, // 20: aegis.v2.WorkspaceService.AcceptWorkspaceInvitation:input_type -> aegis.v2.AcceptWorkspaceInvitationRequest
-	14, // 21: aegis.v2.WorkspaceService.ListWorkspaceMembers:input_type -> aegis.v2.ListWorkspaceMembersRequest
-	16, // 22: aegis.v2.WorkspaceService.UpdateWorkspaceMember:input_type -> aegis.v2.UpdateWorkspaceMemberRequest
-	18, // 23: aegis.v2.WorkspaceService.RemoveWorkspaceMember:input_type -> aegis.v2.RemoveWorkspaceMemberRequest
-	25, // 24: aegis.v2.WorkspaceService.CreateCompany:input_type -> aegis.v2.CreateCompanyRequest
-	33, // 25: aegis.v2.WorkspaceService.ListCompanies:input_type -> aegis.v2.ListCompaniesRequest
-	27, // 26: aegis.v2.WorkspaceService.OnboardCompany:input_type -> aegis.v2.OnboardCompanyRequest
-	29, // 27: aegis.v2.WorkspaceService.RotateAgentToken:input_type -> aegis.v2.RotateAgentTokenRequest
-	31, // 28: aegis.v2.WorkspaceService.RevokeAgentToken:input_type -> aegis.v2.RevokeAgentTokenRequest
-	23, // 29: aegis.v2.WorkspaceService.WatchCompanyUpdates:input_type -> aegis.v2.WatchCompanyUpdatesRequest
-	20, // 30: aegis.v2.WorkspaceService.ListAuditLogs:input_type -> aegis.v2.ListAuditLogsRequest
-	4,  // 31: aegis.v2.WorkspaceService.ListWorkspaces:output_type -> aegis.v2.ListWorkspacesResponse
-	6,  // 32: aegis.v2.WorkspaceService.CreateWorkspace:output_type -> aegis.v2.CreateWorkspaceResponse
-	8,  // 33: aegis.v2.WorkspaceService.SetWorkspaceVisibility:output_type -> aegis.v2.SetWorkspaceVisibilityResponse
-	10, // 34: aegis.v2.WorkspaceService.InviteWorkspaceMember:output_type -> aegis.v2.InviteWorkspaceMemberResponse
-	12, // 35: aegis.v2.WorkspaceService.AcceptWorkspaceInvitation:output_type -> aegis.v2.AcceptWorkspaceInvitationResponse
-	15, // 36: aegis.v2.WorkspaceService.ListWorkspaceMembers:output_type -> aegis.v2.ListWorkspaceMembersResponse
-	17, // 37: aegis.v2.WorkspaceService.UpdateWorkspaceMember:output_type -> aegis.v2.UpdateWorkspaceMemberResponse
-	19, // 38: aegis.v2.WorkspaceService.RemoveWorkspaceMember:output_type -> aegis.v2.RemoveWorkspaceMemberResponse
-	26, // 39: aegis.v2.WorkspaceService.CreateCompany:output_type -> aegis.v2.CreateCompanyResponse
-	34, // 40: aegis.v2.WorkspaceService.ListCompanies:output_type -> aegis.v2.ListCompaniesResponse
-	28, // 41: aegis.v2.WorkspaceService.OnboardCompany:output_type -> aegis.v2.OnboardCompanyResponse
-	30, // 42: aegis.v2.WorkspaceService.RotateAgentToken:output_type -> aegis.v2.RotateAgentTokenResponse
-	32, // 43: aegis.v2.WorkspaceService.RevokeAgentToken:output_type -> aegis.v2.RevokeAgentTokenResponse
-	24, // 44: aegis.v2.WorkspaceService.WatchCompanyUpdates:output_type -> aegis.v2.WatchCompanyUpdatesResponse
-	21, // 45: aegis.v2.WorkspaceService.ListAuditLogs:output_type -> aegis.v2.ListAuditLogsResponse
-	31, // [31:46] is the sub-list for method output_type
-	16, // [16:31] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	41, // 4: aegis.v2.GetWorkspaceInvitationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	18, // 5: aegis.v2.ListWorkspaceMembersResponse.members:type_name -> aegis.v2.WorkspaceMember
+	18, // 6: aegis.v2.UpdateWorkspaceMemberResponse.member:type_name -> aegis.v2.WorkspaceMember
+	27, // 7: aegis.v2.ListAuditLogsResponse.logs:type_name -> aegis.v2.AuditLogEntry
+	41, // 8: aegis.v2.AuditLogEntry.timestamp:type_name -> google.protobuf.Timestamp
+	0,  // 9: aegis.v2.CreateCompanyRequest.org_size:type_name -> aegis.v2.OrganizationSize
+	1,  // 10: aegis.v2.CreateCompanyRequest.org_type:type_name -> aegis.v2.OrganizationType
+	0,  // 11: aegis.v2.OnboardCompanyRequest.org_size:type_name -> aegis.v2.OrganizationSize
+	1,  // 12: aegis.v2.OnboardCompanyRequest.org_type:type_name -> aegis.v2.OrganizationType
+	41, // 13: aegis.v2.RotateAgentTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	40, // 14: aegis.v2.ListCompaniesResponse.companies:type_name -> aegis.v2.CompanySummary
+	0,  // 15: aegis.v2.CompanySummary.org_size:type_name -> aegis.v2.OrganizationSize
+	1,  // 16: aegis.v2.CompanySummary.org_type:type_name -> aegis.v2.OrganizationType
+	3,  // 17: aegis.v2.WorkspaceService.ListWorkspaces:input_type -> aegis.v2.ListWorkspacesRequest
+	5,  // 18: aegis.v2.WorkspaceService.CreateWorkspace:input_type -> aegis.v2.CreateWorkspaceRequest
+	7,  // 19: aegis.v2.WorkspaceService.SetWorkspaceVisibility:input_type -> aegis.v2.SetWorkspaceVisibilityRequest
+	9,  // 20: aegis.v2.WorkspaceService.InviteWorkspaceMember:input_type -> aegis.v2.InviteWorkspaceMemberRequest
+	11, // 21: aegis.v2.WorkspaceService.AcceptWorkspaceInvitation:input_type -> aegis.v2.AcceptWorkspaceInvitationRequest
+	13, // 22: aegis.v2.WorkspaceService.GetWorkspaceInvitation:input_type -> aegis.v2.GetWorkspaceInvitationRequest
+	15, // 23: aegis.v2.WorkspaceService.AcceptWorkspaceInvitationById:input_type -> aegis.v2.AcceptWorkspaceInvitationByIdRequest
+	16, // 24: aegis.v2.WorkspaceService.DeclineWorkspaceInvitation:input_type -> aegis.v2.DeclineWorkspaceInvitationRequest
+	19, // 25: aegis.v2.WorkspaceService.ListWorkspaceMembers:input_type -> aegis.v2.ListWorkspaceMembersRequest
+	21, // 26: aegis.v2.WorkspaceService.UpdateWorkspaceMember:input_type -> aegis.v2.UpdateWorkspaceMemberRequest
+	23, // 27: aegis.v2.WorkspaceService.RemoveWorkspaceMember:input_type -> aegis.v2.RemoveWorkspaceMemberRequest
+	30, // 28: aegis.v2.WorkspaceService.CreateCompany:input_type -> aegis.v2.CreateCompanyRequest
+	38, // 29: aegis.v2.WorkspaceService.ListCompanies:input_type -> aegis.v2.ListCompaniesRequest
+	32, // 30: aegis.v2.WorkspaceService.OnboardCompany:input_type -> aegis.v2.OnboardCompanyRequest
+	34, // 31: aegis.v2.WorkspaceService.RotateAgentToken:input_type -> aegis.v2.RotateAgentTokenRequest
+	36, // 32: aegis.v2.WorkspaceService.RevokeAgentToken:input_type -> aegis.v2.RevokeAgentTokenRequest
+	28, // 33: aegis.v2.WorkspaceService.WatchCompanyUpdates:input_type -> aegis.v2.WatchCompanyUpdatesRequest
+	25, // 34: aegis.v2.WorkspaceService.ListAuditLogs:input_type -> aegis.v2.ListAuditLogsRequest
+	4,  // 35: aegis.v2.WorkspaceService.ListWorkspaces:output_type -> aegis.v2.ListWorkspacesResponse
+	6,  // 36: aegis.v2.WorkspaceService.CreateWorkspace:output_type -> aegis.v2.CreateWorkspaceResponse
+	8,  // 37: aegis.v2.WorkspaceService.SetWorkspaceVisibility:output_type -> aegis.v2.SetWorkspaceVisibilityResponse
+	10, // 38: aegis.v2.WorkspaceService.InviteWorkspaceMember:output_type -> aegis.v2.InviteWorkspaceMemberResponse
+	12, // 39: aegis.v2.WorkspaceService.AcceptWorkspaceInvitation:output_type -> aegis.v2.AcceptWorkspaceInvitationResponse
+	14, // 40: aegis.v2.WorkspaceService.GetWorkspaceInvitation:output_type -> aegis.v2.GetWorkspaceInvitationResponse
+	12, // 41: aegis.v2.WorkspaceService.AcceptWorkspaceInvitationById:output_type -> aegis.v2.AcceptWorkspaceInvitationResponse
+	17, // 42: aegis.v2.WorkspaceService.DeclineWorkspaceInvitation:output_type -> aegis.v2.DeclineWorkspaceInvitationResponse
+	20, // 43: aegis.v2.WorkspaceService.ListWorkspaceMembers:output_type -> aegis.v2.ListWorkspaceMembersResponse
+	22, // 44: aegis.v2.WorkspaceService.UpdateWorkspaceMember:output_type -> aegis.v2.UpdateWorkspaceMemberResponse
+	24, // 45: aegis.v2.WorkspaceService.RemoveWorkspaceMember:output_type -> aegis.v2.RemoveWorkspaceMemberResponse
+	31, // 46: aegis.v2.WorkspaceService.CreateCompany:output_type -> aegis.v2.CreateCompanyResponse
+	39, // 47: aegis.v2.WorkspaceService.ListCompanies:output_type -> aegis.v2.ListCompaniesResponse
+	33, // 48: aegis.v2.WorkspaceService.OnboardCompany:output_type -> aegis.v2.OnboardCompanyResponse
+	35, // 49: aegis.v2.WorkspaceService.RotateAgentToken:output_type -> aegis.v2.RotateAgentTokenResponse
+	37, // 50: aegis.v2.WorkspaceService.RevokeAgentToken:output_type -> aegis.v2.RevokeAgentTokenResponse
+	29, // 51: aegis.v2.WorkspaceService.WatchCompanyUpdates:output_type -> aegis.v2.WatchCompanyUpdatesResponse
+	26, // 52: aegis.v2.WorkspaceService.ListAuditLogs:output_type -> aegis.v2.ListAuditLogsResponse
+	35, // [35:53] is the sub-list for method output_type
+	17, // [17:35] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_aegis_v2_company_proto_init() }
@@ -2255,7 +2546,7 @@ func file_aegis_v2_company_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aegis_v2_company_proto_rawDesc), len(file_aegis_v2_company_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   34,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

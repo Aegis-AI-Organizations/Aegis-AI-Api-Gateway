@@ -101,6 +101,16 @@ The `billing_client` role still exists for compatibility but has no billing API 
 
 An invalid or mismatched agent secret returns 403; a missing credential returns 401.
 
+## Notifications and workspace invitations
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/notifications` | Any JWT | Query `limit` and `before` (RFC3339 cursor); returns `notifications` (`payload` is a JSON object) and `unread_count` |
+| POST | `/api/notifications/read` | Any JWT | Body `ids` (array) and/or `all` (bool); returns `unread_count` |
+| GET | `/api/workspaces/invitations/{id}` | Any JWT | Invitation details addressed to the caller |
+| POST | `/api/workspaces/invitations/{id}/accept` | Any JWT | Same response as the token-based accept |
+| POST | `/api/workspaces/invitations/{id}/decline` | Any JWT | Returns 204 |
+
 ## Errors and limits
 
 - When Redis is available, each IP is limited to 100 requests per minute and agent routes are also limited per agent; excess returns 429. The limiter lets traffic through if Redis is unavailable.
