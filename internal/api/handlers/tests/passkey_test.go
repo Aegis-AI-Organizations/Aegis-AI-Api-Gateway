@@ -151,7 +151,8 @@ func TestPasskeyLoginFinish(t *testing.T) {
 	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Equal(t, "acc", resp["access_token"])
-	assert.Equal(t, "ref", resp["refresh_token"])
+	assert.NotContains(t, resp, "refresh_token")
+	assert.Contains(t, w.Header().Get("Set-Cookie"), "refresh_token=ref")
 }
 
 func TestPasskeyLoginFinish_Invalid(t *testing.T) {

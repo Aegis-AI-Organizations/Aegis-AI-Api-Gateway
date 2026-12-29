@@ -166,5 +166,5 @@ func (a *API) FinishPasskeyLoginHandler(c *gin.Context) {
 		return
 	}
 	setRefreshCookie(c, resp.RefreshToken)
-	c.JSON(http.StatusOK, gin.H{"access_token": resp.AccessToken, "refresh_token": resp.RefreshToken})
+	c.JSON(http.StatusOK, gin.H{"access_token": resp.AccessToken})
 }
