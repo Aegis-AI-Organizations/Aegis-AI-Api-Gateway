@@ -19,27 +19,33 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_Register_FullMethodName                = "/aegis.v2.AuthService/Register"
-	AuthService_SwitchWorkspace_FullMethodName         = "/aegis.v2.AuthService/SwitchWorkspace"
-	AuthService_Login_FullMethodName                   = "/aegis.v2.AuthService/Login"
-	AuthService_Refresh_FullMethodName                 = "/aegis.v2.AuthService/Refresh"
-	AuthService_Logout_FullMethodName                  = "/aegis.v2.AuthService/Logout"
-	AuthService_SetupPassword_FullMethodName           = "/aegis.v2.AuthService/SetupPassword"
-	AuthService_GetMe_FullMethodName                   = "/aegis.v2.AuthService/GetMe"
-	AuthService_UpdateProfile_FullMethodName           = "/aegis.v2.AuthService/UpdateProfile"
-	AuthService_UpdateEmail_FullMethodName             = "/aegis.v2.AuthService/UpdateEmail"
-	AuthService_UpdatePassword_FullMethodName          = "/aegis.v2.AuthService/UpdatePassword"
-	AuthService_RemoveAvatar_FullMethodName            = "/aegis.v2.AuthService/RemoveAvatar"
-	AuthService_ForgotPassword_FullMethodName          = "/aegis.v2.AuthService/ForgotPassword"
-	AuthService_ResetPassword_FullMethodName           = "/aegis.v2.AuthService/ResetPassword"
-	AuthService_ListSessions_FullMethodName            = "/aegis.v2.AuthService/ListSessions"
-	AuthService_RevokeSession_FullMethodName           = "/aegis.v2.AuthService/RevokeSession"
-	AuthService_RevokeOtherSessions_FullMethodName     = "/aegis.v2.AuthService/RevokeOtherSessions"
-	AuthService_StartTotpEnrollment_FullMethodName     = "/aegis.v2.AuthService/StartTotpEnrollment"
-	AuthService_ConfirmTotpEnrollment_FullMethodName   = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
-	AuthService_DisableTotp_FullMethodName             = "/aegis.v2.AuthService/DisableTotp"
-	AuthService_VerifyTotpLogin_FullMethodName         = "/aegis.v2.AuthService/VerifyTotpLogin"
-	AuthService_RegenerateRecoveryCodes_FullMethodName = "/aegis.v2.AuthService/RegenerateRecoveryCodes"
+	AuthService_Register_FullMethodName                  = "/aegis.v2.AuthService/Register"
+	AuthService_SwitchWorkspace_FullMethodName           = "/aegis.v2.AuthService/SwitchWorkspace"
+	AuthService_Login_FullMethodName                     = "/aegis.v2.AuthService/Login"
+	AuthService_Refresh_FullMethodName                   = "/aegis.v2.AuthService/Refresh"
+	AuthService_Logout_FullMethodName                    = "/aegis.v2.AuthService/Logout"
+	AuthService_SetupPassword_FullMethodName             = "/aegis.v2.AuthService/SetupPassword"
+	AuthService_GetMe_FullMethodName                     = "/aegis.v2.AuthService/GetMe"
+	AuthService_UpdateProfile_FullMethodName             = "/aegis.v2.AuthService/UpdateProfile"
+	AuthService_UpdateEmail_FullMethodName               = "/aegis.v2.AuthService/UpdateEmail"
+	AuthService_UpdatePassword_FullMethodName            = "/aegis.v2.AuthService/UpdatePassword"
+	AuthService_RemoveAvatar_FullMethodName              = "/aegis.v2.AuthService/RemoveAvatar"
+	AuthService_ForgotPassword_FullMethodName            = "/aegis.v2.AuthService/ForgotPassword"
+	AuthService_ResetPassword_FullMethodName             = "/aegis.v2.AuthService/ResetPassword"
+	AuthService_ListSessions_FullMethodName              = "/aegis.v2.AuthService/ListSessions"
+	AuthService_RevokeSession_FullMethodName             = "/aegis.v2.AuthService/RevokeSession"
+	AuthService_RevokeOtherSessions_FullMethodName       = "/aegis.v2.AuthService/RevokeOtherSessions"
+	AuthService_StartTotpEnrollment_FullMethodName       = "/aegis.v2.AuthService/StartTotpEnrollment"
+	AuthService_ConfirmTotpEnrollment_FullMethodName     = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
+	AuthService_DisableTotp_FullMethodName               = "/aegis.v2.AuthService/DisableTotp"
+	AuthService_VerifyTotpLogin_FullMethodName           = "/aegis.v2.AuthService/VerifyTotpLogin"
+	AuthService_RegenerateRecoveryCodes_FullMethodName   = "/aegis.v2.AuthService/RegenerateRecoveryCodes"
+	AuthService_StartPasskeyRegistration_FullMethodName  = "/aegis.v2.AuthService/StartPasskeyRegistration"
+	AuthService_FinishPasskeyRegistration_FullMethodName = "/aegis.v2.AuthService/FinishPasskeyRegistration"
+	AuthService_ListPasskeys_FullMethodName              = "/aegis.v2.AuthService/ListPasskeys"
+	AuthService_DeletePasskey_FullMethodName             = "/aegis.v2.AuthService/DeletePasskey"
+	AuthService_StartPasskeyLogin_FullMethodName         = "/aegis.v2.AuthService/StartPasskeyLogin"
+	AuthService_FinishPasskeyLogin_FullMethodName        = "/aegis.v2.AuthService/FinishPasskeyLogin"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -88,6 +94,18 @@ type AuthServiceClient interface {
 	VerifyTotpLogin(ctx context.Context, in *VerifyTotpLoginRequest, opts ...grpc.CallOption) (*VerifyTotpLoginResponse, error)
 	// RegenerateRecoveryCodes replaces all recovery codes after verifying password and TOTP code.
 	RegenerateRecoveryCodes(ctx context.Context, in *RegenerateRecoveryCodesRequest, opts ...grpc.CallOption) (*RegenerateRecoveryCodesResponse, error)
+	// StartPasskeyRegistration returns WebAuthn creation options after verifying the password.
+	StartPasskeyRegistration(ctx context.Context, in *StartPasskeyRegistrationRequest, opts ...grpc.CallOption) (*StartPasskeyRegistrationResponse, error)
+	// FinishPasskeyRegistration verifies the attestation and stores the passkey.
+	FinishPasskeyRegistration(ctx context.Context, in *FinishPasskeyRegistrationRequest, opts ...grpc.CallOption) (*FinishPasskeyRegistrationResponse, error)
+	// ListPasskeys lists the authenticated user's passkeys.
+	ListPasskeys(ctx context.Context, in *ListPasskeysRequest, opts ...grpc.CallOption) (*ListPasskeysResponse, error)
+	// DeletePasskey removes one of the user's passkeys after verifying the password.
+	DeletePasskey(ctx context.Context, in *DeletePasskeyRequest, opts ...grpc.CallOption) (*DeletePasskeyResponse, error)
+	// StartPasskeyLogin returns WebAuthn request options, for passwordless login or as a second factor.
+	StartPasskeyLogin(ctx context.Context, in *StartPasskeyLoginRequest, opts ...grpc.CallOption) (*StartPasskeyLoginResponse, error)
+	// FinishPasskeyLogin verifies the assertion and opens a session.
+	FinishPasskeyLogin(ctx context.Context, in *FinishPasskeyLoginRequest, opts ...grpc.CallOption) (*FinishPasskeyLoginResponse, error)
 }
 
 type authServiceClient struct {
@@ -308,6 +326,66 @@ func (c *authServiceClient) RegenerateRecoveryCodes(ctx context.Context, in *Reg
 	return out, nil
 }
 
+func (c *authServiceClient) StartPasskeyRegistration(ctx context.Context, in *StartPasskeyRegistrationRequest, opts ...grpc.CallOption) (*StartPasskeyRegistrationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartPasskeyRegistrationResponse)
+	err := c.cc.Invoke(ctx, AuthService_StartPasskeyRegistration_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) FinishPasskeyRegistration(ctx context.Context, in *FinishPasskeyRegistrationRequest, opts ...grpc.CallOption) (*FinishPasskeyRegistrationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FinishPasskeyRegistrationResponse)
+	err := c.cc.Invoke(ctx, AuthService_FinishPasskeyRegistration_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) ListPasskeys(ctx context.Context, in *ListPasskeysRequest, opts ...grpc.CallOption) (*ListPasskeysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPasskeysResponse)
+	err := c.cc.Invoke(ctx, AuthService_ListPasskeys_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) DeletePasskey(ctx context.Context, in *DeletePasskeyRequest, opts ...grpc.CallOption) (*DeletePasskeyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeletePasskeyResponse)
+	err := c.cc.Invoke(ctx, AuthService_DeletePasskey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) StartPasskeyLogin(ctx context.Context, in *StartPasskeyLoginRequest, opts ...grpc.CallOption) (*StartPasskeyLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartPasskeyLoginResponse)
+	err := c.cc.Invoke(ctx, AuthService_StartPasskeyLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) FinishPasskeyLogin(ctx context.Context, in *FinishPasskeyLoginRequest, opts ...grpc.CallOption) (*FinishPasskeyLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FinishPasskeyLoginResponse)
+	err := c.cc.Invoke(ctx, AuthService_FinishPasskeyLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
@@ -354,6 +432,18 @@ type AuthServiceServer interface {
 	VerifyTotpLogin(context.Context, *VerifyTotpLoginRequest) (*VerifyTotpLoginResponse, error)
 	// RegenerateRecoveryCodes replaces all recovery codes after verifying password and TOTP code.
 	RegenerateRecoveryCodes(context.Context, *RegenerateRecoveryCodesRequest) (*RegenerateRecoveryCodesResponse, error)
+	// StartPasskeyRegistration returns WebAuthn creation options after verifying the password.
+	StartPasskeyRegistration(context.Context, *StartPasskeyRegistrationRequest) (*StartPasskeyRegistrationResponse, error)
+	// FinishPasskeyRegistration verifies the attestation and stores the passkey.
+	FinishPasskeyRegistration(context.Context, *FinishPasskeyRegistrationRequest) (*FinishPasskeyRegistrationResponse, error)
+	// ListPasskeys lists the authenticated user's passkeys.
+	ListPasskeys(context.Context, *ListPasskeysRequest) (*ListPasskeysResponse, error)
+	// DeletePasskey removes one of the user's passkeys after verifying the password.
+	DeletePasskey(context.Context, *DeletePasskeyRequest) (*DeletePasskeyResponse, error)
+	// StartPasskeyLogin returns WebAuthn request options, for passwordless login or as a second factor.
+	StartPasskeyLogin(context.Context, *StartPasskeyLoginRequest) (*StartPasskeyLoginResponse, error)
+	// FinishPasskeyLogin verifies the assertion and opens a session.
+	FinishPasskeyLogin(context.Context, *FinishPasskeyLoginRequest) (*FinishPasskeyLoginResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -426,6 +516,24 @@ func (UnimplementedAuthServiceServer) VerifyTotpLogin(context.Context, *VerifyTo
 }
 func (UnimplementedAuthServiceServer) RegenerateRecoveryCodes(context.Context, *RegenerateRecoveryCodesRequest) (*RegenerateRecoveryCodesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RegenerateRecoveryCodes not implemented")
+}
+func (UnimplementedAuthServiceServer) StartPasskeyRegistration(context.Context, *StartPasskeyRegistrationRequest) (*StartPasskeyRegistrationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartPasskeyRegistration not implemented")
+}
+func (UnimplementedAuthServiceServer) FinishPasskeyRegistration(context.Context, *FinishPasskeyRegistrationRequest) (*FinishPasskeyRegistrationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FinishPasskeyRegistration not implemented")
+}
+func (UnimplementedAuthServiceServer) ListPasskeys(context.Context, *ListPasskeysRequest) (*ListPasskeysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPasskeys not implemented")
+}
+func (UnimplementedAuthServiceServer) DeletePasskey(context.Context, *DeletePasskeyRequest) (*DeletePasskeyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeletePasskey not implemented")
+}
+func (UnimplementedAuthServiceServer) StartPasskeyLogin(context.Context, *StartPasskeyLoginRequest) (*StartPasskeyLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartPasskeyLogin not implemented")
+}
+func (UnimplementedAuthServiceServer) FinishPasskeyLogin(context.Context, *FinishPasskeyLoginRequest) (*FinishPasskeyLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FinishPasskeyLogin not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -826,6 +934,114 @@ func _AuthService_RegenerateRecoveryCodes_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_StartPasskeyRegistration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartPasskeyRegistrationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).StartPasskeyRegistration(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_StartPasskeyRegistration_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).StartPasskeyRegistration(ctx, req.(*StartPasskeyRegistrationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_FinishPasskeyRegistration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinishPasskeyRegistrationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).FinishPasskeyRegistration(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_FinishPasskeyRegistration_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).FinishPasskeyRegistration(ctx, req.(*FinishPasskeyRegistrationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_ListPasskeys_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPasskeysRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ListPasskeys(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ListPasskeys_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ListPasskeys(ctx, req.(*ListPasskeysRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_DeletePasskey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeletePasskeyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).DeletePasskey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_DeletePasskey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).DeletePasskey(ctx, req.(*DeletePasskeyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_StartPasskeyLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartPasskeyLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).StartPasskeyLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_StartPasskeyLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).StartPasskeyLogin(ctx, req.(*StartPasskeyLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_FinishPasskeyLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinishPasskeyLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).FinishPasskeyLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_FinishPasskeyLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).FinishPasskeyLogin(ctx, req.(*FinishPasskeyLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -916,6 +1132,30 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RegenerateRecoveryCodes",
 			Handler:    _AuthService_RegenerateRecoveryCodes_Handler,
+		},
+		{
+			MethodName: "StartPasskeyRegistration",
+			Handler:    _AuthService_StartPasskeyRegistration_Handler,
+		},
+		{
+			MethodName: "FinishPasskeyRegistration",
+			Handler:    _AuthService_FinishPasskeyRegistration_Handler,
+		},
+		{
+			MethodName: "ListPasskeys",
+			Handler:    _AuthService_ListPasskeys_Handler,
+		},
+		{
+			MethodName: "DeletePasskey",
+			Handler:    _AuthService_DeletePasskey_Handler,
+		},
+		{
+			MethodName: "StartPasskeyLogin",
+			Handler:    _AuthService_StartPasskeyLogin_Handler,
+		},
+		{
+			MethodName: "FinishPasskeyLogin",
+			Handler:    _AuthService_FinishPasskeyLogin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

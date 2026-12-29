@@ -68,6 +68,8 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 		api.POST("/auth/forgot-password", h.ForgotPasswordHandler)
 		api.POST("/auth/reset-password", h.ResetPasswordHandler)
 		api.POST("/auth/login/totp", h.VerifyTotpLoginHandler)
+		api.POST("/auth/passkey/login/start", h.StartPasskeyLoginHandler)
+		api.POST("/auth/passkey/login/finish", h.FinishPasskeyLoginHandler)
 
 		// Protected routes group
 		auth := api.Group("/")
@@ -82,6 +84,10 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.POST("/auth/totp/enroll/confirm", middleware.RequirePermission(middleware.ScopeAuthWrite), h.ConfirmTotpEnrollmentHandler)
 			auth.POST("/auth/totp/disable", middleware.RequirePermission(middleware.ScopeAuthWrite), h.DisableTotpHandler)
 			auth.POST("/auth/totp/recovery/regenerate", middleware.RequirePermission(middleware.ScopeAuthWrite), h.RegenerateRecoveryCodesHandler)
+			auth.POST("/auth/passkey/register/start", middleware.RequirePermission(middleware.ScopeAuthWrite), h.StartPasskeyRegistrationHandler)
+			auth.POST("/auth/passkey/register/finish", middleware.RequirePermission(middleware.ScopeAuthWrite), h.FinishPasskeyRegistrationHandler)
+			auth.GET("/auth/passkeys", middleware.RequirePermission(middleware.ScopeAuthRead), h.ListPasskeysHandler)
+			auth.DELETE("/auth/passkeys/:id", middleware.RequirePermission(middleware.ScopeAuthWrite), h.DeletePasskeyHandler)
 			auth.POST("/workspaces/:id/select", middleware.RequirePermission(middleware.ScopeAuthRead), h.SwitchWorkspaceHandler)
 
 			// User profile management

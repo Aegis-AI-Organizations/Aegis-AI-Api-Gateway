@@ -275,11 +275,13 @@ func (x *LoginRequest) GetPassword() string {
 }
 
 type LoginResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
-	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
-	RequiresTotp  bool                   `protobuf:"varint,3,opt,name=requires_totp,json=requiresTotp,proto3" json:"requires_totp,omitempty"`
-	MfaToken      string                 `protobuf:"bytes,4,opt,name=mfa_token,json=mfaToken,proto3" json:"mfa_token,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken  string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	RequiresTotp bool                   `protobuf:"varint,3,opt,name=requires_totp,json=requiresTotp,proto3" json:"requires_totp,omitempty"`
+	MfaToken     string                 `protobuf:"bytes,4,opt,name=mfa_token,json=mfaToken,proto3" json:"mfa_token,omitempty"`
+	// mfa_methods lists the second factors available: "totp" and/or "passkey".
+	MfaMethods    []string `protobuf:"bytes,5,rep,name=mfa_methods,json=mfaMethods,proto3" json:"mfa_methods,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -340,6 +342,13 @@ func (x *LoginResponse) GetMfaToken() string {
 		return x.MfaToken
 	}
 	return ""
+}
+
+func (x *LoginResponse) GetMfaMethods() []string {
+	if x != nil {
+		return x.MfaMethods
+	}
+	return nil
 }
 
 type RefreshRequest struct {
@@ -695,6 +704,7 @@ type GetMeResponse struct {
 	TotpEnabled            bool                   `protobuf:"varint,9,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
 	RecoveryCodesRemaining int32                  `protobuf:"varint,10,opt,name=recovery_codes_remaining,json=recoveryCodesRemaining,proto3" json:"recovery_codes_remaining,omitempty"`
 	RecoveryCodesGenerated bool                   `protobuf:"varint,11,opt,name=recovery_codes_generated,json=recoveryCodesGenerated,proto3" json:"recovery_codes_generated,omitempty"`
+	PasskeyCount           int32                  `protobuf:"varint,12,opt,name=passkey_count,json=passkeyCount,proto3" json:"passkey_count,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -804,6 +814,13 @@ func (x *GetMeResponse) GetRecoveryCodesGenerated() bool {
 		return x.RecoveryCodesGenerated
 	}
 	return false
+}
+
+func (x *GetMeResponse) GetPasskeyCount() int32 {
+	if x != nil {
+		return x.PasskeyCount
+	}
+	return 0
 }
 
 type UpdateProfileRequest struct {
@@ -1987,6 +2004,646 @@ func (x *RegenerateRecoveryCodesResponse) GetRecoveryCodes() []string {
 	return nil
 }
 
+type PasskeyInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	LastUsedAt    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasskeyInfo) Reset() {
+	*x = PasskeyInfo{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyInfo) ProtoMessage() {}
+
+func (x *PasskeyInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyInfo.ProtoReflect.Descriptor instead.
+func (*PasskeyInfo) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *PasskeyInfo) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PasskeyInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PasskeyInfo) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *PasskeyInfo) GetLastUsedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastUsedAt
+	}
+	return nil
+}
+
+type StartPasskeyRegistrationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Password      string                 `protobuf:"bytes,1,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPasskeyRegistrationRequest) Reset() {
+	*x = StartPasskeyRegistrationRequest{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPasskeyRegistrationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPasskeyRegistrationRequest) ProtoMessage() {}
+
+func (x *StartPasskeyRegistrationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPasskeyRegistrationRequest.ProtoReflect.Descriptor instead.
+func (*StartPasskeyRegistrationRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *StartPasskeyRegistrationRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type StartPasskeyRegistrationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// options_json is the WebAuthn PublicKeyCredentialCreationOptions as JSON.
+	OptionsJson   string `protobuf:"bytes,1,opt,name=options_json,json=optionsJson,proto3" json:"options_json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPasskeyRegistrationResponse) Reset() {
+	*x = StartPasskeyRegistrationResponse{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPasskeyRegistrationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPasskeyRegistrationResponse) ProtoMessage() {}
+
+func (x *StartPasskeyRegistrationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPasskeyRegistrationResponse.ProtoReflect.Descriptor instead.
+func (*StartPasskeyRegistrationResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *StartPasskeyRegistrationResponse) GetOptionsJson() string {
+	if x != nil {
+		return x.OptionsJson
+	}
+	return ""
+}
+
+type FinishPasskeyRegistrationRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CredentialJson string                 `protobuf:"bytes,1,opt,name=credential_json,json=credentialJson,proto3" json:"credential_json,omitempty"`
+	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *FinishPasskeyRegistrationRequest) Reset() {
+	*x = FinishPasskeyRegistrationRequest{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishPasskeyRegistrationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishPasskeyRegistrationRequest) ProtoMessage() {}
+
+func (x *FinishPasskeyRegistrationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishPasskeyRegistrationRequest.ProtoReflect.Descriptor instead.
+func (*FinishPasskeyRegistrationRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *FinishPasskeyRegistrationRequest) GetCredentialJson() string {
+	if x != nil {
+		return x.CredentialJson
+	}
+	return ""
+}
+
+func (x *FinishPasskeyRegistrationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type FinishPasskeyRegistrationResponse struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Passkey *PasskeyInfo           `protobuf:"bytes,1,opt,name=passkey,proto3" json:"passkey,omitempty"`
+	// recovery_codes is set once, when the first second factor is added.
+	RecoveryCodes []string `protobuf:"bytes,2,rep,name=recovery_codes,json=recoveryCodes,proto3" json:"recovery_codes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinishPasskeyRegistrationResponse) Reset() {
+	*x = FinishPasskeyRegistrationResponse{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishPasskeyRegistrationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishPasskeyRegistrationResponse) ProtoMessage() {}
+
+func (x *FinishPasskeyRegistrationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishPasskeyRegistrationResponse.ProtoReflect.Descriptor instead.
+func (*FinishPasskeyRegistrationResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *FinishPasskeyRegistrationResponse) GetPasskey() *PasskeyInfo {
+	if x != nil {
+		return x.Passkey
+	}
+	return nil
+}
+
+func (x *FinishPasskeyRegistrationResponse) GetRecoveryCodes() []string {
+	if x != nil {
+		return x.RecoveryCodes
+	}
+	return nil
+}
+
+type ListPasskeysRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPasskeysRequest) Reset() {
+	*x = ListPasskeysRequest{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPasskeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPasskeysRequest) ProtoMessage() {}
+
+func (x *ListPasskeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPasskeysRequest.ProtoReflect.Descriptor instead.
+func (*ListPasskeysRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{44}
+}
+
+type ListPasskeysResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Passkeys      []*PasskeyInfo         `protobuf:"bytes,1,rep,name=passkeys,proto3" json:"passkeys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPasskeysResponse) Reset() {
+	*x = ListPasskeysResponse{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPasskeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPasskeysResponse) ProtoMessage() {}
+
+func (x *ListPasskeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPasskeysResponse.ProtoReflect.Descriptor instead.
+func (*ListPasskeysResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ListPasskeysResponse) GetPasskeys() []*PasskeyInfo {
+	if x != nil {
+		return x.Passkeys
+	}
+	return nil
+}
+
+type DeletePasskeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeletePasskeyRequest) Reset() {
+	*x = DeletePasskeyRequest{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePasskeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePasskeyRequest) ProtoMessage() {}
+
+func (x *DeletePasskeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeletePasskeyRequest.ProtoReflect.Descriptor instead.
+func (*DeletePasskeyRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *DeletePasskeyRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DeletePasskeyRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type DeletePasskeyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeletePasskeyResponse) Reset() {
+	*x = DeletePasskeyResponse{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePasskeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePasskeyResponse) ProtoMessage() {}
+
+func (x *DeletePasskeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeletePasskeyResponse.ProtoReflect.Descriptor instead.
+func (*DeletePasskeyResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *DeletePasskeyResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type StartPasskeyLoginRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// mfa_token is set when the passkey is used as a second factor.
+	MfaToken      string `protobuf:"bytes,1,opt,name=mfa_token,json=mfaToken,proto3" json:"mfa_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPasskeyLoginRequest) Reset() {
+	*x = StartPasskeyLoginRequest{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPasskeyLoginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPasskeyLoginRequest) ProtoMessage() {}
+
+func (x *StartPasskeyLoginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPasskeyLoginRequest.ProtoReflect.Descriptor instead.
+func (*StartPasskeyLoginRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *StartPasskeyLoginRequest) GetMfaToken() string {
+	if x != nil {
+		return x.MfaToken
+	}
+	return ""
+}
+
+type StartPasskeyLoginResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	ChallengeId string                 `protobuf:"bytes,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
+	// options_json is the WebAuthn PublicKeyCredentialRequestOptions as JSON.
+	OptionsJson   string `protobuf:"bytes,2,opt,name=options_json,json=optionsJson,proto3" json:"options_json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPasskeyLoginResponse) Reset() {
+	*x = StartPasskeyLoginResponse{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPasskeyLoginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPasskeyLoginResponse) ProtoMessage() {}
+
+func (x *StartPasskeyLoginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPasskeyLoginResponse.ProtoReflect.Descriptor instead.
+func (*StartPasskeyLoginResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *StartPasskeyLoginResponse) GetChallengeId() string {
+	if x != nil {
+		return x.ChallengeId
+	}
+	return ""
+}
+
+func (x *StartPasskeyLoginResponse) GetOptionsJson() string {
+	if x != nil {
+		return x.OptionsJson
+	}
+	return ""
+}
+
+type FinishPasskeyLoginRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ChallengeId    string                 `protobuf:"bytes,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
+	CredentialJson string                 `protobuf:"bytes,2,opt,name=credential_json,json=credentialJson,proto3" json:"credential_json,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *FinishPasskeyLoginRequest) Reset() {
+	*x = FinishPasskeyLoginRequest{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishPasskeyLoginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishPasskeyLoginRequest) ProtoMessage() {}
+
+func (x *FinishPasskeyLoginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishPasskeyLoginRequest.ProtoReflect.Descriptor instead.
+func (*FinishPasskeyLoginRequest) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *FinishPasskeyLoginRequest) GetChallengeId() string {
+	if x != nil {
+		return x.ChallengeId
+	}
+	return ""
+}
+
+func (x *FinishPasskeyLoginRequest) GetCredentialJson() string {
+	if x != nil {
+		return x.CredentialJson
+	}
+	return ""
+}
+
+type FinishPasskeyLoginResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinishPasskeyLoginResponse) Reset() {
+	*x = FinishPasskeyLoginResponse{}
+	mi := &file_aegis_v2_auth_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishPasskeyLoginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishPasskeyLoginResponse) ProtoMessage() {}
+
+func (x *FinishPasskeyLoginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aegis_v2_auth_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishPasskeyLoginResponse.ProtoReflect.Descriptor instead.
+func (*FinishPasskeyLoginResponse) Descriptor() ([]byte, []int) {
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *FinishPasskeyLoginResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *FinishPasskeyLoginResponse) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
 type DisableTotpRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Password      string                 `protobuf:"bytes,1,opt,name=password,proto3" json:"password,omitempty"`
@@ -1997,7 +2654,7 @@ type DisableTotpRequest struct {
 
 func (x *DisableTotpRequest) Reset() {
 	*x = DisableTotpRequest{}
-	mi := &file_aegis_v2_auth_proto_msgTypes[39]
+	mi := &file_aegis_v2_auth_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2009,7 +2666,7 @@ func (x *DisableTotpRequest) String() string {
 func (*DisableTotpRequest) ProtoMessage() {}
 
 func (x *DisableTotpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_auth_proto_msgTypes[39]
+	mi := &file_aegis_v2_auth_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2022,7 +2679,7 @@ func (x *DisableTotpRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisableTotpRequest.ProtoReflect.Descriptor instead.
 func (*DisableTotpRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{39}
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *DisableTotpRequest) GetPassword() string {
@@ -2048,7 +2705,7 @@ type DisableTotpResponse struct {
 
 func (x *DisableTotpResponse) Reset() {
 	*x = DisableTotpResponse{}
-	mi := &file_aegis_v2_auth_proto_msgTypes[40]
+	mi := &file_aegis_v2_auth_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2060,7 +2717,7 @@ func (x *DisableTotpResponse) String() string {
 func (*DisableTotpResponse) ProtoMessage() {}
 
 func (x *DisableTotpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_auth_proto_msgTypes[40]
+	mi := &file_aegis_v2_auth_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2073,7 +2730,7 @@ func (x *DisableTotpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisableTotpResponse.ProtoReflect.Descriptor instead.
 func (*DisableTotpResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{40}
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *DisableTotpResponse) GetSuccess() bool {
@@ -2093,7 +2750,7 @@ type VerifyTotpLoginRequest struct {
 
 func (x *VerifyTotpLoginRequest) Reset() {
 	*x = VerifyTotpLoginRequest{}
-	mi := &file_aegis_v2_auth_proto_msgTypes[41]
+	mi := &file_aegis_v2_auth_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2105,7 +2762,7 @@ func (x *VerifyTotpLoginRequest) String() string {
 func (*VerifyTotpLoginRequest) ProtoMessage() {}
 
 func (x *VerifyTotpLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_auth_proto_msgTypes[41]
+	mi := &file_aegis_v2_auth_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2118,7 +2775,7 @@ func (x *VerifyTotpLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyTotpLoginRequest.ProtoReflect.Descriptor instead.
 func (*VerifyTotpLoginRequest) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{41}
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *VerifyTotpLoginRequest) GetMfaToken() string {
@@ -2145,7 +2802,7 @@ type VerifyTotpLoginResponse struct {
 
 func (x *VerifyTotpLoginResponse) Reset() {
 	*x = VerifyTotpLoginResponse{}
-	mi := &file_aegis_v2_auth_proto_msgTypes[42]
+	mi := &file_aegis_v2_auth_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2157,7 +2814,7 @@ func (x *VerifyTotpLoginResponse) String() string {
 func (*VerifyTotpLoginResponse) ProtoMessage() {}
 
 func (x *VerifyTotpLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aegis_v2_auth_proto_msgTypes[42]
+	mi := &file_aegis_v2_auth_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2170,7 +2827,7 @@ func (x *VerifyTotpLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyTotpLoginResponse.ProtoReflect.Descriptor instead.
 func (*VerifyTotpLoginResponse) Descriptor() ([]byte, []int) {
-	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{42}
+	return file_aegis_v2_auth_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *VerifyTotpLoginResponse) GetAccessToken() string {
@@ -2205,12 +2862,14 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\"@\n" +
 	"\fLoginRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x99\x01\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"\xba\x01\n" +
 	"\rLoginResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12#\n" +
 	"\rrequires_totp\x18\x03 \x01(\bR\frequiresTotp\x12\x1b\n" +
-	"\tmfa_token\x18\x04 \x01(\tR\bmfaToken\"5\n" +
+	"\tmfa_token\x18\x04 \x01(\tR\bmfaToken\x12\x1f\n" +
+	"\vmfa_methods\x18\x05 \x03(\tR\n" +
+	"mfaMethods\"5\n" +
 	"\x0eRefreshRequest\x12#\n" +
 	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"Y\n" +
 	"\x0fRefreshResponse\x12!\n" +
@@ -2230,7 +2889,7 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"agentToken\x129\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x0e\n" +
-	"\fGetMeRequest\"\x8c\x03\n" +
+	"\fGetMeRequest\"\xb1\x03\n" +
 	"\rGetMeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -2244,7 +2903,8 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\ftotp_enabled\x18\t \x01(\bR\vtotpEnabled\x128\n" +
 	"\x18recovery_codes_remaining\x18\n" +
 	" \x01(\x05R\x16recoveryCodesRemaining\x128\n" +
-	"\x18recovery_codes_generated\x18\v \x01(\bR\x16recoveryCodesGenerated\"I\n" +
+	"\x18recovery_codes_generated\x18\v \x01(\bR\x16recoveryCodesGenerated\x12#\n" +
+	"\rpasskey_count\x18\f \x01(\x05R\fpasskeyCount\"I\n" +
 	"\x14UpdateProfileRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
@@ -2312,7 +2972,43 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\"H\n" +
 	"\x1fRegenerateRecoveryCodesResponse\x12%\n" +
-	"\x0erecovery_codes\x18\x01 \x03(\tR\rrecoveryCodes\"D\n" +
+	"\x0erecovery_codes\x18\x01 \x03(\tR\rrecoveryCodes\"\xaa\x01\n" +
+	"\vPasskeyInfo\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12<\n" +
+	"\flast_used_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"lastUsedAt\"=\n" +
+	"\x1fStartPasskeyRegistrationRequest\x12\x1a\n" +
+	"\bpassword\x18\x01 \x01(\tR\bpassword\"E\n" +
+	" StartPasskeyRegistrationResponse\x12!\n" +
+	"\foptions_json\x18\x01 \x01(\tR\voptionsJson\"_\n" +
+	" FinishPasskeyRegistrationRequest\x12'\n" +
+	"\x0fcredential_json\x18\x01 \x01(\tR\x0ecredentialJson\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"{\n" +
+	"!FinishPasskeyRegistrationResponse\x12/\n" +
+	"\apasskey\x18\x01 \x01(\v2\x15.aegis.v2.PasskeyInfoR\apasskey\x12%\n" +
+	"\x0erecovery_codes\x18\x02 \x03(\tR\rrecoveryCodes\"\x15\n" +
+	"\x13ListPasskeysRequest\"I\n" +
+	"\x14ListPasskeysResponse\x121\n" +
+	"\bpasskeys\x18\x01 \x03(\v2\x15.aegis.v2.PasskeyInfoR\bpasskeys\"B\n" +
+	"\x14DeletePasskeyRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"1\n" +
+	"\x15DeletePasskeyResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"7\n" +
+	"\x18StartPasskeyLoginRequest\x12\x1b\n" +
+	"\tmfa_token\x18\x01 \x01(\tR\bmfaToken\"a\n" +
+	"\x19StartPasskeyLoginResponse\x12!\n" +
+	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x12!\n" +
+	"\foptions_json\x18\x02 \x01(\tR\voptionsJson\"g\n" +
+	"\x19FinishPasskeyLoginRequest\x12!\n" +
+	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x12'\n" +
+	"\x0fcredential_json\x18\x02 \x01(\tR\x0ecredentialJson\"d\n" +
+	"\x1aFinishPasskeyLoginResponse\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\"D\n" +
 	"\x12DisableTotpRequest\x12\x1a\n" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\"/\n" +
@@ -2323,7 +3019,7 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\tR\x04code\"a\n" +
 	"\x17VerifyTotpLoginResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2\xbb\r\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2\x84\x12\n" +
 	"\vAuthService\x12A\n" +
 	"\bRegister\x12\x19.aegis.v2.RegisterRequest\x1a\x1a.aegis.v2.RegisterResponse\x12V\n" +
 	"\x0fSwitchWorkspace\x12 .aegis.v2.SwitchWorkspaceRequest\x1a!.aegis.v2.SwitchWorkspaceResponse\x128\n" +
@@ -2345,7 +3041,13 @@ const file_aegis_v2_auth_proto_rawDesc = "" +
 	"\x15ConfirmTotpEnrollment\x12&.aegis.v2.ConfirmTotpEnrollmentRequest\x1a'.aegis.v2.ConfirmTotpEnrollmentResponse\x12J\n" +
 	"\vDisableTotp\x12\x1c.aegis.v2.DisableTotpRequest\x1a\x1d.aegis.v2.DisableTotpResponse\x12V\n" +
 	"\x0fVerifyTotpLogin\x12 .aegis.v2.VerifyTotpLoginRequest\x1a!.aegis.v2.VerifyTotpLoginResponse\x12n\n" +
-	"\x17RegenerateRecoveryCodes\x12(.aegis.v2.RegenerateRecoveryCodesRequest\x1a).aegis.v2.RegenerateRecoveryCodesResponseBPZNgithub.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2b\x06proto3"
+	"\x17RegenerateRecoveryCodes\x12(.aegis.v2.RegenerateRecoveryCodesRequest\x1a).aegis.v2.RegenerateRecoveryCodesResponse\x12q\n" +
+	"\x18StartPasskeyRegistration\x12).aegis.v2.StartPasskeyRegistrationRequest\x1a*.aegis.v2.StartPasskeyRegistrationResponse\x12t\n" +
+	"\x19FinishPasskeyRegistration\x12*.aegis.v2.FinishPasskeyRegistrationRequest\x1a+.aegis.v2.FinishPasskeyRegistrationResponse\x12M\n" +
+	"\fListPasskeys\x12\x1d.aegis.v2.ListPasskeysRequest\x1a\x1e.aegis.v2.ListPasskeysResponse\x12P\n" +
+	"\rDeletePasskey\x12\x1e.aegis.v2.DeletePasskeyRequest\x1a\x1f.aegis.v2.DeletePasskeyResponse\x12\\\n" +
+	"\x11StartPasskeyLogin\x12\".aegis.v2.StartPasskeyLoginRequest\x1a#.aegis.v2.StartPasskeyLoginResponse\x12_\n" +
+	"\x12FinishPasskeyLogin\x12#.aegis.v2.FinishPasskeyLoginRequest\x1a$.aegis.v2.FinishPasskeyLoginResponseBPZNgithub.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2b\x06proto3"
 
 var (
 	file_aegis_v2_auth_proto_rawDescOnce sync.Once
@@ -2359,103 +3061,132 @@ func file_aegis_v2_auth_proto_rawDescGZIP() []byte {
 	return file_aegis_v2_auth_proto_rawDescData
 }
 
-var file_aegis_v2_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
+var file_aegis_v2_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
 var file_aegis_v2_auth_proto_goTypes = []any{
-	(*RegisterRequest)(nil),                 // 0: aegis.v2.RegisterRequest
-	(*RegisterResponse)(nil),                // 1: aegis.v2.RegisterResponse
-	(*SwitchWorkspaceRequest)(nil),          // 2: aegis.v2.SwitchWorkspaceRequest
-	(*SwitchWorkspaceResponse)(nil),         // 3: aegis.v2.SwitchWorkspaceResponse
-	(*LoginRequest)(nil),                    // 4: aegis.v2.LoginRequest
-	(*LoginResponse)(nil),                   // 5: aegis.v2.LoginResponse
-	(*RefreshRequest)(nil),                  // 6: aegis.v2.RefreshRequest
-	(*RefreshResponse)(nil),                 // 7: aegis.v2.RefreshResponse
-	(*LogoutRequest)(nil),                   // 8: aegis.v2.LogoutRequest
-	(*LogoutResponse)(nil),                  // 9: aegis.v2.LogoutResponse
-	(*SetupPasswordRequest)(nil),            // 10: aegis.v2.SetupPasswordRequest
-	(*SetupPasswordResponse)(nil),           // 11: aegis.v2.SetupPasswordResponse
-	(*GetMeRequest)(nil),                    // 12: aegis.v2.GetMeRequest
-	(*GetMeResponse)(nil),                   // 13: aegis.v2.GetMeResponse
-	(*UpdateProfileRequest)(nil),            // 14: aegis.v2.UpdateProfileRequest
-	(*UpdateProfileResponse)(nil),           // 15: aegis.v2.UpdateProfileResponse
-	(*UpdateEmailRequest)(nil),              // 16: aegis.v2.UpdateEmailRequest
-	(*UpdateEmailResponse)(nil),             // 17: aegis.v2.UpdateEmailResponse
-	(*UpdatePasswordRequest)(nil),           // 18: aegis.v2.UpdatePasswordRequest
-	(*UpdatePasswordResponse)(nil),          // 19: aegis.v2.UpdatePasswordResponse
-	(*RemoveAvatarRequest)(nil),             // 20: aegis.v2.RemoveAvatarRequest
-	(*RemoveAvatarResponse)(nil),            // 21: aegis.v2.RemoveAvatarResponse
-	(*ForgotPasswordRequest)(nil),           // 22: aegis.v2.ForgotPasswordRequest
-	(*ForgotPasswordResponse)(nil),          // 23: aegis.v2.ForgotPasswordResponse
-	(*ResetPasswordRequest)(nil),            // 24: aegis.v2.ResetPasswordRequest
-	(*ResetPasswordResponse)(nil),           // 25: aegis.v2.ResetPasswordResponse
-	(*ListSessionsRequest)(nil),             // 26: aegis.v2.ListSessionsRequest
-	(*SessionInfo)(nil),                     // 27: aegis.v2.SessionInfo
-	(*ListSessionsResponse)(nil),            // 28: aegis.v2.ListSessionsResponse
-	(*RevokeSessionRequest)(nil),            // 29: aegis.v2.RevokeSessionRequest
-	(*RevokeSessionResponse)(nil),           // 30: aegis.v2.RevokeSessionResponse
-	(*RevokeOtherSessionsRequest)(nil),      // 31: aegis.v2.RevokeOtherSessionsRequest
-	(*RevokeOtherSessionsResponse)(nil),     // 32: aegis.v2.RevokeOtherSessionsResponse
-	(*StartTotpEnrollmentRequest)(nil),      // 33: aegis.v2.StartTotpEnrollmentRequest
-	(*StartTotpEnrollmentResponse)(nil),     // 34: aegis.v2.StartTotpEnrollmentResponse
-	(*ConfirmTotpEnrollmentRequest)(nil),    // 35: aegis.v2.ConfirmTotpEnrollmentRequest
-	(*ConfirmTotpEnrollmentResponse)(nil),   // 36: aegis.v2.ConfirmTotpEnrollmentResponse
-	(*RegenerateRecoveryCodesRequest)(nil),  // 37: aegis.v2.RegenerateRecoveryCodesRequest
-	(*RegenerateRecoveryCodesResponse)(nil), // 38: aegis.v2.RegenerateRecoveryCodesResponse
-	(*DisableTotpRequest)(nil),              // 39: aegis.v2.DisableTotpRequest
-	(*DisableTotpResponse)(nil),             // 40: aegis.v2.DisableTotpResponse
-	(*VerifyTotpLoginRequest)(nil),          // 41: aegis.v2.VerifyTotpLoginRequest
-	(*VerifyTotpLoginResponse)(nil),         // 42: aegis.v2.VerifyTotpLoginResponse
-	(*timestamppb.Timestamp)(nil),           // 43: google.protobuf.Timestamp
+	(*RegisterRequest)(nil),                   // 0: aegis.v2.RegisterRequest
+	(*RegisterResponse)(nil),                  // 1: aegis.v2.RegisterResponse
+	(*SwitchWorkspaceRequest)(nil),            // 2: aegis.v2.SwitchWorkspaceRequest
+	(*SwitchWorkspaceResponse)(nil),           // 3: aegis.v2.SwitchWorkspaceResponse
+	(*LoginRequest)(nil),                      // 4: aegis.v2.LoginRequest
+	(*LoginResponse)(nil),                     // 5: aegis.v2.LoginResponse
+	(*RefreshRequest)(nil),                    // 6: aegis.v2.RefreshRequest
+	(*RefreshResponse)(nil),                   // 7: aegis.v2.RefreshResponse
+	(*LogoutRequest)(nil),                     // 8: aegis.v2.LogoutRequest
+	(*LogoutResponse)(nil),                    // 9: aegis.v2.LogoutResponse
+	(*SetupPasswordRequest)(nil),              // 10: aegis.v2.SetupPasswordRequest
+	(*SetupPasswordResponse)(nil),             // 11: aegis.v2.SetupPasswordResponse
+	(*GetMeRequest)(nil),                      // 12: aegis.v2.GetMeRequest
+	(*GetMeResponse)(nil),                     // 13: aegis.v2.GetMeResponse
+	(*UpdateProfileRequest)(nil),              // 14: aegis.v2.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),             // 15: aegis.v2.UpdateProfileResponse
+	(*UpdateEmailRequest)(nil),                // 16: aegis.v2.UpdateEmailRequest
+	(*UpdateEmailResponse)(nil),               // 17: aegis.v2.UpdateEmailResponse
+	(*UpdatePasswordRequest)(nil),             // 18: aegis.v2.UpdatePasswordRequest
+	(*UpdatePasswordResponse)(nil),            // 19: aegis.v2.UpdatePasswordResponse
+	(*RemoveAvatarRequest)(nil),               // 20: aegis.v2.RemoveAvatarRequest
+	(*RemoveAvatarResponse)(nil),              // 21: aegis.v2.RemoveAvatarResponse
+	(*ForgotPasswordRequest)(nil),             // 22: aegis.v2.ForgotPasswordRequest
+	(*ForgotPasswordResponse)(nil),            // 23: aegis.v2.ForgotPasswordResponse
+	(*ResetPasswordRequest)(nil),              // 24: aegis.v2.ResetPasswordRequest
+	(*ResetPasswordResponse)(nil),             // 25: aegis.v2.ResetPasswordResponse
+	(*ListSessionsRequest)(nil),               // 26: aegis.v2.ListSessionsRequest
+	(*SessionInfo)(nil),                       // 27: aegis.v2.SessionInfo
+	(*ListSessionsResponse)(nil),              // 28: aegis.v2.ListSessionsResponse
+	(*RevokeSessionRequest)(nil),              // 29: aegis.v2.RevokeSessionRequest
+	(*RevokeSessionResponse)(nil),             // 30: aegis.v2.RevokeSessionResponse
+	(*RevokeOtherSessionsRequest)(nil),        // 31: aegis.v2.RevokeOtherSessionsRequest
+	(*RevokeOtherSessionsResponse)(nil),       // 32: aegis.v2.RevokeOtherSessionsResponse
+	(*StartTotpEnrollmentRequest)(nil),        // 33: aegis.v2.StartTotpEnrollmentRequest
+	(*StartTotpEnrollmentResponse)(nil),       // 34: aegis.v2.StartTotpEnrollmentResponse
+	(*ConfirmTotpEnrollmentRequest)(nil),      // 35: aegis.v2.ConfirmTotpEnrollmentRequest
+	(*ConfirmTotpEnrollmentResponse)(nil),     // 36: aegis.v2.ConfirmTotpEnrollmentResponse
+	(*RegenerateRecoveryCodesRequest)(nil),    // 37: aegis.v2.RegenerateRecoveryCodesRequest
+	(*RegenerateRecoveryCodesResponse)(nil),   // 38: aegis.v2.RegenerateRecoveryCodesResponse
+	(*PasskeyInfo)(nil),                       // 39: aegis.v2.PasskeyInfo
+	(*StartPasskeyRegistrationRequest)(nil),   // 40: aegis.v2.StartPasskeyRegistrationRequest
+	(*StartPasskeyRegistrationResponse)(nil),  // 41: aegis.v2.StartPasskeyRegistrationResponse
+	(*FinishPasskeyRegistrationRequest)(nil),  // 42: aegis.v2.FinishPasskeyRegistrationRequest
+	(*FinishPasskeyRegistrationResponse)(nil), // 43: aegis.v2.FinishPasskeyRegistrationResponse
+	(*ListPasskeysRequest)(nil),               // 44: aegis.v2.ListPasskeysRequest
+	(*ListPasskeysResponse)(nil),              // 45: aegis.v2.ListPasskeysResponse
+	(*DeletePasskeyRequest)(nil),              // 46: aegis.v2.DeletePasskeyRequest
+	(*DeletePasskeyResponse)(nil),             // 47: aegis.v2.DeletePasskeyResponse
+	(*StartPasskeyLoginRequest)(nil),          // 48: aegis.v2.StartPasskeyLoginRequest
+	(*StartPasskeyLoginResponse)(nil),         // 49: aegis.v2.StartPasskeyLoginResponse
+	(*FinishPasskeyLoginRequest)(nil),         // 50: aegis.v2.FinishPasskeyLoginRequest
+	(*FinishPasskeyLoginResponse)(nil),        // 51: aegis.v2.FinishPasskeyLoginResponse
+	(*DisableTotpRequest)(nil),                // 52: aegis.v2.DisableTotpRequest
+	(*DisableTotpResponse)(nil),               // 53: aegis.v2.DisableTotpResponse
+	(*VerifyTotpLoginRequest)(nil),            // 54: aegis.v2.VerifyTotpLoginRequest
+	(*VerifyTotpLoginResponse)(nil),           // 55: aegis.v2.VerifyTotpLoginResponse
+	(*timestamppb.Timestamp)(nil),             // 56: google.protobuf.Timestamp
 }
 var file_aegis_v2_auth_proto_depIdxs = []int32{
-	43, // 0: aegis.v2.SetupPasswordResponse.expires_at:type_name -> google.protobuf.Timestamp
+	56, // 0: aegis.v2.SetupPasswordResponse.expires_at:type_name -> google.protobuf.Timestamp
 	27, // 1: aegis.v2.ListSessionsResponse.sessions:type_name -> aegis.v2.SessionInfo
-	0,  // 2: aegis.v2.AuthService.Register:input_type -> aegis.v2.RegisterRequest
-	2,  // 3: aegis.v2.AuthService.SwitchWorkspace:input_type -> aegis.v2.SwitchWorkspaceRequest
-	4,  // 4: aegis.v2.AuthService.Login:input_type -> aegis.v2.LoginRequest
-	6,  // 5: aegis.v2.AuthService.Refresh:input_type -> aegis.v2.RefreshRequest
-	8,  // 6: aegis.v2.AuthService.Logout:input_type -> aegis.v2.LogoutRequest
-	10, // 7: aegis.v2.AuthService.SetupPassword:input_type -> aegis.v2.SetupPasswordRequest
-	12, // 8: aegis.v2.AuthService.GetMe:input_type -> aegis.v2.GetMeRequest
-	14, // 9: aegis.v2.AuthService.UpdateProfile:input_type -> aegis.v2.UpdateProfileRequest
-	16, // 10: aegis.v2.AuthService.UpdateEmail:input_type -> aegis.v2.UpdateEmailRequest
-	18, // 11: aegis.v2.AuthService.UpdatePassword:input_type -> aegis.v2.UpdatePasswordRequest
-	20, // 12: aegis.v2.AuthService.RemoveAvatar:input_type -> aegis.v2.RemoveAvatarRequest
-	22, // 13: aegis.v2.AuthService.ForgotPassword:input_type -> aegis.v2.ForgotPasswordRequest
-	24, // 14: aegis.v2.AuthService.ResetPassword:input_type -> aegis.v2.ResetPasswordRequest
-	26, // 15: aegis.v2.AuthService.ListSessions:input_type -> aegis.v2.ListSessionsRequest
-	29, // 16: aegis.v2.AuthService.RevokeSession:input_type -> aegis.v2.RevokeSessionRequest
-	31, // 17: aegis.v2.AuthService.RevokeOtherSessions:input_type -> aegis.v2.RevokeOtherSessionsRequest
-	33, // 18: aegis.v2.AuthService.StartTotpEnrollment:input_type -> aegis.v2.StartTotpEnrollmentRequest
-	35, // 19: aegis.v2.AuthService.ConfirmTotpEnrollment:input_type -> aegis.v2.ConfirmTotpEnrollmentRequest
-	39, // 20: aegis.v2.AuthService.DisableTotp:input_type -> aegis.v2.DisableTotpRequest
-	41, // 21: aegis.v2.AuthService.VerifyTotpLogin:input_type -> aegis.v2.VerifyTotpLoginRequest
-	37, // 22: aegis.v2.AuthService.RegenerateRecoveryCodes:input_type -> aegis.v2.RegenerateRecoveryCodesRequest
-	1,  // 23: aegis.v2.AuthService.Register:output_type -> aegis.v2.RegisterResponse
-	3,  // 24: aegis.v2.AuthService.SwitchWorkspace:output_type -> aegis.v2.SwitchWorkspaceResponse
-	5,  // 25: aegis.v2.AuthService.Login:output_type -> aegis.v2.LoginResponse
-	7,  // 26: aegis.v2.AuthService.Refresh:output_type -> aegis.v2.RefreshResponse
-	9,  // 27: aegis.v2.AuthService.Logout:output_type -> aegis.v2.LogoutResponse
-	11, // 28: aegis.v2.AuthService.SetupPassword:output_type -> aegis.v2.SetupPasswordResponse
-	13, // 29: aegis.v2.AuthService.GetMe:output_type -> aegis.v2.GetMeResponse
-	15, // 30: aegis.v2.AuthService.UpdateProfile:output_type -> aegis.v2.UpdateProfileResponse
-	17, // 31: aegis.v2.AuthService.UpdateEmail:output_type -> aegis.v2.UpdateEmailResponse
-	19, // 32: aegis.v2.AuthService.UpdatePassword:output_type -> aegis.v2.UpdatePasswordResponse
-	21, // 33: aegis.v2.AuthService.RemoveAvatar:output_type -> aegis.v2.RemoveAvatarResponse
-	23, // 34: aegis.v2.AuthService.ForgotPassword:output_type -> aegis.v2.ForgotPasswordResponse
-	25, // 35: aegis.v2.AuthService.ResetPassword:output_type -> aegis.v2.ResetPasswordResponse
-	28, // 36: aegis.v2.AuthService.ListSessions:output_type -> aegis.v2.ListSessionsResponse
-	30, // 37: aegis.v2.AuthService.RevokeSession:output_type -> aegis.v2.RevokeSessionResponse
-	32, // 38: aegis.v2.AuthService.RevokeOtherSessions:output_type -> aegis.v2.RevokeOtherSessionsResponse
-	34, // 39: aegis.v2.AuthService.StartTotpEnrollment:output_type -> aegis.v2.StartTotpEnrollmentResponse
-	36, // 40: aegis.v2.AuthService.ConfirmTotpEnrollment:output_type -> aegis.v2.ConfirmTotpEnrollmentResponse
-	40, // 41: aegis.v2.AuthService.DisableTotp:output_type -> aegis.v2.DisableTotpResponse
-	42, // 42: aegis.v2.AuthService.VerifyTotpLogin:output_type -> aegis.v2.VerifyTotpLoginResponse
-	38, // 43: aegis.v2.AuthService.RegenerateRecoveryCodes:output_type -> aegis.v2.RegenerateRecoveryCodesResponse
-	23, // [23:44] is the sub-list for method output_type
-	2,  // [2:23] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	56, // 2: aegis.v2.PasskeyInfo.created_at:type_name -> google.protobuf.Timestamp
+	56, // 3: aegis.v2.PasskeyInfo.last_used_at:type_name -> google.protobuf.Timestamp
+	39, // 4: aegis.v2.FinishPasskeyRegistrationResponse.passkey:type_name -> aegis.v2.PasskeyInfo
+	39, // 5: aegis.v2.ListPasskeysResponse.passkeys:type_name -> aegis.v2.PasskeyInfo
+	0,  // 6: aegis.v2.AuthService.Register:input_type -> aegis.v2.RegisterRequest
+	2,  // 7: aegis.v2.AuthService.SwitchWorkspace:input_type -> aegis.v2.SwitchWorkspaceRequest
+	4,  // 8: aegis.v2.AuthService.Login:input_type -> aegis.v2.LoginRequest
+	6,  // 9: aegis.v2.AuthService.Refresh:input_type -> aegis.v2.RefreshRequest
+	8,  // 10: aegis.v2.AuthService.Logout:input_type -> aegis.v2.LogoutRequest
+	10, // 11: aegis.v2.AuthService.SetupPassword:input_type -> aegis.v2.SetupPasswordRequest
+	12, // 12: aegis.v2.AuthService.GetMe:input_type -> aegis.v2.GetMeRequest
+	14, // 13: aegis.v2.AuthService.UpdateProfile:input_type -> aegis.v2.UpdateProfileRequest
+	16, // 14: aegis.v2.AuthService.UpdateEmail:input_type -> aegis.v2.UpdateEmailRequest
+	18, // 15: aegis.v2.AuthService.UpdatePassword:input_type -> aegis.v2.UpdatePasswordRequest
+	20, // 16: aegis.v2.AuthService.RemoveAvatar:input_type -> aegis.v2.RemoveAvatarRequest
+	22, // 17: aegis.v2.AuthService.ForgotPassword:input_type -> aegis.v2.ForgotPasswordRequest
+	24, // 18: aegis.v2.AuthService.ResetPassword:input_type -> aegis.v2.ResetPasswordRequest
+	26, // 19: aegis.v2.AuthService.ListSessions:input_type -> aegis.v2.ListSessionsRequest
+	29, // 20: aegis.v2.AuthService.RevokeSession:input_type -> aegis.v2.RevokeSessionRequest
+	31, // 21: aegis.v2.AuthService.RevokeOtherSessions:input_type -> aegis.v2.RevokeOtherSessionsRequest
+	33, // 22: aegis.v2.AuthService.StartTotpEnrollment:input_type -> aegis.v2.StartTotpEnrollmentRequest
+	35, // 23: aegis.v2.AuthService.ConfirmTotpEnrollment:input_type -> aegis.v2.ConfirmTotpEnrollmentRequest
+	52, // 24: aegis.v2.AuthService.DisableTotp:input_type -> aegis.v2.DisableTotpRequest
+	54, // 25: aegis.v2.AuthService.VerifyTotpLogin:input_type -> aegis.v2.VerifyTotpLoginRequest
+	37, // 26: aegis.v2.AuthService.RegenerateRecoveryCodes:input_type -> aegis.v2.RegenerateRecoveryCodesRequest
+	40, // 27: aegis.v2.AuthService.StartPasskeyRegistration:input_type -> aegis.v2.StartPasskeyRegistrationRequest
+	42, // 28: aegis.v2.AuthService.FinishPasskeyRegistration:input_type -> aegis.v2.FinishPasskeyRegistrationRequest
+	44, // 29: aegis.v2.AuthService.ListPasskeys:input_type -> aegis.v2.ListPasskeysRequest
+	46, // 30: aegis.v2.AuthService.DeletePasskey:input_type -> aegis.v2.DeletePasskeyRequest
+	48, // 31: aegis.v2.AuthService.StartPasskeyLogin:input_type -> aegis.v2.StartPasskeyLoginRequest
+	50, // 32: aegis.v2.AuthService.FinishPasskeyLogin:input_type -> aegis.v2.FinishPasskeyLoginRequest
+	1,  // 33: aegis.v2.AuthService.Register:output_type -> aegis.v2.RegisterResponse
+	3,  // 34: aegis.v2.AuthService.SwitchWorkspace:output_type -> aegis.v2.SwitchWorkspaceResponse
+	5,  // 35: aegis.v2.AuthService.Login:output_type -> aegis.v2.LoginResponse
+	7,  // 36: aegis.v2.AuthService.Refresh:output_type -> aegis.v2.RefreshResponse
+	9,  // 37: aegis.v2.AuthService.Logout:output_type -> aegis.v2.LogoutResponse
+	11, // 38: aegis.v2.AuthService.SetupPassword:output_type -> aegis.v2.SetupPasswordResponse
+	13, // 39: aegis.v2.AuthService.GetMe:output_type -> aegis.v2.GetMeResponse
+	15, // 40: aegis.v2.AuthService.UpdateProfile:output_type -> aegis.v2.UpdateProfileResponse
+	17, // 41: aegis.v2.AuthService.UpdateEmail:output_type -> aegis.v2.UpdateEmailResponse
+	19, // 42: aegis.v2.AuthService.UpdatePassword:output_type -> aegis.v2.UpdatePasswordResponse
+	21, // 43: aegis.v2.AuthService.RemoveAvatar:output_type -> aegis.v2.RemoveAvatarResponse
+	23, // 44: aegis.v2.AuthService.ForgotPassword:output_type -> aegis.v2.ForgotPasswordResponse
+	25, // 45: aegis.v2.AuthService.ResetPassword:output_type -> aegis.v2.ResetPasswordResponse
+	28, // 46: aegis.v2.AuthService.ListSessions:output_type -> aegis.v2.ListSessionsResponse
+	30, // 47: aegis.v2.AuthService.RevokeSession:output_type -> aegis.v2.RevokeSessionResponse
+	32, // 48: aegis.v2.AuthService.RevokeOtherSessions:output_type -> aegis.v2.RevokeOtherSessionsResponse
+	34, // 49: aegis.v2.AuthService.StartTotpEnrollment:output_type -> aegis.v2.StartTotpEnrollmentResponse
+	36, // 50: aegis.v2.AuthService.ConfirmTotpEnrollment:output_type -> aegis.v2.ConfirmTotpEnrollmentResponse
+	53, // 51: aegis.v2.AuthService.DisableTotp:output_type -> aegis.v2.DisableTotpResponse
+	55, // 52: aegis.v2.AuthService.VerifyTotpLogin:output_type -> aegis.v2.VerifyTotpLoginResponse
+	38, // 53: aegis.v2.AuthService.RegenerateRecoveryCodes:output_type -> aegis.v2.RegenerateRecoveryCodesResponse
+	41, // 54: aegis.v2.AuthService.StartPasskeyRegistration:output_type -> aegis.v2.StartPasskeyRegistrationResponse
+	43, // 55: aegis.v2.AuthService.FinishPasskeyRegistration:output_type -> aegis.v2.FinishPasskeyRegistrationResponse
+	45, // 56: aegis.v2.AuthService.ListPasskeys:output_type -> aegis.v2.ListPasskeysResponse
+	47, // 57: aegis.v2.AuthService.DeletePasskey:output_type -> aegis.v2.DeletePasskeyResponse
+	49, // 58: aegis.v2.AuthService.StartPasskeyLogin:output_type -> aegis.v2.StartPasskeyLoginResponse
+	51, // 59: aegis.v2.AuthService.FinishPasskeyLogin:output_type -> aegis.v2.FinishPasskeyLoginResponse
+	33, // [33:60] is the sub-list for method output_type
+	6,  // [6:33] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_aegis_v2_auth_proto_init() }
@@ -2469,7 +3200,7 @@ func file_aegis_v2_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aegis_v2_auth_proto_rawDesc), len(file_aegis_v2_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   43,
+			NumMessages:   56,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

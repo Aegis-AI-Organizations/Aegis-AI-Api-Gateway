@@ -459,6 +459,48 @@ func (c *Client) VerifyTotpLogin(ctx context.Context, mfaToken, code, ip, userAg
 	return c.AuthService.VerifyTotpLogin(WithClientInfo(ctx, ip, userAgent), &v1.VerifyTotpLoginRequest{MfaToken: mfaToken, Code: code})
 }
 
+func (c *Client) StartPasskeyRegistration(ctx context.Context, password string) (*v1.StartPasskeyRegistrationResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.StartPasskeyRegistration(WithMetadata(ctx), &v1.StartPasskeyRegistrationRequest{Password: password})
+}
+
+func (c *Client) FinishPasskeyRegistration(ctx context.Context, credentialJSON, name string) (*v1.FinishPasskeyRegistrationResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.FinishPasskeyRegistration(WithMetadata(ctx), &v1.FinishPasskeyRegistrationRequest{CredentialJson: credentialJSON, Name: name})
+}
+
+func (c *Client) ListPasskeys(ctx context.Context) (*v1.ListPasskeysResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ListPasskeys(WithMetadata(ctx), &v1.ListPasskeysRequest{})
+}
+
+func (c *Client) DeletePasskey(ctx context.Context, id, password string) (*v1.DeletePasskeyResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.DeletePasskey(WithMetadata(ctx), &v1.DeletePasskeyRequest{Id: id, Password: password})
+}
+
+func (c *Client) StartPasskeyLogin(ctx context.Context, mfaToken string) (*v1.StartPasskeyLoginResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.StartPasskeyLogin(WithMetadata(ctx), &v1.StartPasskeyLoginRequest{MfaToken: mfaToken})
+}
+
+func (c *Client) FinishPasskeyLogin(ctx context.Context, challengeID, credentialJSON, ip, userAgent string) (*v1.FinishPasskeyLoginResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.FinishPasskeyLogin(WithClientInfo(ctx, ip, userAgent), &v1.FinishPasskeyLoginRequest{ChallengeId: challengeID, CredentialJson: credentialJSON})
+}
+
 func (c *Client) Refresh(ctx context.Context, refreshToken string) (*v1.RefreshResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
