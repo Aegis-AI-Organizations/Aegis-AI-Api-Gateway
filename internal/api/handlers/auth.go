@@ -98,8 +98,16 @@ func (a *API) LoginHandler(c *gin.Context) {
 		return
 	}
 
-	if resp.RequiresTotp {
-		c.JSON(http.StatusOK, gin.H{"requires_totp": true, "mfa_token": resp.MfaToken})
+	if resp.MfaToken != "" {
+		methods := resp.MfaMethods
+		if methods == nil {
+			methods = []string{}
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"requires_totp": resp.RequiresTotp,
+			"mfa_methods":   methods,
+			"mfa_token":     resp.MfaToken,
+		})
 		return
 	}
 

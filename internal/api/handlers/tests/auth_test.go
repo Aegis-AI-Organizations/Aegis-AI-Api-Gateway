@@ -172,6 +172,54 @@ func (m *MockAuthServiceClient) RegenerateRecoveryCodes(ctx context.Context, in 
 	return args.Get(0).(*v1.RegenerateRecoveryCodesResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) StartPasskeyRegistration(ctx context.Context, in *v1.StartPasskeyRegistrationRequest, opts ...grpc.CallOption) (*v1.StartPasskeyRegistrationResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.StartPasskeyRegistrationResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) FinishPasskeyRegistration(ctx context.Context, in *v1.FinishPasskeyRegistrationRequest, opts ...grpc.CallOption) (*v1.FinishPasskeyRegistrationResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.FinishPasskeyRegistrationResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) ListPasskeys(ctx context.Context, in *v1.ListPasskeysRequest, opts ...grpc.CallOption) (*v1.ListPasskeysResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.ListPasskeysResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) DeletePasskey(ctx context.Context, in *v1.DeletePasskeyRequest, opts ...grpc.CallOption) (*v1.DeletePasskeyResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.DeletePasskeyResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) StartPasskeyLogin(ctx context.Context, in *v1.StartPasskeyLoginRequest, opts ...grpc.CallOption) (*v1.StartPasskeyLoginResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.StartPasskeyLoginResponse), args.Error(1)
+}
+
+func (m *MockAuthServiceClient) FinishPasskeyLogin(ctx context.Context, in *v1.FinishPasskeyLoginRequest, opts ...grpc.CallOption) (*v1.FinishPasskeyLoginResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.FinishPasskeyLoginResponse), args.Error(1)
+}
+
 func (m *MockAuthServiceClient) VerifyTotpLogin(ctx context.Context, in *v1.VerifyTotpLoginRequest, opts ...grpc.CallOption) (*v1.VerifyTotpLoginResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
@@ -729,7 +777,7 @@ func TestLoginHandler_RequiresTotp_NoCookieSet(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 	var resp map[string]interface{}
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	assert.Equal(t, map[string]interface{}{"requires_totp": true, "mfa_token": "xyz"}, resp)
+	assert.Equal(t, map[string]interface{}{"requires_totp": true, "mfa_methods": []interface{}{}, "mfa_token": "xyz"}, resp)
 
 	assert.Empty(t, w.Header().Values("Set-Cookie"), "refresh_token cookie must not be set when TOTP is required")
 }
