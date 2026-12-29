@@ -81,6 +81,7 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.POST("/auth/totp/enroll/start", middleware.RequirePermission(middleware.ScopeAuthRead), h.StartTotpEnrollmentHandler)
 			auth.POST("/auth/totp/enroll/confirm", middleware.RequirePermission(middleware.ScopeAuthWrite), h.ConfirmTotpEnrollmentHandler)
 			auth.POST("/auth/totp/disable", middleware.RequirePermission(middleware.ScopeAuthWrite), h.DisableTotpHandler)
+			auth.POST("/auth/totp/recovery/regenerate", middleware.RequirePermission(middleware.ScopeAuthWrite), h.RegenerateRecoveryCodesHandler)
 			auth.POST("/workspaces/:id/select", middleware.RequirePermission(middleware.ScopeAuthRead), h.SwitchWorkspaceHandler)
 
 			// User profile management

@@ -19,26 +19,27 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_Register_FullMethodName              = "/aegis.v2.AuthService/Register"
-	AuthService_SwitchWorkspace_FullMethodName       = "/aegis.v2.AuthService/SwitchWorkspace"
-	AuthService_Login_FullMethodName                 = "/aegis.v2.AuthService/Login"
-	AuthService_Refresh_FullMethodName               = "/aegis.v2.AuthService/Refresh"
-	AuthService_Logout_FullMethodName                = "/aegis.v2.AuthService/Logout"
-	AuthService_SetupPassword_FullMethodName         = "/aegis.v2.AuthService/SetupPassword"
-	AuthService_GetMe_FullMethodName                 = "/aegis.v2.AuthService/GetMe"
-	AuthService_UpdateProfile_FullMethodName         = "/aegis.v2.AuthService/UpdateProfile"
-	AuthService_UpdateEmail_FullMethodName           = "/aegis.v2.AuthService/UpdateEmail"
-	AuthService_UpdatePassword_FullMethodName        = "/aegis.v2.AuthService/UpdatePassword"
-	AuthService_RemoveAvatar_FullMethodName          = "/aegis.v2.AuthService/RemoveAvatar"
-	AuthService_ForgotPassword_FullMethodName        = "/aegis.v2.AuthService/ForgotPassword"
-	AuthService_ResetPassword_FullMethodName         = "/aegis.v2.AuthService/ResetPassword"
-	AuthService_ListSessions_FullMethodName          = "/aegis.v2.AuthService/ListSessions"
-	AuthService_RevokeSession_FullMethodName         = "/aegis.v2.AuthService/RevokeSession"
-	AuthService_RevokeOtherSessions_FullMethodName   = "/aegis.v2.AuthService/RevokeOtherSessions"
-	AuthService_StartTotpEnrollment_FullMethodName   = "/aegis.v2.AuthService/StartTotpEnrollment"
-	AuthService_ConfirmTotpEnrollment_FullMethodName = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
-	AuthService_DisableTotp_FullMethodName           = "/aegis.v2.AuthService/DisableTotp"
-	AuthService_VerifyTotpLogin_FullMethodName       = "/aegis.v2.AuthService/VerifyTotpLogin"
+	AuthService_Register_FullMethodName                = "/aegis.v2.AuthService/Register"
+	AuthService_SwitchWorkspace_FullMethodName         = "/aegis.v2.AuthService/SwitchWorkspace"
+	AuthService_Login_FullMethodName                   = "/aegis.v2.AuthService/Login"
+	AuthService_Refresh_FullMethodName                 = "/aegis.v2.AuthService/Refresh"
+	AuthService_Logout_FullMethodName                  = "/aegis.v2.AuthService/Logout"
+	AuthService_SetupPassword_FullMethodName           = "/aegis.v2.AuthService/SetupPassword"
+	AuthService_GetMe_FullMethodName                   = "/aegis.v2.AuthService/GetMe"
+	AuthService_UpdateProfile_FullMethodName           = "/aegis.v2.AuthService/UpdateProfile"
+	AuthService_UpdateEmail_FullMethodName             = "/aegis.v2.AuthService/UpdateEmail"
+	AuthService_UpdatePassword_FullMethodName          = "/aegis.v2.AuthService/UpdatePassword"
+	AuthService_RemoveAvatar_FullMethodName            = "/aegis.v2.AuthService/RemoveAvatar"
+	AuthService_ForgotPassword_FullMethodName          = "/aegis.v2.AuthService/ForgotPassword"
+	AuthService_ResetPassword_FullMethodName           = "/aegis.v2.AuthService/ResetPassword"
+	AuthService_ListSessions_FullMethodName            = "/aegis.v2.AuthService/ListSessions"
+	AuthService_RevokeSession_FullMethodName           = "/aegis.v2.AuthService/RevokeSession"
+	AuthService_RevokeOtherSessions_FullMethodName     = "/aegis.v2.AuthService/RevokeOtherSessions"
+	AuthService_StartTotpEnrollment_FullMethodName     = "/aegis.v2.AuthService/StartTotpEnrollment"
+	AuthService_ConfirmTotpEnrollment_FullMethodName   = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
+	AuthService_DisableTotp_FullMethodName             = "/aegis.v2.AuthService/DisableTotp"
+	AuthService_VerifyTotpLogin_FullMethodName         = "/aegis.v2.AuthService/VerifyTotpLogin"
+	AuthService_RegenerateRecoveryCodes_FullMethodName = "/aegis.v2.AuthService/RegenerateRecoveryCodes"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -85,6 +86,8 @@ type AuthServiceClient interface {
 	DisableTotp(ctx context.Context, in *DisableTotpRequest, opts ...grpc.CallOption) (*DisableTotpResponse, error)
 	// VerifyTotpLogin exchanges an mfa_token and TOTP code for a full login session.
 	VerifyTotpLogin(ctx context.Context, in *VerifyTotpLoginRequest, opts ...grpc.CallOption) (*VerifyTotpLoginResponse, error)
+	// RegenerateRecoveryCodes replaces all recovery codes after verifying password and TOTP code.
+	RegenerateRecoveryCodes(ctx context.Context, in *RegenerateRecoveryCodesRequest, opts ...grpc.CallOption) (*RegenerateRecoveryCodesResponse, error)
 }
 
 type authServiceClient struct {
@@ -295,6 +298,16 @@ func (c *authServiceClient) VerifyTotpLogin(ctx context.Context, in *VerifyTotpL
 	return out, nil
 }
 
+func (c *authServiceClient) RegenerateRecoveryCodes(ctx context.Context, in *RegenerateRecoveryCodesRequest, opts ...grpc.CallOption) (*RegenerateRecoveryCodesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RegenerateRecoveryCodesResponse)
+	err := c.cc.Invoke(ctx, AuthService_RegenerateRecoveryCodes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
@@ -339,6 +352,8 @@ type AuthServiceServer interface {
 	DisableTotp(context.Context, *DisableTotpRequest) (*DisableTotpResponse, error)
 	// VerifyTotpLogin exchanges an mfa_token and TOTP code for a full login session.
 	VerifyTotpLogin(context.Context, *VerifyTotpLoginRequest) (*VerifyTotpLoginResponse, error)
+	// RegenerateRecoveryCodes replaces all recovery codes after verifying password and TOTP code.
+	RegenerateRecoveryCodes(context.Context, *RegenerateRecoveryCodesRequest) (*RegenerateRecoveryCodesResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -408,6 +423,9 @@ func (UnimplementedAuthServiceServer) DisableTotp(context.Context, *DisableTotpR
 }
 func (UnimplementedAuthServiceServer) VerifyTotpLogin(context.Context, *VerifyTotpLoginRequest) (*VerifyTotpLoginResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VerifyTotpLogin not implemented")
+}
+func (UnimplementedAuthServiceServer) RegenerateRecoveryCodes(context.Context, *RegenerateRecoveryCodesRequest) (*RegenerateRecoveryCodesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RegenerateRecoveryCodes not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -790,6 +808,24 @@ func _AuthService_VerifyTotpLogin_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_RegenerateRecoveryCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegenerateRecoveryCodesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).RegenerateRecoveryCodes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_RegenerateRecoveryCodes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).RegenerateRecoveryCodes(ctx, req.(*RegenerateRecoveryCodesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -876,6 +912,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VerifyTotpLogin",
 			Handler:    _AuthService_VerifyTotpLogin_Handler,
+		},
+		{
+			MethodName: "RegenerateRecoveryCodes",
+			Handler:    _AuthService_RegenerateRecoveryCodes_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

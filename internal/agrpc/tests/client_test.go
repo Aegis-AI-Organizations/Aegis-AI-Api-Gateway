@@ -230,6 +230,14 @@ func (m *MockAuthServiceClient) DisableTotp(ctx context.Context, in *v1.DisableT
 	return args.Get(0).(*v1.DisableTotpResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) RegenerateRecoveryCodes(ctx context.Context, in *v1.RegenerateRecoveryCodesRequest, opts ...grpc.CallOption) (*v1.RegenerateRecoveryCodesResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.RegenerateRecoveryCodesResponse), args.Error(1)
+}
+
 func (m *MockAuthServiceClient) VerifyTotpLogin(ctx context.Context, in *v1.VerifyTotpLoginRequest, opts ...grpc.CallOption) (*v1.VerifyTotpLoginResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
@@ -506,6 +514,13 @@ func TestClient_AuthMethods(t *testing.T) {
 	assert.NoError(t, err)
 	assert.True(t, respDisable.Success)
 
+	// RegenerateRecoveryCodes
+	mockAuth.On("RegenerateRecoveryCodes", ctx, &v1.RegenerateRecoveryCodesRequest{Password: "p", Code: "123456"}).
+		Return(&v1.RegenerateRecoveryCodesResponse{RecoveryCodes: []string{"AAAAA-BBBBB"}}, nil)
+	respRegen, err := client.RegenerateRecoveryCodes(ctx, "p", "123456")
+	assert.NoError(t, err)
+	assert.Equal(t, []string{"AAAAA-BBBBB"}, respRegen.RecoveryCodes)
+
 	// VerifyTotpLogin
 	mockAuth.On("VerifyTotpLogin", mock.Anything, &v1.VerifyTotpLoginRequest{MfaToken: "mfa", Code: "123456"}).
 		Return(&v1.VerifyTotpLoginResponse{AccessToken: "a4", RefreshToken: "r4"}, nil)
@@ -561,6 +576,9 @@ func TestClient_NilServices(t *testing.T) {
 	assert.Error(t, err)
 
 	_, err = client.DisableTotp(context.Background(), "p", "123456")
+	assert.Error(t, err)
+
+	_, err = client.RegenerateRecoveryCodes(context.Background(), "p", "123456")
 	assert.Error(t, err)
 
 	_, err = client.VerifyTotpLogin(context.Background(), "mfa", "123456", "1.2.3.4", "ua")

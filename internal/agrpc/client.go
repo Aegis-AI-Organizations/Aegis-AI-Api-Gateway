@@ -445,6 +445,13 @@ func (c *Client) DisableTotp(ctx context.Context, password, code string) (*v1.Di
 	return c.AuthService.DisableTotp(WithMetadata(ctx), &v1.DisableTotpRequest{Password: password, Code: code})
 }
 
+func (c *Client) RegenerateRecoveryCodes(ctx context.Context, password, code string) (*v1.RegenerateRecoveryCodesResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.RegenerateRecoveryCodes(WithMetadata(ctx), &v1.RegenerateRecoveryCodesRequest{Password: password, Code: code})
+}
+
 func (c *Client) VerifyTotpLogin(ctx context.Context, mfaToken, code, ip, userAgent string) (*v1.VerifyTotpLoginResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")

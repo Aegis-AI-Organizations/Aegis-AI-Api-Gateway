@@ -164,6 +164,14 @@ func (m *MockAuthServiceClient) DisableTotp(ctx context.Context, in *v1.DisableT
 	return args.Get(0).(*v1.DisableTotpResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) RegenerateRecoveryCodes(ctx context.Context, in *v1.RegenerateRecoveryCodesRequest, opts ...grpc.CallOption) (*v1.RegenerateRecoveryCodesResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.RegenerateRecoveryCodesResponse), args.Error(1)
+}
+
 func (m *MockAuthServiceClient) VerifyTotpLogin(ctx context.Context, in *v1.VerifyTotpLoginRequest, opts ...grpc.CallOption) (*v1.VerifyTotpLoginResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
