@@ -160,10 +160,12 @@ func (a *API) ListWorkspaceMembersHandler(c *gin.Context) {
 		UserID string `json:"user_id"`
 		Email  string `json:"email"`
 		Role   string `json:"role"`
+		// SecurityResettable is true when the caller (owner) may reset this member's security.
+		SecurityResettable bool `json:"security_resettable,omitempty"`
 	}
 	members := make([]memberResponse, 0, len(resp.GetMembers()))
 	for _, member := range resp.GetMembers() {
-		members = append(members, memberResponse{UserID: member.GetUserId(), Email: member.GetEmail(), Role: member.GetRole()})
+		members = append(members, memberResponse{UserID: member.GetUserId(), Email: member.GetEmail(), Role: member.GetRole(), SecurityResettable: member.GetSecurityResettable()})
 	}
 	c.JSON(http.StatusOK, gin.H{"members": members})
 }
@@ -203,6 +205,52 @@ func (a *API) RemoveWorkspaceMemberHandler(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": resp.GetSuccess()})
+}
+
+// resetSecurityError maps a gRPC error to an HTTP status without leaking details.
+// It is separate from workspaceErrorStatus so the existing mapping stays unchanged.
+func resetSecurityError(c *gin.Context, err error) {
+	st, ok := status.FromError(err)
+	if !ok {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Service unavailable"})
+		return
+	}
+	switch st.Code() {
+	case codes.Unauthenticated:
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+	case codes.PermissionDenied:
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
+	case codes.InvalidArgument:
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	case codes.NotFound:
+		c.JSON(http.StatusNotFound, gin.H{"error": "Not found"})
+	case codes.FailedPrecondition:
+		c.JSON(http.StatusConflict, gin.H{"error": "Operation not allowed for this member"})
+	case codes.ResourceExhausted:
+		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Too many requests"})
+	default:
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Service unavailable"})
+	}
+}
+
+// ResetMemberSecurityHandler lets a workspace owner reset a member's TOTP, passkeys and recovery codes.
+func (a *API) ResetMemberSecurityHandler(c *gin.Context) {
+	var req struct {
+		Password string `json:"password" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	if _, err := a.GRPCClient.ResetMemberSecurity(ctx, c.Param("id"), req.Password); err != nil {
+		resetSecurityError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true})
 }
 
 // GetWorkspaceInvitationHandler returns the details of a pending invitation addressed to the caller.
