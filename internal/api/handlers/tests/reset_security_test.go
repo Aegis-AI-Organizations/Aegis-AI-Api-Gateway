@@ -59,6 +59,9 @@ func TestResetMemberSecurity_ErrorMapping(t *testing.T) {
 		w := runPasskey(api.ResetMemberSecurityHandler, "POST", "/x", `{"password":"s3cret-pw"}`, gin.Params{{Key: "id", Value: "u2"}})
 		assert.Equal(t, want, w.Code, code.String())
 		assert.NotContains(t, w.Body.String(), "s3cret-pw")
+		if code == codes.Unauthenticated {
+			assert.JSONEq(t, `{"error":"invalid_password"}`, w.Body.String())
+		}
 	}
 }
 

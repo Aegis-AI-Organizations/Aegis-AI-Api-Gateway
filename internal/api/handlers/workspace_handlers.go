@@ -217,7 +217,7 @@ func resetSecurityError(c *gin.Context, err error) {
 	}
 	switch st.Code() {
 	case codes.Unauthenticated:
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid_password"})
 	case codes.PermissionDenied:
 		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 	case codes.InvalidArgument:
