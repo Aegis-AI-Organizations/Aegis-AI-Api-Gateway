@@ -35,6 +35,7 @@ const (
 	AuthService_ListSessions_FullMethodName              = "/aegis.v2.AuthService/ListSessions"
 	AuthService_RevokeSession_FullMethodName             = "/aegis.v2.AuthService/RevokeSession"
 	AuthService_RevokeOtherSessions_FullMethodName       = "/aegis.v2.AuthService/RevokeOtherSessions"
+	AuthService_ResetMemberSecurity_FullMethodName       = "/aegis.v2.AuthService/ResetMemberSecurity"
 	AuthService_StartTotpEnrollment_FullMethodName       = "/aegis.v2.AuthService/StartTotpEnrollment"
 	AuthService_ConfirmTotpEnrollment_FullMethodName     = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
 	AuthService_DisableTotp_FullMethodName               = "/aegis.v2.AuthService/DisableTotp"
@@ -84,6 +85,8 @@ type AuthServiceClient interface {
 	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsResponse, error)
 	RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*RevokeSessionResponse, error)
 	RevokeOtherSessions(ctx context.Context, in *RevokeOtherSessionsRequest, opts ...grpc.CallOption) (*RevokeOtherSessionsResponse, error)
+	// ResetMemberSecurity lets a workspace owner wipe a managed member's TOTP, passkeys and recovery codes.
+	ResetMemberSecurity(ctx context.Context, in *ResetMemberSecurityRequest, opts ...grpc.CallOption) (*ResetMemberSecurityResponse, error)
 	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
 	StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error)
 	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
@@ -276,6 +279,16 @@ func (c *authServiceClient) RevokeOtherSessions(ctx context.Context, in *RevokeO
 	return out, nil
 }
 
+func (c *authServiceClient) ResetMemberSecurity(ctx context.Context, in *ResetMemberSecurityRequest, opts ...grpc.CallOption) (*ResetMemberSecurityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResetMemberSecurityResponse)
+	err := c.cc.Invoke(ctx, AuthService_ResetMemberSecurity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authServiceClient) StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StartTotpEnrollmentResponse)
@@ -422,6 +435,8 @@ type AuthServiceServer interface {
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
 	RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error)
 	RevokeOtherSessions(context.Context, *RevokeOtherSessionsRequest) (*RevokeOtherSessionsResponse, error)
+	// ResetMemberSecurity lets a workspace owner wipe a managed member's TOTP, passkeys and recovery codes.
+	ResetMemberSecurity(context.Context, *ResetMemberSecurityRequest) (*ResetMemberSecurityResponse, error)
 	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
 	StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error)
 	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
@@ -501,6 +516,9 @@ func (UnimplementedAuthServiceServer) RevokeSession(context.Context, *RevokeSess
 }
 func (UnimplementedAuthServiceServer) RevokeOtherSessions(context.Context, *RevokeOtherSessionsRequest) (*RevokeOtherSessionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RevokeOtherSessions not implemented")
+}
+func (UnimplementedAuthServiceServer) ResetMemberSecurity(context.Context, *ResetMemberSecurityRequest) (*ResetMemberSecurityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetMemberSecurity not implemented")
 }
 func (UnimplementedAuthServiceServer) StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartTotpEnrollment not implemented")
@@ -844,6 +862,24 @@ func _AuthService_RevokeOtherSessions_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_ResetMemberSecurity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetMemberSecurityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ResetMemberSecurity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ResetMemberSecurity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ResetMemberSecurity(ctx, req.(*ResetMemberSecurityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthService_StartTotpEnrollment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StartTotpEnrollmentRequest)
 	if err := dec(in); err != nil {
@@ -1112,6 +1148,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RevokeOtherSessions",
 			Handler:    _AuthService_RevokeOtherSessions_Handler,
+		},
+		{
+			MethodName: "ResetMemberSecurity",
+			Handler:    _AuthService_ResetMemberSecurity_Handler,
 		},
 		{
 			MethodName: "StartTotpEnrollment",
