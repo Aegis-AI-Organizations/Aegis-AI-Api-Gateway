@@ -636,6 +636,13 @@ func (c *Client) RemoveWorkspaceMember(ctx context.Context, userID string) (*v1.
 	return c.WorkspaceService.RemoveWorkspaceMember(WithMetadata(ctx), &v1.RemoveWorkspaceMemberRequest{UserId: userID})
 }
 
+func (c *Client) ResetMemberSecurity(ctx context.Context, userID, ownerPassword string) (*v1.ResetMemberSecurityResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ResetMemberSecurity(WithMetadata(ctx), &v1.ResetMemberSecurityRequest{UserId: userID, OwnerPassword: ownerPassword})
+}
+
 func (c *Client) CreateCompany(ctx context.Context, name, ownerEmail string) (*v1.CreateCompanyResponse, error) {
 	if c.WorkspaceService == nil {
 		return nil, fmt.Errorf("workspace service not initialized")

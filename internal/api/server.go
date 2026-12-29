@@ -124,6 +124,7 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.GET("/workspaces/me/members", middleware.RequirePermission(middleware.ScopeCompanyRead), h.ListWorkspaceMembersHandler)
 			auth.PATCH("/workspaces/me/members/:id", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.UpdateWorkspaceMemberHandler)
 			auth.DELETE("/workspaces/me/members/:id", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.RemoveWorkspaceMemberHandler)
+			auth.POST("/workspaces/me/members/:id/reset-security", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.ResetMemberSecurityHandler)
 
 			// Agent status routes for the dashboard
 			auth.GET("/agents", middleware.RequirePermission(middleware.ScopeCompanyRead), h.ListAgentsHandler)

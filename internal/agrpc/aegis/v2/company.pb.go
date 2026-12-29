@@ -944,12 +944,14 @@ func (*DeclineWorkspaceInvitationResponse) Descriptor() ([]byte, []int) {
 }
 
 type WorkspaceMember struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
-	Role          string                 `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Email  string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	Role   string                 `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
+	// True when the caller (owner) may reset this member's security factors.
+	SecurityResettable bool `protobuf:"varint,4,opt,name=security_resettable,json=securityResettable,proto3" json:"security_resettable,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *WorkspaceMember) Reset() {
@@ -1001,6 +1003,13 @@ func (x *WorkspaceMember) GetRole() string {
 		return x.Role
 	}
 	return ""
+}
+
+func (x *WorkspaceMember) GetSecurityResettable() bool {
+	if x != nil {
+		return x.SecurityResettable
+	}
+	return false
 }
 
 type ListWorkspaceMembersRequest struct {
@@ -2282,11 +2291,12 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"H\n" +
 	"!DeclineWorkspaceInvitationRequest\x12#\n" +
 	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"$\n" +
-	"\"DeclineWorkspaceInvitationResponse\"T\n" +
+	"\"DeclineWorkspaceInvitationResponse\"\x85\x01\n" +
 	"\x0fWorkspaceMember\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
-	"\x04role\x18\x03 \x01(\tR\x04role\"\x1d\n" +
+	"\x04role\x18\x03 \x01(\tR\x04role\x12/\n" +
+	"\x13security_resettable\x18\x04 \x01(\bR\x12securityResettable\"\x1d\n" +
 	"\x1bListWorkspaceMembersRequest\"S\n" +
 	"\x1cListWorkspaceMembersResponse\x123\n" +
 	"\amembers\x18\x01 \x03(\v2\x19.aegis.v2.WorkspaceMemberR\amembers\"K\n" +
