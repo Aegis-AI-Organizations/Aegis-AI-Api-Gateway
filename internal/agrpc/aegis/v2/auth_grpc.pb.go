@@ -19,22 +19,26 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_Register_FullMethodName            = "/aegis.v2.AuthService/Register"
-	AuthService_SwitchWorkspace_FullMethodName     = "/aegis.v2.AuthService/SwitchWorkspace"
-	AuthService_Login_FullMethodName               = "/aegis.v2.AuthService/Login"
-	AuthService_Refresh_FullMethodName             = "/aegis.v2.AuthService/Refresh"
-	AuthService_Logout_FullMethodName              = "/aegis.v2.AuthService/Logout"
-	AuthService_SetupPassword_FullMethodName       = "/aegis.v2.AuthService/SetupPassword"
-	AuthService_GetMe_FullMethodName               = "/aegis.v2.AuthService/GetMe"
-	AuthService_UpdateProfile_FullMethodName       = "/aegis.v2.AuthService/UpdateProfile"
-	AuthService_UpdateEmail_FullMethodName         = "/aegis.v2.AuthService/UpdateEmail"
-	AuthService_UpdatePassword_FullMethodName      = "/aegis.v2.AuthService/UpdatePassword"
-	AuthService_RemoveAvatar_FullMethodName        = "/aegis.v2.AuthService/RemoveAvatar"
-	AuthService_ForgotPassword_FullMethodName      = "/aegis.v2.AuthService/ForgotPassword"
-	AuthService_ResetPassword_FullMethodName       = "/aegis.v2.AuthService/ResetPassword"
-	AuthService_ListSessions_FullMethodName        = "/aegis.v2.AuthService/ListSessions"
-	AuthService_RevokeSession_FullMethodName       = "/aegis.v2.AuthService/RevokeSession"
-	AuthService_RevokeOtherSessions_FullMethodName = "/aegis.v2.AuthService/RevokeOtherSessions"
+	AuthService_Register_FullMethodName              = "/aegis.v2.AuthService/Register"
+	AuthService_SwitchWorkspace_FullMethodName       = "/aegis.v2.AuthService/SwitchWorkspace"
+	AuthService_Login_FullMethodName                 = "/aegis.v2.AuthService/Login"
+	AuthService_Refresh_FullMethodName               = "/aegis.v2.AuthService/Refresh"
+	AuthService_Logout_FullMethodName                = "/aegis.v2.AuthService/Logout"
+	AuthService_SetupPassword_FullMethodName         = "/aegis.v2.AuthService/SetupPassword"
+	AuthService_GetMe_FullMethodName                 = "/aegis.v2.AuthService/GetMe"
+	AuthService_UpdateProfile_FullMethodName         = "/aegis.v2.AuthService/UpdateProfile"
+	AuthService_UpdateEmail_FullMethodName           = "/aegis.v2.AuthService/UpdateEmail"
+	AuthService_UpdatePassword_FullMethodName        = "/aegis.v2.AuthService/UpdatePassword"
+	AuthService_RemoveAvatar_FullMethodName          = "/aegis.v2.AuthService/RemoveAvatar"
+	AuthService_ForgotPassword_FullMethodName        = "/aegis.v2.AuthService/ForgotPassword"
+	AuthService_ResetPassword_FullMethodName         = "/aegis.v2.AuthService/ResetPassword"
+	AuthService_ListSessions_FullMethodName          = "/aegis.v2.AuthService/ListSessions"
+	AuthService_RevokeSession_FullMethodName         = "/aegis.v2.AuthService/RevokeSession"
+	AuthService_RevokeOtherSessions_FullMethodName   = "/aegis.v2.AuthService/RevokeOtherSessions"
+	AuthService_StartTotpEnrollment_FullMethodName   = "/aegis.v2.AuthService/StartTotpEnrollment"
+	AuthService_ConfirmTotpEnrollment_FullMethodName = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
+	AuthService_DisableTotp_FullMethodName           = "/aegis.v2.AuthService/DisableTotp"
+	AuthService_VerifyTotpLogin_FullMethodName       = "/aegis.v2.AuthService/VerifyTotpLogin"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -73,6 +77,14 @@ type AuthServiceClient interface {
 	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsResponse, error)
 	RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*RevokeSessionResponse, error)
 	RevokeOtherSessions(ctx context.Context, in *RevokeOtherSessionsRequest, opts ...grpc.CallOption) (*RevokeOtherSessionsResponse, error)
+	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
+	StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error)
+	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
+	ConfirmTotpEnrollment(ctx context.Context, in *ConfirmTotpEnrollmentRequest, opts ...grpc.CallOption) (*ConfirmTotpEnrollmentResponse, error)
+	// DisableTotp disables TOTP for the authenticated user after verifying password and code.
+	DisableTotp(ctx context.Context, in *DisableTotpRequest, opts ...grpc.CallOption) (*DisableTotpResponse, error)
+	// VerifyTotpLogin exchanges an mfa_token and TOTP code for a full login session.
+	VerifyTotpLogin(ctx context.Context, in *VerifyTotpLoginRequest, opts ...grpc.CallOption) (*VerifyTotpLoginResponse, error)
 }
 
 type authServiceClient struct {
@@ -243,6 +255,46 @@ func (c *authServiceClient) RevokeOtherSessions(ctx context.Context, in *RevokeO
 	return out, nil
 }
 
+func (c *authServiceClient) StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartTotpEnrollmentResponse)
+	err := c.cc.Invoke(ctx, AuthService_StartTotpEnrollment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) ConfirmTotpEnrollment(ctx context.Context, in *ConfirmTotpEnrollmentRequest, opts ...grpc.CallOption) (*ConfirmTotpEnrollmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmTotpEnrollmentResponse)
+	err := c.cc.Invoke(ctx, AuthService_ConfirmTotpEnrollment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) DisableTotp(ctx context.Context, in *DisableTotpRequest, opts ...grpc.CallOption) (*DisableTotpResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DisableTotpResponse)
+	err := c.cc.Invoke(ctx, AuthService_DisableTotp_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) VerifyTotpLogin(ctx context.Context, in *VerifyTotpLoginRequest, opts ...grpc.CallOption) (*VerifyTotpLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VerifyTotpLoginResponse)
+	err := c.cc.Invoke(ctx, AuthService_VerifyTotpLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
@@ -279,6 +331,14 @@ type AuthServiceServer interface {
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
 	RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error)
 	RevokeOtherSessions(context.Context, *RevokeOtherSessionsRequest) (*RevokeOtherSessionsResponse, error)
+	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
+	StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error)
+	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
+	ConfirmTotpEnrollment(context.Context, *ConfirmTotpEnrollmentRequest) (*ConfirmTotpEnrollmentResponse, error)
+	// DisableTotp disables TOTP for the authenticated user after verifying password and code.
+	DisableTotp(context.Context, *DisableTotpRequest) (*DisableTotpResponse, error)
+	// VerifyTotpLogin exchanges an mfa_token and TOTP code for a full login session.
+	VerifyTotpLogin(context.Context, *VerifyTotpLoginRequest) (*VerifyTotpLoginResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -336,6 +396,18 @@ func (UnimplementedAuthServiceServer) RevokeSession(context.Context, *RevokeSess
 }
 func (UnimplementedAuthServiceServer) RevokeOtherSessions(context.Context, *RevokeOtherSessionsRequest) (*RevokeOtherSessionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RevokeOtherSessions not implemented")
+}
+func (UnimplementedAuthServiceServer) StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartTotpEnrollment not implemented")
+}
+func (UnimplementedAuthServiceServer) ConfirmTotpEnrollment(context.Context, *ConfirmTotpEnrollmentRequest) (*ConfirmTotpEnrollmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmTotpEnrollment not implemented")
+}
+func (UnimplementedAuthServiceServer) DisableTotp(context.Context, *DisableTotpRequest) (*DisableTotpResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DisableTotp not implemented")
+}
+func (UnimplementedAuthServiceServer) VerifyTotpLogin(context.Context, *VerifyTotpLoginRequest) (*VerifyTotpLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VerifyTotpLogin not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -646,6 +718,78 @@ func _AuthService_RevokeOtherSessions_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_StartTotpEnrollment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartTotpEnrollmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).StartTotpEnrollment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_StartTotpEnrollment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).StartTotpEnrollment(ctx, req.(*StartTotpEnrollmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_ConfirmTotpEnrollment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmTotpEnrollmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ConfirmTotpEnrollment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ConfirmTotpEnrollment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ConfirmTotpEnrollment(ctx, req.(*ConfirmTotpEnrollmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_DisableTotp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisableTotpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).DisableTotp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_DisableTotp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).DisableTotp(ctx, req.(*DisableTotpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_VerifyTotpLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyTotpLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).VerifyTotpLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_VerifyTotpLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).VerifyTotpLogin(ctx, req.(*VerifyTotpLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -716,6 +860,22 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RevokeOtherSessions",
 			Handler:    _AuthService_RevokeOtherSessions_Handler,
+		},
+		{
+			MethodName: "StartTotpEnrollment",
+			Handler:    _AuthService_StartTotpEnrollment_Handler,
+		},
+		{
+			MethodName: "ConfirmTotpEnrollment",
+			Handler:    _AuthService_ConfirmTotpEnrollment_Handler,
+		},
+		{
+			MethodName: "DisableTotp",
+			Handler:    _AuthService_DisableTotp_Handler,
+		},
+		{
+			MethodName: "VerifyTotpLogin",
+			Handler:    _AuthService_VerifyTotpLogin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

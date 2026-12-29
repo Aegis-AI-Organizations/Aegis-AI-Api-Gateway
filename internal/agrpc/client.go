@@ -424,6 +424,34 @@ func (c *Client) RevokeOtherSessions(ctx context.Context) (*v1.RevokeOtherSessio
 	return c.AuthService.RevokeOtherSessions(WithMetadata(ctx), &v1.RevokeOtherSessionsRequest{})
 }
 
+func (c *Client) StartTotpEnrollment(ctx context.Context) (*v1.StartTotpEnrollmentResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.StartTotpEnrollment(WithMetadata(ctx), &v1.StartTotpEnrollmentRequest{})
+}
+
+func (c *Client) ConfirmTotpEnrollment(ctx context.Context, code string) (*v1.ConfirmTotpEnrollmentResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ConfirmTotpEnrollment(WithMetadata(ctx), &v1.ConfirmTotpEnrollmentRequest{Code: code})
+}
+
+func (c *Client) DisableTotp(ctx context.Context, password, code string) (*v1.DisableTotpResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.DisableTotp(WithMetadata(ctx), &v1.DisableTotpRequest{Password: password, Code: code})
+}
+
+func (c *Client) VerifyTotpLogin(ctx context.Context, mfaToken, code, ip, userAgent string) (*v1.VerifyTotpLoginResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.VerifyTotpLogin(WithClientInfo(ctx, ip, userAgent), &v1.VerifyTotpLoginRequest{MfaToken: mfaToken, Code: code})
+}
+
 func (c *Client) Refresh(ctx context.Context, refreshToken string) (*v1.RefreshResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")

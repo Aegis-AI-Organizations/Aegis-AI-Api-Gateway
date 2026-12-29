@@ -67,6 +67,7 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 		api.POST("/auth/setup-password", h.SetupPasswordHandler)
 		api.POST("/auth/forgot-password", h.ForgotPasswordHandler)
 		api.POST("/auth/reset-password", h.ResetPasswordHandler)
+		api.POST("/auth/login/totp", h.VerifyTotpLoginHandler)
 
 		// Protected routes group
 		auth := api.Group("/")
@@ -77,6 +78,9 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.GET("/auth/sessions", middleware.RequirePermission(middleware.ScopeAuthRead), h.ListSessionsHandler)
 			auth.POST("/auth/sessions/:id/revoke", middleware.RequirePermission(middleware.ScopeAuthWrite), h.RevokeSessionHandler)
 			auth.POST("/auth/sessions/revoke-others", middleware.RequirePermission(middleware.ScopeAuthWrite), h.RevokeOtherSessionsHandler)
+			auth.POST("/auth/totp/enroll/start", middleware.RequirePermission(middleware.ScopeAuthRead), h.StartTotpEnrollmentHandler)
+			auth.POST("/auth/totp/enroll/confirm", middleware.RequirePermission(middleware.ScopeAuthWrite), h.ConfirmTotpEnrollmentHandler)
+			auth.POST("/auth/totp/disable", middleware.RequirePermission(middleware.ScopeAuthWrite), h.DisableTotpHandler)
 			auth.POST("/workspaces/:id/select", middleware.RequirePermission(middleware.ScopeAuthRead), h.SwitchWorkspaceHandler)
 
 			// User profile management
