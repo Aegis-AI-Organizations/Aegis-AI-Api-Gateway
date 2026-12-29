@@ -190,3 +190,73 @@ func TestVerifyTotpLoginHandler_WrongCode_NoCookie(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	assert.Empty(t, w.Header().Values("Set-Cookie"), "no cookie should be set on failure")
 }
+
+func TestRegenerateRecoveryCodesHandler_Success(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	mockAuth.On("RegenerateRecoveryCodes", mock.Anything, &v1.RegenerateRecoveryCodesRequest{Password: "pw", Code: "123456"}).
+		Return(&v1.RegenerateRecoveryCodesResponse{RecoveryCodes: []string{"AAAAA-BBBBB", "CCCCC-DDDDD"}}, nil)
+
+	body, _ := json.Marshal(map[string]string{"password": "pw", "code": "123456"})
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/auth/totp/recovery/regenerate", bytes.NewBuffer(body))
+
+	api.RegenerateRecoveryCodesHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	var resp map[string]interface{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	codesOut, ok := resp["recovery_codes"].([]interface{})
+	require.True(t, ok)
+	assert.Equal(t, []interface{}{"AAAAA-BBBBB", "CCCCC-DDDDD"}, codesOut)
+}
+
+func TestRegenerateRecoveryCodesHandler_MissingFields(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockAuth := new(MockAuthServiceClient)
+	api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+
+	for _, payload := range []map[string]string{{"password": "pw"}, {"code": "123456"}, {}} {
+		body, _ := json.Marshal(payload)
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request, _ = http.NewRequest("POST", "/auth/totp/recovery/regenerate", bytes.NewBuffer(body))
+
+		api.RegenerateRecoveryCodesHandler(c)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+	}
+	mockAuth.AssertNotCalled(t, "RegenerateRecoveryCodes", mock.Anything, mock.Anything)
+}
+
+func TestRegenerateRecoveryCodesHandler_GRPCErrors(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	tests := []struct {
+		name string
+		err  error
+		want int
+	}{
+		{"wrong password", status.Error(codes.Unauthenticated, "wrong password"), http.StatusUnauthorized},
+		{"wrong code", status.Error(codes.InvalidArgument, "wrong code"), http.StatusBadRequest},
+		{"2fa disabled", status.Error(codes.FailedPrecondition, "totp not enabled"), http.StatusServiceUnavailable},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockAuth := new(MockAuthServiceClient)
+			api := &handlers.API{GRPCClient: &agrpc.Client{AuthService: mockAuth}}
+			mockAuth.On("RegenerateRecoveryCodes", mock.Anything, mock.Anything).Return(nil, tt.err)
+
+			body, _ := json.Marshal(map[string]string{"password": "pw", "code": "000000"})
+			w := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(w)
+			c.Request, _ = http.NewRequest("POST", "/auth/totp/recovery/regenerate", bytes.NewBuffer(body))
+
+			api.RegenerateRecoveryCodesHandler(c)
+
+			assert.Equal(t, tt.want, w.Code)
+		})
+	}
+}

@@ -64,6 +64,28 @@ func (a *API) DisableTotpHandler(c *gin.Context) {
 	writeProto(c, resp)
 }
 
+// RegenerateRecoveryCodesHandler replaces the current user's recovery codes.
+func (a *API) RegenerateRecoveryCodesHandler(c *gin.Context) {
+	var req struct {
+		Password string `json:"password" binding:"required"`
+		Code     string `json:"code" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	resp, err := a.GRPCClient.RegenerateRecoveryCodes(ctx, req.Password, req.Code)
+	if err != nil {
+		sessionError(c, err)
+		return
+	}
+	writeProto(c, resp)
+}
+
 // VerifyTotpLoginHandler completes a login that requires a TOTP code, using the
 // short-lived mfa_token issued by LoginHandler in place of credentials.
 func (a *API) VerifyTotpLoginHandler(c *gin.Context) {
