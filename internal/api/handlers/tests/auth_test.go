@@ -116,6 +116,14 @@ func (m *MockAuthServiceClient) RemoveAvatar(ctx context.Context, in *v1.RemoveA
 	return args.Get(0).(*v1.RemoveAvatarResponse), args.Error(1)
 }
 
+func (m *MockAuthServiceClient) ListMyActivity(ctx context.Context, in *v1.ListMyActivityRequest, opts ...grpc.CallOption) (*v1.ListMyActivityResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*v1.ListMyActivityResponse), args.Error(1)
+}
+
 func (m *MockAuthServiceClient) ListSessions(ctx context.Context, in *v1.ListSessionsRequest, opts ...grpc.CallOption) (*v1.ListSessionsResponse, error) {
 	args := m.Called(ctx, in)
 	if args.Get(0) == nil {
