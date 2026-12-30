@@ -871,3 +871,38 @@ func (c *Client) DeclineWorkspaceInvitation(ctx context.Context, id string) (*v1
 	}
 	return c.WorkspaceService.DeclineWorkspaceInvitation(WithMetadata(ctx), &v1.DeclineWorkspaceInvitationRequest{InvitationId: id})
 }
+
+func (c *Client) RequestSecurityRecovery(ctx context.Context, email string) (*v1.RequestSecurityRecoveryResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.RequestSecurityRecovery(WithMetadata(ctx), &v1.RequestSecurityRecoveryRequest{Email: email})
+}
+
+func (c *Client) GetSecurityRecovery(ctx context.Context, token string) (*v1.GetSecurityRecoveryResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.GetSecurityRecovery(WithMetadata(ctx), &v1.GetSecurityRecoveryRequest{Token: token})
+}
+
+func (c *Client) CancelSecurityRecovery(ctx context.Context, token string) (*v1.CancelSecurityRecoveryResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.CancelSecurityRecovery(WithMetadata(ctx), &v1.CancelSecurityRecoveryRequest{Token: token})
+}
+
+func (c *Client) CompleteSecurityRecovery(ctx context.Context, token, password string) (*v1.CompleteSecurityRecoveryResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.CompleteSecurityRecovery(WithMetadata(ctx), &v1.CompleteSecurityRecoveryRequest{Token: token, Password: password})
+}
+
+func (c *Client) CancelMySecurityRecovery(ctx context.Context) (*v1.CancelMySecurityRecoveryResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.CancelMySecurityRecovery(WithMetadata(ctx), &v1.CancelMySecurityRecoveryRequest{})
+}

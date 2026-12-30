@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"time"
 
@@ -241,7 +242,15 @@ func (a *API) GetMeHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, resp)
+	body := gin.H{}
+	if raw, mErr := json.Marshal(resp); mErr == nil {
+		_ = json.Unmarshal(raw, &body)
+	}
+	delete(body, "pending_security_recovery_at")
+	if ts := resp.GetPendingSecurityRecoveryAt(); ts != nil {
+		body["pending_security_recovery_at"] = ts.AsTime().UTC().Format(time.RFC3339)
+	}
+	c.JSON(http.StatusOK, body)
 }
 
 func (a *API) ForgotPasswordHandler(c *gin.Context) {
