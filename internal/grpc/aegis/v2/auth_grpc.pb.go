@@ -36,6 +36,11 @@ const (
 	AuthService_RevokeSession_FullMethodName             = "/aegis.v2.AuthService/RevokeSession"
 	AuthService_RevokeOtherSessions_FullMethodName       = "/aegis.v2.AuthService/RevokeOtherSessions"
 	AuthService_ResetMemberSecurity_FullMethodName       = "/aegis.v2.AuthService/ResetMemberSecurity"
+	AuthService_RequestSecurityRecovery_FullMethodName   = "/aegis.v2.AuthService/RequestSecurityRecovery"
+	AuthService_GetSecurityRecovery_FullMethodName       = "/aegis.v2.AuthService/GetSecurityRecovery"
+	AuthService_CancelSecurityRecovery_FullMethodName    = "/aegis.v2.AuthService/CancelSecurityRecovery"
+	AuthService_CompleteSecurityRecovery_FullMethodName  = "/aegis.v2.AuthService/CompleteSecurityRecovery"
+	AuthService_CancelMySecurityRecovery_FullMethodName  = "/aegis.v2.AuthService/CancelMySecurityRecovery"
 	AuthService_StartTotpEnrollment_FullMethodName       = "/aegis.v2.AuthService/StartTotpEnrollment"
 	AuthService_ConfirmTotpEnrollment_FullMethodName     = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
 	AuthService_DisableTotp_FullMethodName               = "/aegis.v2.AuthService/DisableTotp"
@@ -87,6 +92,14 @@ type AuthServiceClient interface {
 	RevokeOtherSessions(ctx context.Context, in *RevokeOtherSessionsRequest, opts ...grpc.CallOption) (*RevokeOtherSessionsResponse, error)
 	// ResetMemberSecurity lets a workspace owner wipe a managed member's TOTP, passkeys and recovery codes.
 	ResetMemberSecurity(ctx context.Context, in *ResetMemberSecurityRequest, opts ...grpc.CallOption) (*ResetMemberSecurityResponse, error)
+	// RequestSecurityRecovery always succeeds; it never reveals whether the email has an account.
+	RequestSecurityRecovery(ctx context.Context, in *RequestSecurityRecoveryRequest, opts ...grpc.CallOption) (*RequestSecurityRecoveryResponse, error)
+	GetSecurityRecovery(ctx context.Context, in *GetSecurityRecoveryRequest, opts ...grpc.CallOption) (*GetSecurityRecoveryResponse, error)
+	CancelSecurityRecovery(ctx context.Context, in *CancelSecurityRecoveryRequest, opts ...grpc.CallOption) (*CancelSecurityRecoveryResponse, error)
+	// CompleteSecurityRecovery wipes the second factors once the delay has passed; needs the password.
+	CompleteSecurityRecovery(ctx context.Context, in *CompleteSecurityRecoveryRequest, opts ...grpc.CallOption) (*CompleteSecurityRecoveryResponse, error)
+	// CancelMySecurityRecovery cancels the caller's own pending requests (authenticated).
+	CancelMySecurityRecovery(ctx context.Context, in *CancelMySecurityRecoveryRequest, opts ...grpc.CallOption) (*CancelMySecurityRecoveryResponse, error)
 	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
 	StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error)
 	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
@@ -289,6 +302,56 @@ func (c *authServiceClient) ResetMemberSecurity(ctx context.Context, in *ResetMe
 	return out, nil
 }
 
+func (c *authServiceClient) RequestSecurityRecovery(ctx context.Context, in *RequestSecurityRecoveryRequest, opts ...grpc.CallOption) (*RequestSecurityRecoveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RequestSecurityRecoveryResponse)
+	err := c.cc.Invoke(ctx, AuthService_RequestSecurityRecovery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) GetSecurityRecovery(ctx context.Context, in *GetSecurityRecoveryRequest, opts ...grpc.CallOption) (*GetSecurityRecoveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSecurityRecoveryResponse)
+	err := c.cc.Invoke(ctx, AuthService_GetSecurityRecovery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) CancelSecurityRecovery(ctx context.Context, in *CancelSecurityRecoveryRequest, opts ...grpc.CallOption) (*CancelSecurityRecoveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelSecurityRecoveryResponse)
+	err := c.cc.Invoke(ctx, AuthService_CancelSecurityRecovery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) CompleteSecurityRecovery(ctx context.Context, in *CompleteSecurityRecoveryRequest, opts ...grpc.CallOption) (*CompleteSecurityRecoveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompleteSecurityRecoveryResponse)
+	err := c.cc.Invoke(ctx, AuthService_CompleteSecurityRecovery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) CancelMySecurityRecovery(ctx context.Context, in *CancelMySecurityRecoveryRequest, opts ...grpc.CallOption) (*CancelMySecurityRecoveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelMySecurityRecoveryResponse)
+	err := c.cc.Invoke(ctx, AuthService_CancelMySecurityRecovery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authServiceClient) StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StartTotpEnrollmentResponse)
@@ -437,6 +500,14 @@ type AuthServiceServer interface {
 	RevokeOtherSessions(context.Context, *RevokeOtherSessionsRequest) (*RevokeOtherSessionsResponse, error)
 	// ResetMemberSecurity lets a workspace owner wipe a managed member's TOTP, passkeys and recovery codes.
 	ResetMemberSecurity(context.Context, *ResetMemberSecurityRequest) (*ResetMemberSecurityResponse, error)
+	// RequestSecurityRecovery always succeeds; it never reveals whether the email has an account.
+	RequestSecurityRecovery(context.Context, *RequestSecurityRecoveryRequest) (*RequestSecurityRecoveryResponse, error)
+	GetSecurityRecovery(context.Context, *GetSecurityRecoveryRequest) (*GetSecurityRecoveryResponse, error)
+	CancelSecurityRecovery(context.Context, *CancelSecurityRecoveryRequest) (*CancelSecurityRecoveryResponse, error)
+	// CompleteSecurityRecovery wipes the second factors once the delay has passed; needs the password.
+	CompleteSecurityRecovery(context.Context, *CompleteSecurityRecoveryRequest) (*CompleteSecurityRecoveryResponse, error)
+	// CancelMySecurityRecovery cancels the caller's own pending requests (authenticated).
+	CancelMySecurityRecovery(context.Context, *CancelMySecurityRecoveryRequest) (*CancelMySecurityRecoveryResponse, error)
 	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
 	StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error)
 	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
@@ -519,6 +590,21 @@ func (UnimplementedAuthServiceServer) RevokeOtherSessions(context.Context, *Revo
 }
 func (UnimplementedAuthServiceServer) ResetMemberSecurity(context.Context, *ResetMemberSecurityRequest) (*ResetMemberSecurityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResetMemberSecurity not implemented")
+}
+func (UnimplementedAuthServiceServer) RequestSecurityRecovery(context.Context, *RequestSecurityRecoveryRequest) (*RequestSecurityRecoveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestSecurityRecovery not implemented")
+}
+func (UnimplementedAuthServiceServer) GetSecurityRecovery(context.Context, *GetSecurityRecoveryRequest) (*GetSecurityRecoveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSecurityRecovery not implemented")
+}
+func (UnimplementedAuthServiceServer) CancelSecurityRecovery(context.Context, *CancelSecurityRecoveryRequest) (*CancelSecurityRecoveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelSecurityRecovery not implemented")
+}
+func (UnimplementedAuthServiceServer) CompleteSecurityRecovery(context.Context, *CompleteSecurityRecoveryRequest) (*CompleteSecurityRecoveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompleteSecurityRecovery not implemented")
+}
+func (UnimplementedAuthServiceServer) CancelMySecurityRecovery(context.Context, *CancelMySecurityRecoveryRequest) (*CancelMySecurityRecoveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelMySecurityRecovery not implemented")
 }
 func (UnimplementedAuthServiceServer) StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartTotpEnrollment not implemented")
@@ -880,6 +966,96 @@ func _AuthService_ResetMemberSecurity_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_RequestSecurityRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RequestSecurityRecoveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).RequestSecurityRecovery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_RequestSecurityRecovery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).RequestSecurityRecovery(ctx, req.(*RequestSecurityRecoveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_GetSecurityRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSecurityRecoveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).GetSecurityRecovery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_GetSecurityRecovery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).GetSecurityRecovery(ctx, req.(*GetSecurityRecoveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_CancelSecurityRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelSecurityRecoveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).CancelSecurityRecovery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_CancelSecurityRecovery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).CancelSecurityRecovery(ctx, req.(*CancelSecurityRecoveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_CompleteSecurityRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompleteSecurityRecoveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).CompleteSecurityRecovery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_CompleteSecurityRecovery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).CompleteSecurityRecovery(ctx, req.(*CompleteSecurityRecoveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_CancelMySecurityRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelMySecurityRecoveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).CancelMySecurityRecovery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_CancelMySecurityRecovery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).CancelMySecurityRecovery(ctx, req.(*CancelMySecurityRecoveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthService_StartTotpEnrollment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StartTotpEnrollmentRequest)
 	if err := dec(in); err != nil {
@@ -1152,6 +1328,26 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResetMemberSecurity",
 			Handler:    _AuthService_ResetMemberSecurity_Handler,
+		},
+		{
+			MethodName: "RequestSecurityRecovery",
+			Handler:    _AuthService_RequestSecurityRecovery_Handler,
+		},
+		{
+			MethodName: "GetSecurityRecovery",
+			Handler:    _AuthService_GetSecurityRecovery_Handler,
+		},
+		{
+			MethodName: "CancelSecurityRecovery",
+			Handler:    _AuthService_CancelSecurityRecovery_Handler,
+		},
+		{
+			MethodName: "CompleteSecurityRecovery",
+			Handler:    _AuthService_CompleteSecurityRecovery_Handler,
+		},
+		{
+			MethodName: "CancelMySecurityRecovery",
+			Handler:    _AuthService_CancelMySecurityRecovery_Handler,
 		},
 		{
 			MethodName: "StartTotpEnrollment",
