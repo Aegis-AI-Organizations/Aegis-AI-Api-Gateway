@@ -41,6 +41,7 @@ const (
 	AuthService_CancelSecurityRecovery_FullMethodName    = "/aegis.v2.AuthService/CancelSecurityRecovery"
 	AuthService_CompleteSecurityRecovery_FullMethodName  = "/aegis.v2.AuthService/CompleteSecurityRecovery"
 	AuthService_CancelMySecurityRecovery_FullMethodName  = "/aegis.v2.AuthService/CancelMySecurityRecovery"
+	AuthService_ListMyActivity_FullMethodName            = "/aegis.v2.AuthService/ListMyActivity"
 	AuthService_StartTotpEnrollment_FullMethodName       = "/aegis.v2.AuthService/StartTotpEnrollment"
 	AuthService_ConfirmTotpEnrollment_FullMethodName     = "/aegis.v2.AuthService/ConfirmTotpEnrollment"
 	AuthService_DisableTotp_FullMethodName               = "/aegis.v2.AuthService/DisableTotp"
@@ -100,6 +101,8 @@ type AuthServiceClient interface {
 	CompleteSecurityRecovery(ctx context.Context, in *CompleteSecurityRecoveryRequest, opts ...grpc.CallOption) (*CompleteSecurityRecoveryResponse, error)
 	// CancelMySecurityRecovery cancels the caller's own pending requests (authenticated).
 	CancelMySecurityRecovery(ctx context.Context, in *CancelMySecurityRecoveryRequest, opts ...grpc.CallOption) (*CancelMySecurityRecoveryResponse, error)
+	// ListMyActivity lists the caller's own security events (read-only, paginated).
+	ListMyActivity(ctx context.Context, in *ListMyActivityRequest, opts ...grpc.CallOption) (*ListMyActivityResponse, error)
 	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
 	StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error)
 	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
@@ -352,6 +355,16 @@ func (c *authServiceClient) CancelMySecurityRecovery(ctx context.Context, in *Ca
 	return out, nil
 }
 
+func (c *authServiceClient) ListMyActivity(ctx context.Context, in *ListMyActivityRequest, opts ...grpc.CallOption) (*ListMyActivityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMyActivityResponse)
+	err := c.cc.Invoke(ctx, AuthService_ListMyActivity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authServiceClient) StartTotpEnrollment(ctx context.Context, in *StartTotpEnrollmentRequest, opts ...grpc.CallOption) (*StartTotpEnrollmentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StartTotpEnrollmentResponse)
@@ -508,6 +521,8 @@ type AuthServiceServer interface {
 	CompleteSecurityRecovery(context.Context, *CompleteSecurityRecoveryRequest) (*CompleteSecurityRecoveryResponse, error)
 	// CancelMySecurityRecovery cancels the caller's own pending requests (authenticated).
 	CancelMySecurityRecovery(context.Context, *CancelMySecurityRecoveryRequest) (*CancelMySecurityRecoveryResponse, error)
+	// ListMyActivity lists the caller's own security events (read-only, paginated).
+	ListMyActivity(context.Context, *ListMyActivityRequest) (*ListMyActivityResponse, error)
 	// StartTotpEnrollment generates a new TOTP secret and otpauth URI for the authenticated user.
 	StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error)
 	// ConfirmTotpEnrollment verifies a TOTP code and enables TOTP for the authenticated user.
@@ -605,6 +620,9 @@ func (UnimplementedAuthServiceServer) CompleteSecurityRecovery(context.Context, 
 }
 func (UnimplementedAuthServiceServer) CancelMySecurityRecovery(context.Context, *CancelMySecurityRecoveryRequest) (*CancelMySecurityRecoveryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelMySecurityRecovery not implemented")
+}
+func (UnimplementedAuthServiceServer) ListMyActivity(context.Context, *ListMyActivityRequest) (*ListMyActivityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMyActivity not implemented")
 }
 func (UnimplementedAuthServiceServer) StartTotpEnrollment(context.Context, *StartTotpEnrollmentRequest) (*StartTotpEnrollmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartTotpEnrollment not implemented")
@@ -1056,6 +1074,24 @@ func _AuthService_CancelMySecurityRecovery_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_ListMyActivity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMyActivityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ListMyActivity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ListMyActivity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ListMyActivity(ctx, req.(*ListMyActivityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthService_StartTotpEnrollment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StartTotpEnrollmentRequest)
 	if err := dec(in); err != nil {
@@ -1348,6 +1384,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelMySecurityRecovery",
 			Handler:    _AuthService_CancelMySecurityRecovery_Handler,
+		},
+		{
+			MethodName: "ListMyActivity",
+			Handler:    _AuthService_ListMyActivity_Handler,
 		},
 		{
 			MethodName: "StartTotpEnrollment",
