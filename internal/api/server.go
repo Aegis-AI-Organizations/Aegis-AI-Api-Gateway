@@ -67,6 +67,10 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 		api.POST("/auth/setup-password", h.SetupPasswordHandler)
 		api.POST("/auth/forgot-password", h.ForgotPasswordHandler)
 		api.POST("/auth/reset-password", h.ResetPasswordHandler)
+		api.POST("/auth/recovery/request", h.RequestSecurityRecoveryHandler)
+		api.GET("/auth/recovery/status", h.GetSecurityRecoveryHandler)
+		api.POST("/auth/recovery/cancel", h.CancelSecurityRecoveryHandler)
+		api.POST("/auth/recovery/complete", h.CompleteSecurityRecoveryHandler)
 		api.POST("/auth/login/totp", h.VerifyTotpLoginHandler)
 		api.POST("/auth/passkey/login/start", h.StartPasskeyLoginHandler)
 		api.POST("/auth/passkey/login/finish", h.FinishPasskeyLoginHandler)
@@ -124,6 +128,7 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.GET("/workspaces/me/members", middleware.RequirePermission(middleware.ScopeCompanyRead), h.ListWorkspaceMembersHandler)
 			auth.PATCH("/workspaces/me/members/:id", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.UpdateWorkspaceMemberHandler)
 			auth.DELETE("/workspaces/me/members/:id", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.RemoveWorkspaceMemberHandler)
+			auth.POST("/auth/recovery/cancel-mine", middleware.RequirePermission(middleware.ScopeAuthWrite), h.CancelMySecurityRecoveryHandler)
 			auth.POST("/workspaces/me/members/:id/reset-security", middleware.RequirePermission(middleware.ScopeCompanyWrite), h.ResetMemberSecurityHandler)
 
 			// Agent status routes for the dashboard
