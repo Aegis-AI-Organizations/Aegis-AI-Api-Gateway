@@ -410,6 +410,13 @@ func (c *Client) ListSessions(ctx context.Context) (*v1.ListSessionsResponse, er
 	return c.AuthService.ListSessions(WithMetadata(ctx), &v1.ListSessionsRequest{})
 }
 
+func (c *Client) ListMyActivity(ctx context.Context, limit, offset int32) (*v1.ListMyActivityResponse, error) {
+	if c.AuthService == nil {
+		return nil, fmt.Errorf("auth service not initialized")
+	}
+	return c.AuthService.ListMyActivity(WithMetadata(ctx), &v1.ListMyActivityRequest{Limit: limit, Offset: offset})
+}
+
 func (c *Client) RevokeSession(ctx context.Context, sessionID string) (*v1.RevokeSessionResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")

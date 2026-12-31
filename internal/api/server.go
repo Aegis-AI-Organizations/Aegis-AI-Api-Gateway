@@ -82,6 +82,7 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 			auth.POST("/auth/logout", middleware.RequirePermission(middleware.ScopeAuthRead), h.LogoutHandler)
 			auth.GET("/auth/me", middleware.RequirePermission(middleware.ScopeAuthRead), h.GetMeHandler)
 			auth.GET("/auth/sessions", middleware.RequirePermission(middleware.ScopeAuthRead), h.ListSessionsHandler)
+			auth.GET("/auth/activity", middleware.RequirePermission(middleware.ScopeAuthRead), h.ListMyActivityHandler)
 			auth.POST("/auth/sessions/:id/revoke", middleware.RequirePermission(middleware.ScopeAuthWrite), h.RevokeSessionHandler)
 			auth.POST("/auth/sessions/revoke-others", middleware.RequirePermission(middleware.ScopeAuthWrite), h.RevokeOtherSessionsHandler)
 			auth.POST("/auth/totp/enroll/start", middleware.RequirePermission(middleware.ScopeAuthRead), h.StartTotpEnrollmentHandler)
