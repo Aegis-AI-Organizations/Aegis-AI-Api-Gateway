@@ -536,6 +536,36 @@ func TestListAuditLogsHandler(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 }
 
+func TestListAuditLogsHandler_ErrorMapping(t *testing.T) {
+	cases := []struct {
+		name string
+		code codes.Code
+		want int
+	}{
+		{"permission denied", codes.PermissionDenied, http.StatusForbidden},
+		{"invalid argument", codes.InvalidArgument, http.StatusBadRequest},
+		{"other error", codes.Internal, http.StatusInternalServerError},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			gin.SetMode(gin.TestMode)
+			mockCompany := new(MockWorkspaceServiceClient)
+			api := &handlers.API{GRPCClient: &agrpc.Client{WorkspaceService: mockCompany}}
+
+			w := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(w)
+			c.Request, _ = http.NewRequest("GET", "/admin/audit-logs?workspace_id=c1", nil)
+
+			mockCompany.On("ListAuditLogs", mock.Anything, mock.Anything).
+				Return((*v1.ListAuditLogsResponse)(nil), status.Error(tc.code, "x"))
+
+			api.ListAuditLogsHandler(c)
+
+			assert.Equal(t, tc.want, w.Code)
+		})
+	}
+}
+
 func TestTeamStreamHandler(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	mockCompany := new(MockWorkspaceServiceClient)
