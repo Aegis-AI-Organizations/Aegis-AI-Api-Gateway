@@ -6,6 +6,8 @@ import (
 
 	v1 "github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/agrpc/aegis/v2"
 	"github.com/gin-gonic/gin"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // ListAuditLogsHandler retrieves system audit logs via Brain gRPC.
@@ -19,7 +21,14 @@ func (a *API) ListAuditLogsHandler(c *gin.Context) {
 
 	resp, err := a.GRPCClient.ListAuditLogs(c.Request.Context(), int32(limit), int32(offset), workspaceID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve audit logs"})
+		switch status.Code(err) {
+		case codes.PermissionDenied:
+			c.JSON(http.StatusForbidden, gin.H{"error": "Access to these audit logs is not allowed"})
+		case codes.InvalidArgument:
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid audit log request"})
+		default:
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve audit logs"})
+		}
 		return
 	}
 
