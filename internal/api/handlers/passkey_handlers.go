@@ -152,6 +152,7 @@ func (a *API) FinishPasskeyLoginHandler(c *gin.Context) {
 	var req struct {
 		ChallengeID string          `json:"challenge_id" binding:"required"`
 		Credential  json.RawMessage `json:"credential"`
+		DeviceToken string          `json:"device_token"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil || !jsonObject(req.Credential) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
@@ -160,11 +161,11 @@ func (a *API) FinishPasskeyLoginHandler(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	resp, err := a.GRPCClient.FinishPasskeyLogin(ctx, req.ChallengeID, string(req.Credential), c.ClientIP(), c.GetHeader("User-Agent"))
+	resp, err := a.GRPCClient.FinishPasskeyLogin(ctx, req.ChallengeID, string(req.Credential), c.ClientIP(), c.GetHeader("User-Agent"), req.DeviceToken)
 	if err != nil {
 		passkeyError(c, err)
 		return
 	}
 	setRefreshCookie(c, resp.RefreshToken)
-	c.JSON(http.StatusOK, gin.H{"access_token": resp.AccessToken})
+	c.JSON(http.StatusOK, sessionBody(resp.AccessToken, resp.DeviceToken))
 }

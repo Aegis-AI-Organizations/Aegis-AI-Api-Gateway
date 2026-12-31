@@ -90,8 +90,9 @@ func (a *API) RegenerateRecoveryCodesHandler(c *gin.Context) {
 // short-lived mfa_token issued by LoginHandler in place of credentials.
 func (a *API) VerifyTotpLoginHandler(c *gin.Context) {
 	var req struct {
-		MfaToken string `json:"mfa_token" binding:"required"`
-		Code     string `json:"code" binding:"required"`
+		MfaToken    string `json:"mfa_token" binding:"required"`
+		Code        string `json:"code" binding:"required"`
+		DeviceToken string `json:"device_token"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
@@ -101,12 +102,12 @@ func (a *API) VerifyTotpLoginHandler(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	resp, err := a.GRPCClient.VerifyTotpLogin(ctx, req.MfaToken, req.Code, c.ClientIP(), c.GetHeader("User-Agent"))
+	resp, err := a.GRPCClient.VerifyTotpLogin(ctx, req.MfaToken, req.Code, c.ClientIP(), c.GetHeader("User-Agent"), req.DeviceToken)
 	if err != nil {
 		sessionError(c, err)
 		return
 	}
 
 	setRefreshCookie(c, resp.RefreshToken)
-	c.JSON(http.StatusOK, gin.H{"access_token": resp.AccessToken})
+	c.JSON(http.StatusOK, sessionBody(resp.AccessToken, resp.DeviceToken))
 }

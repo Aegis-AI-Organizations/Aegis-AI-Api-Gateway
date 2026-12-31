@@ -493,7 +493,7 @@ func TestClient_Failures(t *testing.T) {
 	_, err = client.GetEvidences(context.Background(), "v1")
 	assert.Error(t, err)
 
-	_, err = client.Login(context.Background(), "e", "p", "1.2.3.4", "ua")
+	_, err = client.Login(context.Background(), "e", "p", "1.2.3.4", "ua", "")
 	assert.Error(t, err)
 
 	_, err = client.Refresh(context.Background(), "r")
@@ -514,7 +514,7 @@ func TestClient_AuthMethods(t *testing.T) {
 	// Login
 	mockAuth.On("Login", mock.Anything, &v1.LoginRequest{Email: "e", Password: "p"}).
 		Return(&v1.LoginResponse{AccessToken: "a", RefreshToken: "r"}, nil)
-	resp, err := client.Login(ctx, "e", "p", "1.2.3.4", "ua")
+	resp, err := client.Login(ctx, "e", "p", "1.2.3.4", "ua", "")
 	assert.NoError(t, err)
 	assert.Equal(t, "a", resp.AccessToken)
 
@@ -572,7 +572,7 @@ func TestClient_AuthMethods(t *testing.T) {
 	// VerifyTotpLogin
 	mockAuth.On("VerifyTotpLogin", mock.Anything, &v1.VerifyTotpLoginRequest{MfaToken: "mfa", Code: "123456"}).
 		Return(&v1.VerifyTotpLoginResponse{AccessToken: "a4", RefreshToken: "r4"}, nil)
-	respVerify, err := client.VerifyTotpLogin(ctx, "mfa", "123456", "1.2.3.4", "ua")
+	respVerify, err := client.VerifyTotpLogin(ctx, "mfa", "123456", "1.2.3.4", "ua", "")
 	assert.NoError(t, err)
 	assert.Equal(t, "a4", respVerify.AccessToken)
 	assert.Equal(t, "r4", respVerify.RefreshToken)
@@ -629,7 +629,7 @@ func TestClient_NilServices(t *testing.T) {
 	_, err = client.RegenerateRecoveryCodes(context.Background(), "p", "123456")
 	assert.Error(t, err)
 
-	_, err = client.VerifyTotpLogin(context.Background(), "mfa", "123456", "1.2.3.4", "ua")
+	_, err = client.VerifyTotpLogin(context.Background(), "mfa", "123456", "1.2.3.4", "ua", "")
 	assert.Error(t, err)
 }
 

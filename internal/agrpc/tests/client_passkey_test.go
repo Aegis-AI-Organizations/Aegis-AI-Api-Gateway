@@ -24,7 +24,7 @@ func TestClient_Passkey_NotInitialized(t *testing.T) {
 	assert.ErrorContains(t, err, "not initialized")
 	_, err = client.StartPasskeyLogin(ctx, "")
 	assert.ErrorContains(t, err, "not initialized")
-	_, err = client.FinishPasskeyLogin(ctx, "c", "{}", "1.2.3.4", "ua")
+	_, err = client.FinishPasskeyLogin(ctx, "c", "{}", "1.2.3.4", "ua", "")
 	assert.ErrorContains(t, err, "not initialized")
 }
 
@@ -65,7 +65,7 @@ func TestClient_Passkey_Passthrough(t *testing.T) {
 
 	mockAuth.On("FinishPasskeyLogin", mock.Anything, &v1.FinishPasskeyLoginRequest{ChallengeId: "c", CredentialJson: "{}"}).
 		Return(&v1.FinishPasskeyLoginResponse{AccessToken: "a", RefreshToken: "r"}, nil)
-	r6, err := client.FinishPasskeyLogin(ctx, "c", "{}", "1.2.3.4", "ua")
+	r6, err := client.FinishPasskeyLogin(ctx, "c", "{}", "1.2.3.4", "ua", "")
 	assert.NoError(t, err)
 	assert.Equal(t, "a", r6.AccessToken)
 }
