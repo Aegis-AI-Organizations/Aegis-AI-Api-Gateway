@@ -382,11 +382,11 @@ func (c *Client) WatchScanStatus(ctx context.Context, scanID string) (v1.ScanSer
 	return c.ScanService.WatchScanStatus(WithMetadata(ctx), &v1.WatchScanStatusRequest{ScanId: scanID})
 }
 
-func (c *Client) Login(ctx context.Context, email, password, ip, userAgent string) (*v1.LoginResponse, error) {
+func (c *Client) Login(ctx context.Context, email, password, ip, userAgent, deviceToken string) (*v1.LoginResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
 	}
-	return c.AuthService.Login(WithClientInfo(ctx, ip, userAgent), &v1.LoginRequest{Email: email, Password: password})
+	return c.AuthService.Login(WithClientInfo(ctx, ip, userAgent), &v1.LoginRequest{Email: email, Password: password, DeviceToken: deviceToken})
 }
 
 func (c *Client) Register(ctx context.Context, name, email, password, ip, userAgent string) (*v1.RegisterResponse, error) {
@@ -459,11 +459,11 @@ func (c *Client) RegenerateRecoveryCodes(ctx context.Context, password, code str
 	return c.AuthService.RegenerateRecoveryCodes(WithMetadata(ctx), &v1.RegenerateRecoveryCodesRequest{Password: password, Code: code})
 }
 
-func (c *Client) VerifyTotpLogin(ctx context.Context, mfaToken, code, ip, userAgent string) (*v1.VerifyTotpLoginResponse, error) {
+func (c *Client) VerifyTotpLogin(ctx context.Context, mfaToken, code, ip, userAgent, deviceToken string) (*v1.VerifyTotpLoginResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
 	}
-	return c.AuthService.VerifyTotpLogin(WithClientInfo(ctx, ip, userAgent), &v1.VerifyTotpLoginRequest{MfaToken: mfaToken, Code: code})
+	return c.AuthService.VerifyTotpLogin(WithClientInfo(ctx, ip, userAgent), &v1.VerifyTotpLoginRequest{MfaToken: mfaToken, Code: code, DeviceToken: deviceToken})
 }
 
 func (c *Client) StartPasskeyRegistration(ctx context.Context, password string) (*v1.StartPasskeyRegistrationResponse, error) {
@@ -501,11 +501,11 @@ func (c *Client) StartPasskeyLogin(ctx context.Context, mfaToken string) (*v1.St
 	return c.AuthService.StartPasskeyLogin(WithMetadata(ctx), &v1.StartPasskeyLoginRequest{MfaToken: mfaToken})
 }
 
-func (c *Client) FinishPasskeyLogin(ctx context.Context, challengeID, credentialJSON, ip, userAgent string) (*v1.FinishPasskeyLoginResponse, error) {
+func (c *Client) FinishPasskeyLogin(ctx context.Context, challengeID, credentialJSON, ip, userAgent, deviceToken string) (*v1.FinishPasskeyLoginResponse, error) {
 	if c.AuthService == nil {
 		return nil, fmt.Errorf("auth service not initialized")
 	}
-	return c.AuthService.FinishPasskeyLogin(WithClientInfo(ctx, ip, userAgent), &v1.FinishPasskeyLoginRequest{ChallengeId: challengeID, CredentialJson: credentialJSON})
+	return c.AuthService.FinishPasskeyLogin(WithClientInfo(ctx, ip, userAgent), &v1.FinishPasskeyLoginRequest{ChallengeId: challengeID, CredentialJson: credentialJSON, DeviceToken: deviceToken})
 }
 
 func (c *Client) Refresh(ctx context.Context, refreshToken string) (*v1.RefreshResponse, error) {

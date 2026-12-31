@@ -74,8 +74,9 @@ func setRefreshCookie(c *gin.Context, token string) {
 // LoginHandler handles user login and sets the refresh token cookie.
 func (a *API) LoginHandler(c *gin.Context) {
 	var req struct {
-		Email    string `json:"email" binding:"required"`
-		Password string `json:"password" binding:"required"`
+		Email       string `json:"email" binding:"required"`
+		Password    string `json:"password" binding:"required"`
+		DeviceToken string `json:"device_token"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -86,7 +87,7 @@ func (a *API) LoginHandler(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	resp, err := a.GRPCClient.Login(ctx, req.Email, req.Password, c.ClientIP(), c.GetHeader("User-Agent"))
+	resp, err := a.GRPCClient.Login(ctx, req.Email, req.Password, c.ClientIP(), c.GetHeader("User-Agent"), req.DeviceToken)
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok && st.Code() == codes.Unauthenticated {
@@ -116,9 +117,16 @@ func (a *API) LoginHandler(c *gin.Context) {
 	// MaxAge: 7 days (604800 seconds)
 	setRefreshCookie(c, resp.RefreshToken)
 
-	c.JSON(http.StatusOK, gin.H{
-		"access_token": resp.AccessToken,
-	})
+	c.JSON(http.StatusOK, sessionBody(resp.AccessToken, resp.DeviceToken))
+}
+
+// sessionBody builds a login response, adding device_token only when set.
+func sessionBody(accessToken, deviceToken string) gin.H {
+	body := gin.H{"access_token": accessToken}
+	if deviceToken != "" {
+		body["device_token"] = deviceToken
+	}
+	return body
 }
 
 // RefreshHandler handles token refresh using the cookie.
