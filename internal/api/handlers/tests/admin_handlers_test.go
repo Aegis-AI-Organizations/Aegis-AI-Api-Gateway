@@ -423,7 +423,7 @@ func TestUpdateTenantUserStatusHandler_MapsPermissionError(t *testing.T) {
 	}
 
 	body, _ := json.Marshal(map[string]any{
-		"is_active":  false,
+		"is_active":    false,
 		"workspace_id": "tenant-1",
 	})
 	w := httptest.NewRecorder()
@@ -449,7 +449,7 @@ func TestAdminUpdateUserRoleHandler_ForwardsCompanyScope(t *testing.T) {
 	}
 
 	body, _ := json.Marshal(map[string]string{
-		"role":       "operateur",
+		"role":         "operateur",
 		"workspace_id": "company-1",
 	})
 	w := httptest.NewRecorder()
@@ -485,7 +485,7 @@ func TestAdminUpdateUserStatusHandler_ForwardsCompanyScope(t *testing.T) {
 	}
 
 	body, _ := json.Marshal(map[string]any{
-		"is_active":  false,
+		"is_active":    false,
 		"workspace_id": "company-1",
 	})
 	w := httptest.NewRecorder()
@@ -534,6 +534,50 @@ func TestListAuditLogsHandler(t *testing.T) {
 	api.ListAuditLogsHandler(c)
 
 	assert.Equal(t, http.StatusOK, w.Code)
+}
+
+func TestListAuditLogsHandler_IncludesAuthorFields(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	mockCompany := new(MockWorkspaceServiceClient)
+	api := &handlers.API{
+		GRPCClient: &agrpc.Client{
+			WorkspaceService: mockCompany,
+		},
+	}
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("GET", "/admin/audit-logs", nil)
+
+	mockCompany.On("ListAuditLogs", mock.Anything, mock.Anything).
+		Return(&v1.ListAuditLogsResponse{
+			Logs: []*v1.AuditLogEntry{
+				{
+					Id:        "l1",
+					UserId:    "u1",
+					Action:    "test-action",
+					UserName:  "Ada Lovelace",
+					UserEmail: "ada@example.com",
+				},
+			},
+		}, nil)
+
+	api.ListAuditLogsHandler(c)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+
+	var body struct {
+		Logs []map[string]any `json:"logs"`
+	}
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
+	if assert.Len(t, body.Logs, 1) {
+		log := body.Logs[0]
+		assert.Equal(t, "Ada Lovelace", log["user_name"])
+		assert.Equal(t, "ada@example.com", log["user_email"])
+		assert.Equal(t, "l1", log["id"])
+		assert.Equal(t, "u1", log["user_id"])
+		assert.Equal(t, "test-action", log["action"])
+	}
 }
 
 func TestListAuditLogsHandler_ErrorMapping(t *testing.T) {
