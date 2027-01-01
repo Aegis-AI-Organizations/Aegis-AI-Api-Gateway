@@ -180,7 +180,7 @@ func TestTicketAuth_HeaderAuthUnchanged(t *testing.T) {
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestTicketAuth_LegacyTokenQueryStillWorks(t *testing.T) {
+func TestTicketAuth_TokenQueryIsRefused(t *testing.T) {
 	r := ticketRouter(nil)
-	assert.Equal(t, 200, doGet(r, "/api/scans/stream?token="+signToken(t, "u3")).Code)
+	assert.Equal(t, 401, doGet(r, "/api/scans/stream?token="+signToken(t, "u3")).Code)
 }
