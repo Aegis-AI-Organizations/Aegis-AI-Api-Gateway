@@ -1399,6 +1399,8 @@ type AuditLogEntry struct {
 	Details       string                 `protobuf:"bytes,7,opt,name=details,proto3" json:"details,omitempty"` // JSON string
 	IpAddress     string                 `protobuf:"bytes,8,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
 	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	UserName      string                 `protobuf:"bytes,10,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`
+	UserEmail     string                 `protobuf:"bytes,11,opt,name=user_email,json=userEmail,proto3" json:"user_email,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1494,6 +1496,20 @@ func (x *AuditLogEntry) GetTimestamp() *timestamppb.Timestamp {
 		return x.Timestamp
 	}
 	return nil
+}
+
+func (x *AuditLogEntry) GetUserName() string {
+	if x != nil {
+		return x.UserName
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetUserEmail() string {
+	if x != nil {
+		return x.UserEmail
+	}
+	return ""
 }
 
 type WatchCompanyUpdatesRequest struct {
@@ -2315,7 +2331,7 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"\fworkspace_id\x18\x03 \x01(\tR\vworkspaceId\"Z\n" +
 	"\x15ListAuditLogsResponse\x12+\n" +
 	"\x04logs\x18\x01 \x03(\v2\x17.aegis.v2.AuditLogEntryR\x04logs\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xa4\x02\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xe0\x02\n" +
 	"\rAuditLogEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12!\n" +
@@ -2327,7 +2343,11 @@ const file_aegis_v2_company_proto_rawDesc = "" +
 	"\adetails\x18\a \x01(\tR\adetails\x12\x1d\n" +
 	"\n" +
 	"ip_address\x18\b \x01(\tR\tipAddress\x128\n" +
-	"\ttimestamp\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\x1c\n" +
+	"\ttimestamp\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x1b\n" +
+	"\tuser_name\x18\n" +
+	" \x01(\tR\buserName\x12\x1d\n" +
+	"\n" +
+	"user_email\x18\v \x01(\tR\tuserEmail\"\x1c\n" +
 	"\x1aWatchCompanyUpdatesRequest\"z\n" +
 	"\x1bWatchCompanyUpdatesResponse\x12\x1d\n" +
 	"\n" +
