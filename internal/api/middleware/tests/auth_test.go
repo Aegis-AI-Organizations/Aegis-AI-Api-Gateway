@@ -59,11 +59,11 @@ func TestAuthMiddleware_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 	assert.Equal(t, http.StatusOK, w.Code)
 
-	// Test query param
+	// The session token in the query string is refused
 	w = httptest.NewRecorder()
 	req, _ = http.NewRequest("GET", "/test?token="+tokenString, nil)
 	r.ServeHTTP(w, req)
-	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
 func TestAuthMiddleware_Errors(t *testing.T) {

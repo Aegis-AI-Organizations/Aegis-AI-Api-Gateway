@@ -61,13 +61,11 @@ func NewAuthMiddleware(rdb *db.RedisClient) gin.HandlerFunc {
 					return
 				}
 				tokenString = stored
-			} else {
-				tokenString = c.Query("token")
 			}
 		}
 
 		if tokenString == "" {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication token is required (header or query param)"})
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication token is required"})
 			c.Abort()
 			return
 		}
