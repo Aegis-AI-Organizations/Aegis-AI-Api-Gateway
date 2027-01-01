@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/db"
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/types"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
@@ -192,6 +193,46 @@ func AgentRateLimiter(rdb interface{}) gin.HandlerFunc {
 			return
 		}
 
+		c.Next()
+	}
+}
+
+// UserRateLimiter limits authenticated users to limit requests per minute on a route,
+// keyed by name and user_id (set by AuthMiddleware, so it must run after it).
+// Like the other limiters it fails open when Redis errors or is absent.
+func UserRateLimiter(rdb *db.RedisClient, name string, limit int64) gin.HandlerFunc {
+	if rdb == nil || rdb.Client == nil {
+		return func(c *gin.Context) { c.Next() }
+	}
+	client := rdb.Client
+	return func(c *gin.Context) {
+		userID := c.GetString(string(types.UserIDKey))
+		if userID == "" {
+			c.Next()
+			return
+		}
+		ctx := c.Request.Context()
+		key := "ratelimit:user:" + name + ":" + userID
+
+		count, err := client.Incr(ctx, key).Result()
+		if err != nil {
+			log.Printf("Redis user ratelimit error: %v", err)
+			c.Next()
+			return
+		}
+		if count == 1 {
+			client.Expire(ctx, key, time.Minute)
+		}
+		if count > limit {
+			ttl, err := client.TTL(ctx, key).Result()
+			if err == nil && ttl <= 0 {
+				client.Expire(ctx, key, time.Minute)
+			}
+			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
+				"error": "Too many requests. Please try again later.",
+			})
+			return
+		}
 		c.Next()
 	}
 }

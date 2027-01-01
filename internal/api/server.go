@@ -28,7 +28,8 @@ func ConfigureTrustedProxies(r *gin.Engine) error {
 }
 
 func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *gin.Engine {
-	r := gin.Default()
+	r := gin.New()
+	r.Use(middleware.AccessLogger(gin.DefaultWriter), middleware.SafeRecovery(gin.DefaultErrorWriter))
 
 	if err := ConfigureTrustedProxies(r); err != nil {
 		log.Fatalf("invalid TRUSTED_PROXIES: %v", err)
@@ -77,8 +78,9 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 
 		// Protected routes group
 		auth := api.Group("/")
-		auth.Use(middleware.AuthMiddleware(), middleware.ResolveWorkspaceRole(gc))
+		auth.Use(middleware.NewAuthMiddleware(rdb), middleware.ResolveWorkspaceRole(gc))
 		{
+			auth.POST("/auth/stream-ticket", middleware.RequirePermission(middleware.ScopeAuthRead), middleware.UserRateLimiter(rdb, "stream-ticket", 20), h.StreamTicketHandler)
 			auth.POST("/auth/logout", middleware.RequirePermission(middleware.ScopeAuthRead), h.LogoutHandler)
 			auth.GET("/auth/me", middleware.RequirePermission(middleware.ScopeAuthRead), h.GetMeHandler)
 			auth.GET("/auth/sessions", middleware.RequirePermission(middleware.ScopeAuthRead), h.ListSessionsHandler)
