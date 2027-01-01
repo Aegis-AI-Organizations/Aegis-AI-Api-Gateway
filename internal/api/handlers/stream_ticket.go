@@ -20,6 +20,7 @@ func (a *API) StreamTicketHandler(c *gin.Context) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Ticket service unavailable"})
 		return
 	}
+	c.Header("Cache-Control", "no-store")
 	c.JSON(http.StatusOK, gin.H{
 		"ticket":     ticket,
 		"expires_in": int(middleware.StreamTicketTTL.Seconds()),

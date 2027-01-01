@@ -2,8 +2,12 @@ package middleware_test
 
 import (
 	"bytes"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/api/middleware"
@@ -49,5 +53,44 @@ func TestRecovery_DoesNotLeakQuery(t *testing.T) {
 	r.ServeHTTP(w, req)
 	assert.Equal(t, 500, w.Code)
 	assert.NotContains(t, buf.String(), "SECRET")
-	assert.Contains(t, buf.String(), "boom")
+	assert.NotContains(t, buf.String(), "goroutine")
+	assert.Contains(t, buf.String(), "panic recovered")
+}
+
+func TestRecovery_PanicValueNotRawAndCapped(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	var buf bytes.Buffer
+	r := gin.New()
+	r.Use(middleware.SafeRecovery(&buf))
+	r.GET("/x", func(c *gin.Context) { panic("user-input-" + strings.Repeat("A", 1000)) })
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/x", nil)
+	r.ServeHTTP(w, req)
+	assert.Equal(t, 500, w.Code)
+	assert.Contains(t, buf.String(), "string")
+	assert.Less(t, len(buf.String()), 400)
+}
+
+func TestRecovery_ErrAbortHandlerIsQuiet(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	var buf bytes.Buffer
+	r := gin.New()
+	r.Use(middleware.SafeRecovery(&buf))
+	r.GET("/x", func(c *gin.Context) { panic(http.ErrAbortHandler) })
+	req, _ := http.NewRequest("GET", "/x", nil)
+	assert.NotPanics(t, func() { r.ServeHTTP(httptest.NewRecorder(), req) })
+	assert.Empty(t, buf.String())
+}
+
+func TestRecovery_BrokenPipeIsQuiet(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	var buf bytes.Buffer
+	r := gin.New()
+	r.Use(middleware.SafeRecovery(&buf))
+	r.GET("/x", func(c *gin.Context) {
+		panic(&net.OpError{Op: "write", Err: os.NewSyscallError("write", syscall.EPIPE)})
+	})
+	req, _ := http.NewRequest("GET", "/x", nil)
+	assert.NotPanics(t, func() { r.ServeHTTP(httptest.NewRecorder(), req) })
+	assert.Empty(t, buf.String())
 }

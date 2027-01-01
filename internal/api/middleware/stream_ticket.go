@@ -9,6 +9,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/redis/go-redis/v9"
+
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/db"
 )
 
@@ -51,14 +53,21 @@ func IssueStreamTicket(ctx context.Context, rdb *db.RedisClient, accessToken str
 	return ticket, nil
 }
 
-// consumeStreamTicket atomically reads and deletes the ticket, returning the stored access token.
-func consumeStreamTicket(ctx context.Context, rdb *db.RedisClient, ticket string) (string, bool) {
-	if rdb == nil || rdb.Client == nil || ticket == "" {
-		return "", false
+// consumeStreamTicket atomically reads and deletes the ticket. It returns redis.Nil
+// when the ticket is unknown, expired or already used, and another error when Redis fails.
+func consumeStreamTicket(ctx context.Context, rdb *db.RedisClient, ticket string) (string, error) {
+	if ticket == "" {
+		return "", redis.Nil
+	}
+	if rdb == nil || rdb.Client == nil {
+		return "", errors.New("redis unavailable")
 	}
 	token, err := rdb.Client.GetDel(ctx, ticketRedisKey(ticket)).Result()
-	if err != nil || token == "" {
-		return "", false
+	if err != nil {
+		return "", err
 	}
-	return token, true
+	if token == "" {
+		return "", redis.Nil
+	}
+	return token, nil
 }

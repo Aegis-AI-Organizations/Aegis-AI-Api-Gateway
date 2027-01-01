@@ -80,7 +80,7 @@ func NewRouter(gc *agrpc.Client, rdb *db.RedisClient, mclient *db.MinioClient) *
 		auth := api.Group("/")
 		auth.Use(middleware.NewAuthMiddleware(rdb), middleware.ResolveWorkspaceRole(gc))
 		{
-			auth.POST("/auth/stream-ticket", middleware.RequirePermission(middleware.ScopeAuthRead), h.StreamTicketHandler)
+			auth.POST("/auth/stream-ticket", middleware.RequirePermission(middleware.ScopeAuthRead), middleware.UserRateLimiter(rdb, "stream-ticket", 20), h.StreamTicketHandler)
 			auth.POST("/auth/logout", middleware.RequirePermission(middleware.ScopeAuthRead), h.LogoutHandler)
 			auth.GET("/auth/me", middleware.RequirePermission(middleware.ScopeAuthRead), h.GetMeHandler)
 			auth.GET("/auth/sessions", middleware.RequirePermission(middleware.ScopeAuthRead), h.ListSessionsHandler)

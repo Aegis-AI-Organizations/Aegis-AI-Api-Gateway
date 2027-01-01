@@ -2,7 +2,9 @@ package middleware
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strings"
@@ -11,6 +13,7 @@ import (
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/types"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/redis/go-redis/v9"
 )
 
 // AuthMiddleware validates the JWT token and injects claims into context.
@@ -46,9 +49,14 @@ func NewAuthMiddleware(rdb *db.RedisClient) gin.HandlerFunc {
 					c.Abort()
 					return
 				}
-				stored, ok := consumeStreamTicket(c.Request.Context(), rdb, ticket)
-				if !ok {
-					c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired ticket"})
+				stored, err := consumeStreamTicket(c.Request.Context(), rdb, ticket)
+				if err != nil {
+					if errors.Is(err, redis.Nil) {
+						c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired ticket"})
+					} else {
+						log.Printf("stream ticket lookup failed: %v", err)
+						c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Ticket service unavailable"})
+					}
 					c.Abort()
 					return
 				}

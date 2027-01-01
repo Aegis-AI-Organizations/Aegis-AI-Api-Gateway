@@ -3,6 +3,7 @@ package middleware_test
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -136,6 +137,15 @@ func TestTicketAuth_AbsentOrEmptyTicket(t *testing.T) {
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
+func TestTicketAuth_RedisErrorIs503(t *testing.T) {
+	client, mock := redismock.NewClientMock()
+	r := ticketRouter(&db_internal.RedisClient{Client: client})
+	mock.ExpectGetDel(ticketKey("aegis_sse_abc")).SetErr(errors.New("redis down"))
+	w := doGet(r, "/api/scans/stream?ticket=aegis_sse_abc")
+	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
+	assert.NotContains(t, w.Body.String(), "redis down")
+}
+
 func TestTicketAuth_StoredTokenInvalid(t *testing.T) {
 	client, mock := redismock.NewClientMock()
 	r := ticketRouter(&db_internal.RedisClient{Client: client})
@@ -153,7 +163,7 @@ func TestTicketAuth_InvalidTicketDoesNotFallBackToToken(t *testing.T) {
 
 func TestTicketAuth_NoRedis(t *testing.T) {
 	r := ticketRouter(nil)
-	assert.Equal(t, 401, doGet(r, "/api/scans/stream?ticket=aegis_sse_abc").Code)
+	assert.Equal(t, 503, doGet(r, "/api/scans/stream?ticket=aegis_sse_abc").Code)
 }
 
 func TestTicketAuth_HeaderAuthUnchanged(t *testing.T) {

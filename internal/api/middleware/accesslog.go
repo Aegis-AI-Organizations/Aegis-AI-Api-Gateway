@@ -43,15 +43,19 @@ func AccessLogger(out io.Writer) gin.HandlerFunc {
 	}
 }
 
-// SafeRecovery recovers from panics and logs them with a credential-free URI.
+const maxPanicValueLen = 200
+
+// SafeRecovery recovers from panics and logs the panic type, a length-capped value and a
+// credential-free URI. It never dumps the request and prints no stack trace. Broken pipe,
+// connection reset and http.ErrAbortHandler are handled silently by gin before reaching here.
 func SafeRecovery(out io.Writer) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		defer func() {
-			if err := recover(); err != nil {
-				_, _ = fmt.Fprintf(out, "[Recovery] panic recovered: %v | %s %q\n", err, c.Request.Method, sanitizedRequestURI(c.Request))
-				c.AbortWithStatus(http.StatusInternalServerError)
-			}
-		}()
-		c.Next()
-	}
+	return gin.CustomRecoveryWithWriter(nil, func(c *gin.Context, recovered any) {
+		val := fmt.Sprintf("%v", recovered)
+		if len(val) > maxPanicValueLen {
+			val = val[:maxPanicValueLen] + "..."
+		}
+		_, _ = fmt.Fprintf(out, "[Recovery] panic recovered: %T %q | %s %q\n",
+			recovered, val, c.Request.Method, sanitizedRequestURI(c.Request))
+		c.AbortWithStatus(http.StatusInternalServerError)
+	})
 }

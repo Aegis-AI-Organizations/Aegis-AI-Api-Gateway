@@ -25,6 +25,7 @@ func TestStreamTicketHandler_Issues(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "no-store", w.Header().Get("Cache-Control"))
 	assert.Regexp(t, `"ticket":"aegis_sse_[A-Za-z0-9_-]+"`, w.Body.String())
 	assert.Contains(t, w.Body.String(), `"expires_in":30`)
 	assert.NoError(t, mock.ExpectationsWereMet())
