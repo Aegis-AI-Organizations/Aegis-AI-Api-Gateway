@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/db"
 	"github.com/Aegis-AI-Organizations/aegis-ai-api-gateway/internal/types"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -14,6 +15,11 @@ import (
 
 // AuthMiddleware validates the JWT token and injects claims into context.
 func AuthMiddleware() gin.HandlerFunc {
+	return NewAuthMiddleware(nil)
+}
+
+// NewAuthMiddleware is AuthMiddleware with stream-ticket support backed by rdb.
+func NewAuthMiddleware(rdb *db.RedisClient) gin.HandlerFunc {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
 		fmt.Println("ERROR: JWT_SECRET not set in environment. All authenticated requests will fail.")
@@ -34,7 +40,22 @@ func AuthMiddleware() gin.HandlerFunc {
 			}
 		}
 		if tokenString == "" {
-			tokenString = c.Query("token")
+			if ticket := c.Query("ticket"); ticket != "" || c.Request.URL.Query().Has("ticket") {
+				if !isStreamRoute(c.FullPath()) {
+					c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication token is required"})
+					c.Abort()
+					return
+				}
+				stored, ok := consumeStreamTicket(c.Request.Context(), rdb, ticket)
+				if !ok {
+					c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired ticket"})
+					c.Abort()
+					return
+				}
+				tokenString = stored
+			} else {
+				tokenString = c.Query("token")
+			}
 		}
 
 		if tokenString == "" {
